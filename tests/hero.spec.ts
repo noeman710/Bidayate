@@ -34,7 +34,7 @@ for (const l of locales) {
       const at = `${width}x${height}`;
       const [h, mast, next, heading, button, a, b] = await Promise.all(
         [hero, page.locator(".mast"), page.locator("main > section:not(.dial-track)").first(), hero.locator("h1"), cta(page), cards.first(), cards.last()].map(box));
-      const inset = mobile ? 16 : width < 1024 ? 12 : 24;
+      const inset = mobile ? 16 : width < 1024 ? 8 : 12;
       near(h.x, inset, at); near(h.width, width - 2 * inset, at); near(h.y, mast.height, at);
       await expect(hero).toHaveCSS("border-radius", mobile ? "24px" : "32px");
       near(heading.x + heading.width / 2, width / 2, at);
@@ -57,7 +57,8 @@ for (const l of locales) {
         near(a.x, b.x, at); near(a.width, b.width, at);
         expect(b.y, at).toBeGreaterThan(a.y + a.height);
       }
-      if (width === 1440) { near(a.width, 644); near(next.x, 64); near(mast.height, 80); }
+      if (width === 1920) near(next.x, 40);
+      if (width === 1440) { near(a.width, 672); near(next.x, 36); near(mast.height, 80); }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0);
       if (width >= 1280) {
         const fits = await page.evaluate(() => {
@@ -87,7 +88,7 @@ test("C: hover moves only card artwork and the header stays put after scrolling"
   const logo = await box(page.locator(".mast .logo"));
   await page.evaluate(() => scrollTo(0, 600));
   expect(await box(page.locator(".site-header"))).toEqual(header);
-  await expect.poll(async () => (await box(page.locator(".mast .logo"))).x).toBe(64);
+  await expect.poll(async () => (await box(page.locator(".mast .logo"))).x).toBe(36);
   expect((await box(page.locator(".mast .logo"))).y).toBe(logo.y);
   await page.locator('.mast [data-nav="2"]').click();
   await page.keyboard.press("Tab");
@@ -213,7 +214,7 @@ test("scrolling opens the hero photograph to the full viewport", async ({ page }
     return [r.top + t, r.right - x, r.bottom - b, r.left + l, parseFloat(round)].map(Math.round);
   });
   const rest = await box(page.locator(".home-hero"));
-  const start = [80, 1416, Math.round(rest.y + rest.height), 24, 32];
+  const start = [80, 1428, Math.round(rest.y + rest.height), 12, 32];
   expect(await frame()).toEqual(start);
   await page.evaluate(() => scrollTo(0, 240));
   await expect.poll(async () => (await frame())[0]).toBeLessThan(70);

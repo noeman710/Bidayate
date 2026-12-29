@@ -7,18 +7,18 @@ export type HeroCopy = Key | Text;
 type HeroPhoto = { src: string; focus?: string };
 
 export const heroBackground = {
-  src: "/photos/cities/barcelona-panorama.jpg",
-  width: 3200,
-  height: 1800,
-  mobile: { src: "/photos/cities/barcelona-panorama-mobile.jpg", width: 1200, height: 2400 },
+  src: "/photos/cities/waterfront-sunset.jpg",
+  width: 3072,
+  height: 1959,
+  mobile: { src: "/photos/cities/waterfront-sunset-mobile.jpg", width: 1200, height: 1959 },
   alt: "heroPanoramaAlt" as Key,
-  focus: { desktop: "50% 0%", mobile: "40% 0%" },
-  /** Opacity of the single uniform navy tint. */
-  tint: 0.4,
+  focus: { desktop: "50% 45%", mobile: "50% 50%" },
+  /** Opacity of the uniform navy tint. A soft shade behind the copy adds to it. */
+  tint: 0.25,
   credit: {
-    author: "Manuel Torres Garcia",
-    source: "https://unsplash.com/photos/a-view-of-the-city-of-barcelona-from-the-top-of-a-hill-Pnllf3N99-Q",
-    license: "Unsplash License",
+    author: "Unknown",
+    source: "Client-supplied photograph, upscaled from 1024 × 653",
+    license: "To be confirmed",
   },
 };
 

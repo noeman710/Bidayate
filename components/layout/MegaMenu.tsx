@@ -101,7 +101,7 @@ function Dissolve({ photos, target, instant }: { photos: MenuPhoto[]; target: st
   return (
     <div className="mega-media" aria-hidden="true">
       {photos.map(photo => (
-        <Layer key={photo.name} photo={photo} sizes="(min-width: 1664px) 1010px, 64vw"
+        <Layer key={photo.name} photo={photo} sizes="(min-width: 2000px) 1280px, 64vw"
           layer={el => { if (el) layers.current.set(photo.name, el); else layers.current.delete(photo.name); }} />
       ))}
     </div>

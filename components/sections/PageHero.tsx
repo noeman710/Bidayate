@@ -13,7 +13,7 @@ export function Photo({ name, alt = "", wide = false, priority = false, eager = 
   return (
     <div className={`photo photo-${name}`}>
       <Image src={`/photos/${name}.jpg`} fill
-        sizes={wide ? "(max-width: 1664px) 96vw, 1520px" : "(max-width: 1023px) 96vw, (max-width: 1664px) 50vw, 760px"}
+        sizes={wide ? "(max-width: 2000px) 96vw, 1920px" : "(max-width: 1023px) 96vw, (max-width: 2000px) 50vw, 960px"}
         preload={priority} loading={eager && !priority ? "eager" : undefined} alt={alt} />
     </div>
   );

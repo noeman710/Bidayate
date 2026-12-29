@@ -1,12 +1,12 @@
 /* Tokens. Motion values come from lib/motion.ts. */
 :root {
 
-  --container-max: 1520px;
-  --page-padding: clamp(48px, 4.444vw, 72px);
+  --container-max: 1920px;
+  --page-padding: clamp(32px, 2.5vw, 40px);
   --link: #0a6dbd;
   --grid-cols: 12;
   --grid-gap: var(--s-6);
-  --hero-inset: var(--s-6);
+  --hero-inset: var(--s-3);
   --container: min(var(--container-max), 100% - var(--page-padding) * 2);
   --span-half: 6; --span-third: 4; --span-quarter: 3;
 
@@ -27,7 +27,7 @@
 @media (min-width: 1600px) { :root { --section: 144px; } }
 @media (max-width: 1023px) {
   :root {
-    --page-padding: var(--s-8); --hero-inset: var(--s-3); --grid-cols: 8; --grid-gap: var(--s-5);
+    --page-padding: var(--s-6); --hero-inset: var(--s-2); --grid-cols: 8; --grid-gap: var(--s-5);
     --span-half: 4; --span-third: 4; --span-quarter: 4;
     --section: var(--s-24); --section-head: var(--s-8); --stack-lead: var(--s-4); --stack-action: var(--s-6);
     --gap: var(--s-4); --pad: var(--s-8);

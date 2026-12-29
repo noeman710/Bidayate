@@ -153,6 +153,9 @@ Supersedes the earlier inner-page heroes, closing variants and footer. Home cont
 - Contact: [shadcn-studio contact-us-page-01](https://21st.dev/@clevision/components/shadcn-studio-contact-us-page-01) (MIT). Office details as separate cards.
 - Footer: [scrollxui Footer with Suite](https://21st.dev/@scrollxui/components/footer-with-suite) (MIT). Navigation on one side and contact details on the other.
 - The scrolled header and its dropdowns carry a soft shadow.
+- The logo is always entirely white on navy. Clicking it opens the top of Home.
+- The footer is back on the light mist surface. The container reaches 1920 px with 32–40 px side margins on desktop.
+- Text and blocks below the fold enter in a stagger on scroll (`components/sections/ScrollReveal.tsx`).
 
 ## MIT notices
 

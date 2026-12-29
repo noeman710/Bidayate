@@ -95,7 +95,7 @@ export function ProcessImageTransition({ steps, active }: { steps: ProcessItem[]
     <div ref={ref} className="process-stage">
       {steps.map((step, i) => (
         <div key={step.id} className="process-layer" data-active={i === active || undefined} aria-hidden={i !== active || undefined}>
-          <Image src={step.image} alt={step.alt} fill sizes="(max-width: 1664px) 50vw, 760px" loading={near ? "eager" : "lazy"} style={{ objectPosition: step.focus }} />
+          <Image src={step.image} alt={step.alt} fill sizes="(max-width: 2000px) 50vw, 960px" loading={near ? "eager" : "lazy"} style={{ objectPosition: step.focus }} />
         </div>
       ))}
     </div>

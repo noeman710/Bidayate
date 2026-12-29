@@ -41,6 +41,10 @@ Also from Pexels under the [Pexels License](https://www.pexels.com/license/). Il
 
 ## Home panorama, 2026-12-29
 
+- `cities/waterfront-sunset.jpg` (3072 × 1959) and `cities/waterfront-sunset-mobile.jpg` (1200 × 1959) · supplied by the client for a trial. Author and license unknown. Upscaled from 1024 × 653 with Real-ESRGAN, blended with a Lanczos resize.
+
+Previous panorama, kept on disk:
+
 - `cities/barcelona-panorama.jpg` (3200 × 1800) and `cities/barcelona-panorama-mobile.jpg` (1200 × 2400) · Manuel Torres Garcia · [A view of the city of Barcelona from the top of a hill](https://unsplash.com/photos/a-view-of-the-city-of-barcelona-from-the-top-of-a-hill-Pnllf3N99-Q) · [Unsplash License](https://unsplash.com/license). 6594 × 2888 original, cropped and lightly graded.
 
 The earlier city photographs are no longer shown in the hero. `cities/barcelona.jpg` illustrates Spain in the Home destinations section.

@@ -14,13 +14,26 @@ const groups = [
 ].join(",");
 /** Panels that arrive whole, with their content following inside. */
 const panels = ".invite, .closing, .decision-panel, .prep, .contact-office, .foot-card, .faq-more, .spotlight";
-const inside = ".closing-copy > *, .closing > .actions > *, .closing-media, .invite > .copy > *, .invite-actions > *, .decision-panel > *, .prep > h2, .prep li, .prep > .chip, .contact-office > .badge-icon, .contact-office > .copy > *, .foot-card > *, .faq-more > *, .spotlight-card, .tile-copy";
+const inside = ".closing-copy > *, .closing > .actions > *, .closing-media, .invite > .copy > *, .invite-actions > *, .decision-panel > *, .prep > h2, .prep li, .prep > .chip, .contact-office > .badge-icon, .contact-office > .copy > *, .foot-card > *, .faq-more > *, .spotlight-card";
 /** These own their motion. */
 const skip = ".home-hero-track, .page-hero, .dial-track, .not-found, .destination-preview, .sr-only, [hidden], script, style, template";
-const photos = ".photo, .article-image, .process-photo, .closing-media, .showcase-media, .spotlight, .foot-places > span, .tiles > li, .article-grid > li";
+const photos = ".photo, .article-image, .process-photo, .closing-media, .showcase-media, .spotlight, .foot-places > span, .tiles > li, .article-grid > li, .compact-article";
 
+const controls = "a, button, input, select, textarea, label, summary, [role=radio], [role=checkbox], [role=combobox], [tabindex]";
 const ease = `cubic-bezier(${easing.menu.join(",")})`;
-type Item = { el: HTMLElement; hold: Animation; rise: number };
+type Item = { el: HTMLElement; hold: Animation };
+
+const interactive = (el: Element) => el.matches(controls) || !!el.querySelector(controls);
+
+/** The parts of an element that can travel while every control keeps its place. */
+function movers(el: Element, out: Element[] = []): Element[] {
+  if (el.matches(".process-stage, .submenu-anchor, [hidden], [aria-hidden=true]:is(input, select)")) return out;
+  if (el.matches(controls)) {
+    for (const child of el.children) if (!child.matches(controls) && !child.querySelector(controls)) out.push(child);
+  } else if (!el.querySelector(controls)) out.push(el);
+  else for (const child of el.children) movers(child, out);
+  return out;
+}
 
 function collect(parent: Element, out: HTMLElement[]) {
   for (const el of parent.children) {
@@ -54,8 +67,8 @@ function attach() {
   for (const el of targets) {
     const box = el.getBoundingClientRect();
     if (!box.height || box.top < innerHeight) continue;
-    const hold = el.animate([{ opacity: 0, translate: `0 ${rise}px` }, { opacity: 0, translate: `0 ${rise}px` }], { duration: 1, fill: "both" });
-    waiting.push({ el, hold, rise });
+    const hold = el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: "both" });
+    waiting.push({ el, hold });
   }
 
   const play = (el: Element, from: Keyframe, delay: number, length: number = duration.cascade, owner = el as HTMLElement) => {
@@ -64,17 +77,26 @@ function attach() {
     a.onfinish = a.oncancel = () => running.delete(a);
   };
 
+  const enter = (el: Element, delay: number, by: number, owner: HTMLElement) => {
+    const translate = `0 ${by}px`;
+    if (!interactive(el) && !el.matches(".process-stage")) return play(el, { opacity: 0, translate }, delay, duration.cascade, owner);
+    play(el, { opacity: 0 }, delay, duration.cascade, owner);
+    for (const part of movers(el)) {
+      const tight = part.parentElement?.matches(".action, .text-link, button, label");
+      play(part, { translate: tight ? `0 ${Math.min(by, 12)}px` : translate }, delay, duration.cascade, owner);
+    }
+  };
+
   const reveal = ({ el, hold }: Item, delay: number) => {
     hold.cancel();
-    const heading = el.matches("h2");
-    play(el, { opacity: 0, translate: `0 ${heading ? rise * 1.25 : rise}px` }, delay);
+    if (el.matches(panels)) {
+      play(el, { opacity: 0 }, delay);
+      [...el.querySelectorAll(inside)].forEach((child, i) =>
+        enter(child, delay + Math.min(intent.cascadeCap, 120 + i * intent.cascadeStagger * 0.8), rise * 0.75, el));
+    } else enter(el, delay, el.matches("h2") ? rise * 1.25 : rise, el);
     if (el.matches(photos)) {
       const img = el.querySelector("img");
       if (img) play(img, { scale: "1.12" }, delay, duration.cascadeMedia, el);
-    }
-    if (el.matches(`${panels}, .tiles > li`)) {
-      [...el.querySelectorAll(inside)].forEach((child, i) =>
-        play(child, { opacity: 0, translate: `0 ${rise * 0.6}px` }, delay + Math.min(intent.cascadeCap, 160 + i * intent.cascadeStagger * 0.8), duration.cascade, el));
     }
   };
 
@@ -86,7 +108,7 @@ function attach() {
     waiting = waiting.filter(item => {
       if (!item.el.isConnected) { item.hold.cancel(); return false; }
       const box = item.el.getBoundingClientRect();
-      const top = box.top - item.rise;
+      const { top } = box;
       if (top > line) return true;
       // Jumped past: show it without ceremony.
       if (box.bottom < 0 || !box.height) { item.hold.cancel(); return false; }

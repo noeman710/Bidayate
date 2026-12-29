@@ -38,11 +38,11 @@ export function Footer({ l, page, year }: { l: Locale; page: number; year: numbe
   }
   const [lead, ...rest] = text(l, "hero").split("\n");
   return (
-    <PageContainer as="footer" className={`foot${compact ? " compact" : ""}`} data-theme="dark">
+    <PageContainer as="footer" className={`foot${compact ? " compact" : ""}`}>
       {compact ? (
         <div className="foot-grid">
           <div className="signature">
-            <Logo l={l} light />
+            <Logo l={l} />
             <p className="foot-address">{text(l, "address")}</p>
           </div>
           <div className="foot-contact">{link(27)}</div>
@@ -52,7 +52,7 @@ export function Footer({ l, page, year }: { l: Locale; page: number; year: numbe
           <div className="foot-main">
             <div className="foot-top">
               <div className="signature">
-                <Logo l={l} light />
+                <Logo l={l} />
                 <p className="foot-statement">{lead} <span>{rest.join(" ")}</span></p>
                 <p>{text(l, "signature")}</p>
               </div>
@@ -69,7 +69,7 @@ export function Footer({ l, page, year }: { l: Locale; page: number; year: numbe
               ))}
             </div>
           </div>
-          <div className="foot-card" data-theme="light">
+          <div className="foot-card">
             <div className="foot-where">
               <h3>{text(l, "visit")}</h3>
               <p className="foot-address">{text(l, "address")}</p>

@@ -10,7 +10,7 @@ import { AnimatedTextLink } from "../../ui/AnimatedTextLink";
 import { Button } from "../../ui/Button";
 import { AccordionItem, AccordionRoot } from "../../ui/Surfaces";
 
-const sizes = "(max-width: 1023px) 100vw, (max-width: 1664px) 50vw, 760px";
+const sizes = "(max-width: 1023px) 100vw, (max-width: 2000px) 50vw, 960px";
 
 /** Service categories that open one at a time beside their photograph. */
 export function CategoryShowcase({ l }: { l: Locale }) {

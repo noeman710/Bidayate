@@ -161,7 +161,7 @@ export function ArticleGrid({ items }: { items: (Tile & { date?: string; dateLab
       {items.map(item => (
         <li key={item.href}>
           <ArticleLink href={item.href} className="featured-link">
-            <ArticleImage cover={item.image} alt={item.alt ?? ""} sizes="(max-width: 767px) 100vw, (max-width: 1664px) 50vw, 760px" />
+            <ArticleImage cover={item.image} alt={item.alt ?? ""} sizes="(max-width: 767px) 100vw, (max-width: 2000px) 50vw, 960px" />
             <h3>{item.name}</h3>
             {item.detail && <p>{item.detail}</p>}
             {item.date && <time dateTime={item.date}>{item.dateLabel}</time>}

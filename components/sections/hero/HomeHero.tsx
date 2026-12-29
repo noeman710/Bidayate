@@ -28,7 +28,7 @@ export function HomeHero({ l }: { l: Locale }) {
 }
 
 function HeroBackground({ l }: { l: Locale }) {
-  const common = { alt: text(l, background.alt), fill: true, fetchPriority: "high", loading: "eager" } as const;
+  const common = { alt: text(l, background.alt), fill: true, fetchPriority: "high", loading: "eager", quality: 85 } as const;
   const { props: { srcSet: mobile } } = getImageProps({ ...common, src: background.mobile.src, sizes: "140vw" });
   const { props } = getImageProps({ ...common, src: background.src, sizes: "(max-width: 1023px) 1400px, 100vw" });
   return (

@@ -1,11 +1,11 @@
-/* Footer. A navy panel holds the statement and links; a sky card holds the office. */
-.foot { --frame: 12px; --inner-r: 20px; --foot-pad: clamp(var(--s-8), 3.4vw, var(--s-12)); margin-block: var(--s-6) var(--s-6); padding: var(--frame); border-radius: calc(var(--inner-r) + var(--frame)); background: var(--ink); font-size: 16px; }
+/* Footer. A light panel holds the statement and links; a sky card holds the office. */
+.foot { --frame: 12px; --inner-r: 20px; --foot-pad: clamp(var(--s-8), 3.4vw, var(--s-12)); margin-block: var(--s-6) var(--s-6); padding: var(--frame); border-radius: calc(var(--inner-r) + var(--frame)); background: var(--mist); font-size: 16px; }
 .public:not(:has(> .closing)) + .foot { margin-block-start: var(--s-20); }
 .foot-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--frame); }
 .foot-main { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-16); padding: var(--foot-pad) var(--foot-pad) var(--s-8); }
 .foot-top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-8); }
 .foot-places { flex: 0 0 280px; display: flex; align-items: flex-end; gap: var(--s-2); block-size: 260px; }
-.foot-places span { position: relative; flex: 1; overflow: hidden; block-size: 78%; border-radius: 999px 999px 16px 16px; background: var(--surface-soft); transition: flex-grow var(--t-process) var(--ease-menu); }
+.foot-places span { position: relative; flex: 1; overflow: hidden; block-size: 78%; border-radius: 999px 999px 16px 16px; background: var(--tint); transition: flex-grow var(--t-process) var(--ease-menu); }
 .foot-places span:nth-child(2) { block-size: 100%; }
 .foot-places span:nth-child(3) { block-size: 64%; }
 .foot-places img { object-fit: cover; }
@@ -14,14 +14,14 @@
 .signature { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-5); }
 .signature .logo { inline-size: min(100%, 150px); margin-inline-start: calc(150px * -32 / 674); }
 .signature p { color: var(--fg-muted); max-inline-size: 46ch; }
-.signature .foot-statement { color: var(--paper); max-inline-size: 20ch; margin-block-start: var(--s-4); font-size: clamp(40px, 4.1vw, 64px); font-weight: 500; line-height: 1.02; letter-spacing: var(--tracking); text-wrap: balance; }
-.foot-statement span { display: block; color: var(--sky); }
+.signature .foot-statement { color: var(--ink); max-inline-size: 20ch; margin-block-start: var(--s-4); font-size: clamp(40px, 4.1vw, 64px); font-weight: 500; line-height: 1.02; letter-spacing: var(--tracking); text-wrap: balance; }
+.foot-statement span { display: block; color: var(--link); }
 .signature .foot-statement:lang(ar) { line-height: 1.35; max-inline-size: 20ch; }
 .foot h3 { font-size: 15px; font-weight: 600; letter-spacing: normal; line-height: 1.4; }
 .foot-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-8) var(--grid-gap); }
-.foot-columns h3 { color: var(--sky); margin-block-end: var(--s-3); }
-.foot .text-link { --selected: var(--sky); color: var(--paper); }
-.foot .text-link:is(:focus-visible) { color: var(--ink); }
+.foot-columns h3 { color: var(--ink); margin-block-end: var(--s-3); }
+.foot .text-link { --selected: var(--sky); color: var(--muted); }
+.foot .text-link:is(:focus-visible, [aria-current]) { color: var(--ink); }
 .foot .text-link[aria-current=page] { font-weight: 700; }
 @media (hover: hover) and (pointer: fine) {
   .foot .text-link:hover { color: var(--ink); }
@@ -36,11 +36,13 @@
 .foot-utility, .foot-utility > div { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-8); }
 .foot-utility { justify-content: space-between; padding: var(--s-5) var(--s-3) var(--s-3); padding-inline-start: var(--foot-pad); }
 .foot-utility small { font-size: 14px; color: var(--fg-muted); }
-.foot-utility .action.icon { margin-inline-start: calc(-1 * var(--s-5)); }
+.foot-utility .action.icon { --base: var(--paper); margin-inline-start: calc(-1 * var(--s-5)); }
+.foot .languages .nav-trigger { --surface-soft: var(--paper); }
 
 .compact .foot-grid { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); padding: var(--s-6) var(--foot-pad) 0; }
 .compact .signature { gap: var(--s-1); }
 .compact .logo { inline-size: 132px; }
+.compact .foot-contact .text-link { color: var(--ink); font-weight: 500; }
 .compact .foot-address { color: var(--fg-muted); font-size: 15px; letter-spacing: normal; line-height: 1.5; margin: 0; }
 
 @media (max-width: 1023px) {

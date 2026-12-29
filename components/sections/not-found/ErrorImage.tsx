@@ -42,7 +42,7 @@ export function ErrorImage({ src, alt }: { src: string; alt: string }) {
     <div ref={frame} className="error-image">
       <div ref={layer} className="error-image-layer">
         {/* The landscape frame is cropped to a portrait column, so it renders wider than its box. */}
-        <Image src={src} alt={alt} fill preload sizes="(max-width: 767px) 100vw, (max-width: 1664px) 80vw, 1300px" />
+        <Image src={src} alt={alt} fill preload sizes="(max-width: 767px) 100vw, (max-width: 2000px) 80vw, 1600px" />
       </div>
     </div>
   );

@@ -73,10 +73,10 @@ test("the header floats only after scrolling", async ({ page }) => {
   });
   expect(await surface()).toEqual([0, 0, 0, 0]);
   await page.evaluate(() => scrollTo(0, 400));
-  await expect.poll(surface).toEqual([4, 52, 52, 36]);
+  await expect.poll(surface).toEqual([4, 24, 24, 36]);
   await page.locator('.mast [data-nav="2"]').click();
   const shell = (await page.locator(".mega-shell").boundingBox())!;
-  expect([shell.x, shell.width].map(Math.round)).toEqual([52, 1336]);
+  expect([shell.x, shell.width].map(Math.round)).toEqual([24, 1392]);
   const inner = (await page.locator("#menu-2 .mega-side").boundingBox())!, photo = (await page.locator("#menu-2 .mega-feature").boundingBox())!;
   expect([photo.y - 64, shell.x + shell.width - photo.x - photo.width, shell.y + shell.height - photo.y - photo.height, inner.x - shell.x].map(Math.round)).toEqual([24, 24, 24, 24]);
   await page.keyboard.press("Escape");

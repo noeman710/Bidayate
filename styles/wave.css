@@ -43,10 +43,10 @@
 
   /* White text on navy turns to ink exactly where the crest passes. The label's box is
      stretched over the whole surface so both share one coordinate space. */
-  :is(.closing-split .text-link, .foot :is(.foot-grid, .foot-utility) .text-link:not(.foot-card *), .action.btn.primary > .action-surface) { --crest: 50px; --wave-also: scale var(--t-feedback) var(--ease-state); }
+  :is(.closing-split .text-link, .action.btn.primary > .action-surface) { --crest: 50px; --wave-also: scale var(--t-feedback) var(--ease-state); }
   .action.btn.primary:active:not([aria-busy=true]) > .action-surface { --wave-also: scale var(--t-press) var(--ease-state); }
-  :is(.closing-split .text-link, .foot :is(.foot-grid, .foot-utility) .text-link:not(.foot-card *), .action.btn.primary > .action-surface)::before { --crest-lead: linear-gradient(transparent, transparent); }
-  :is(.closing-split .text-link, .foot .text-link:not(.foot-card *)) > .link-label {
+  :is(.closing-split .text-link, .action.btn.primary > .action-surface)::before { --crest-lead: linear-gradient(transparent, transparent); }
+  .closing-split .text-link > .link-label {
     --cut-from: var(--link); --cut-to: var(--ink);
     flex-grow: 1; margin: -6px calc(-1 * var(--s-3)); padding: 6px var(--s-3);
   }
@@ -56,14 +56,14 @@
   .action.btn.primary.with-arrow > .action-surface > .action-circle { position: relative; }
   .action.btn.primary > .action-surface > :is(.action-label, .action-swap) { flex-grow: 1; align-self: stretch; margin: calc(-1 * var(--in-y)); margin-inline: calc(-1 * var(--in-a)) calc(-1 * var(--in-b)); }
   .action.btn.primary > .action-surface .action-label { --cut-from: var(--face); --cut-to: var(--fill-face); padding-block: var(--in-y); padding-inline: var(--in-a) var(--in-b); }
-  :is(.closing-split .text-link > .link-label, .foot .text-link:not(.foot-card *) > .link-label, .action.btn.primary > .action-surface .action-label) {
+  :is(.closing-split .text-link > .link-label, .action.btn.primary > .action-surface .action-label) {
     --cut: calc(var(--wave) * (100% + .56 * var(--crest)) - .336 * var(--crest));
     background-image: linear-gradient(var(--crest-to), var(--cut-to) calc(var(--cut) - 3px), var(--cut-from) calc(var(--cut) + 3px));
     -webkit-background-clip: text; background-clip: text;
     /* Plain text colour at both ends; the split is used only while the crest moves. */
     -webkit-text-fill-color: color-mix(in srgb, currentColor calc((1 - min(clamp(0, var(--wave) * 1000, 1), clamp(0, (1 - var(--wave)) * 1000, 1))) * 100%), transparent);
   }
-  :is(.closing-split .text-link > .link-label, .foot .text-link:not(.foot-card *) > .link-label, .action.btn.primary > .action-surface .action-label)::selection { -webkit-text-fill-color: var(--ink); }
+  :is(.closing-split .text-link > .link-label, .action.btn.primary > .action-surface .action-label)::selection { -webkit-text-fill-color: var(--ink); }
   /* Icons inside a label switch as the crest reaches their side of the button. */
   .action.btn.primary > .action-surface .action-label > .glyph { --at: .72; color: color-mix(in srgb, var(--fill-face) calc(clamp(0, (var(--wave) - var(--at)) * 10, 1) * 100%), var(--face)); }
   .action.btn.primary > .action-surface .action-label[data-lead] > .glyph { --at: .22; }
