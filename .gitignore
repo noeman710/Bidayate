@@ -1,0 +1,13 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*
+test-results/
+playwright-report/
+.demo*/
+.bidayate*/
+bidayate-kit/
+Bidayate-*
+.DS_Store
+.reanimate/

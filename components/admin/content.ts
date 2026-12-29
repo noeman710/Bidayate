@@ -1,0 +1,149 @@
+import { href, type Locale } from "@/content/routes";
+import type { Post } from "@/lib/demo-types";
+
+export const paths = {
+  home: href("en", 1),
+  login: "/admin/login/",
+  forgot: "/admin/forgot-password/",
+  reset: "/admin/reset-password/",
+  inbox: "/admin/submissions/",
+  submission: (id: string) => `/admin/submissions/${encodeURIComponent(id)}/`,
+  blog: "/admin/blog/",
+  create: "/admin/blog/new/",
+  edit: (id: string) => `/admin/blog/${encodeURIComponent(id)}/edit/`,
+  article: (post: Post) => href(post.locale, 22, post.slug),
+  admins: "/admin/admins/",
+};
+
+export const areas = { inbox: "Form submissions", blog: "Blog", admins: "Admins" };
+export const roles = { editor: "Editor", super: "Super admin" };
+export const access = {
+  login: {
+    title: "Staff sign in", button: "Sign in", pending: "Signing in…",
+    description: "Local demo only. Choose a fictional account to preview the workspace. No password is required.",
+    link: paths.forgot, linkText: "Forgot your password?",
+  },
+  forgot: {
+    title: "Forgot your password?", button: "Create reset link", pending: "Creating link…",
+    description: "Choose a fictional account. A simulated reset link will appear here. No email will be sent.",
+    link: paths.login, linkText: "Back to sign in",
+  },
+  reset: {
+    title: "Reset password", button: "Simulate password reset", pending: "Resetting…",
+    description: "This simulation signs the selected account out on all devices. No password will be collected or changed.",
+    link: paths.forgot, linkText: "Request a new link",
+  },
+};
+
+export const messages = {
+  denied: "Only a super admin can manage staff access.",
+  expired: "This reset link is missing or expired. Request a new link to continue.",
+  reset: "Reset simulated. You can sign in again.",
+  signedIn: "Signed in to the local staff demo.",
+  signedOut: "Signed out of the staff demo.",
+  inactive: "That account is not available. Choose another demo account.",
+  restored: "Demo data restored. All staff sessions have ended.",
+  invited: "Invitation pending. No email was sent.",
+  invalid: "Enter a valid fictional email address and choose a role.",
+  duplicate: "An active account or pending invitation already uses this email.",
+  removed: "Demo access removed.",
+  protected: "The last active super admin cannot be removed.",
+  missing: "This record is no longer available. Refresh the list and try again.",
+  draft: "Draft saved. Only staff can see it.",
+  published: "Article published in the local demo.",
+  unpublished: "Article unpublished. It is now a draft.",
+  deleted: "Article deleted.",
+};
+export type Notice = keyof typeof messages;
+export type Query = Promise<Record<string, string | string[] | undefined>>;
+
+export const ui = {
+  site: "Bidayate home", workspace: "Staff workspace", menu: "Open staff navigation",
+  close: "Close", cancel: "Cancel", confirm: "Confirm", signOut: "Sign out", account: "Demo account",
+  demo: "Local preview", loading: "Loading workspace…", pending: "Working…",
+  error: "The workspace could not load.", retry: "Try again",
+  notFound: "Staff record not found", unavailable: "Staff access is only available on this computer.",
+  resetLink: "Your demo reset link is ready for 10 minutes.", startReset: "Open reset link",
+  noRecords: "No matching records", clear: "Clear filters", clearSearch: "Clear search", any: "All", filter: "Apply filters",
+  search: "Search", purpose: "Purpose", date: "Date", language: "Language", status: "Status",
+  name: "Contact", read: "Read", unread: "Unread", markRead: "Mark as read", markUnread: "Mark as unread",
+  back: "Back to submissions", received: "Received", time: "Dates and times use Laayoune time.",
+  invite: "Invite admin", inviteCopy: "Use a fictional address. The invitation will stay pending and no email will be sent.",
+  simulate: "Simulate invitation", role: "Role", email: "Email", action: "Action",
+  remove: "Remove access", removeCopy: "This will revoke access or cancel the invitation for",
+  last: "Last super admin", active: "Active", invited: "Pending",
+  restore: "Reset demo data", restoreCopy: "This removes all local changes, restores the sample data and signs out every staff account.",
+  newPost: "New article", editPost: "Edit article", view: "View public article", backBlog: "Back to blog",
+  published: "Published", draft: "Draft", publish: "Publish", update: "Update article", unpublish: "Unpublish",
+  save: "Save draft", preview: "Preview", delete: "Delete article", deleteCopy: "This will permanently delete the article from this demo:",
+  bodyHint: "Start each section with a heading, then a paragraph on the next line. Leave a blank line between sections.",
+  slugHint: "Use lowercase English letters, numbers and single hyphens.",
+  sourcesHint: "Cite verified sources or clearly identify demo notes. Sources appear as plain text.",
+  required: "Complete the required fields to save a draft. Complete all fields before publishing.",
+  invalidPost: "Some article details are missing or too long. Review the fields and try again.",
+  invalidSlug: "Use only lowercase letters, numbers and single hyphens in the slug. The word “category” is reserved.",
+  invalidBody: "Add a heading and a paragraph on the next line in every section.",
+  duplicateSlug: "An article already uses this slug in that language.",
+  untitled: "Untitled article",
+};
+
+export const postLabels = {
+  title: "Title", slug: "Slug", locale: ui.language, topic: "Topic", cover: "Cover image",
+  alt: "Alt text", body: "Body", sources: "Sources", service: "Related service",
+  seoTitle: "SEO title", description: "Description",
+};
+export const topics = ["family", "study", "business", "work", "residence"] as const;
+export const covers = ["hero", "family", "study", "work", "spain", "street", "office", "team", "documents", "phone", "business", "household", "neighborhood", "letters"] as const;
+export const photo = (key: string) => `/photos/${key}.jpg`;
+export const sections = (body: string) => body.trim().split(/\n[ \t]*\n+/).map(section => {
+  const [heading, ...text] = section.trim().split("\n");
+  return { heading, paragraph: text.join("\n").trim() };
+});
+
+/** Placeholders, guidance and inline validation for staff forms. */
+export const guidance = {
+  account: { placeholder: "Select a demo account", error: "Select a demo account to continue." },
+  email: { placeholder: "colleague@example.com", hint: "Use a fictional address, such as one ending in @example.com.", missing: "Enter the new admin’s email address to continue.", error: "Enter a valid email address." },
+  role: { placeholder: "Select a role", hint: "Editors manage submissions and articles. Super admins can also manage staff access.", error: "Select a role to continue." },
+  search: { label: "Search submissions", placeholder: "Search by name…" },
+  any: { purpose: "All purposes", language: "All languages", status: "All statuses", date: "Any date" },
+  choices: {
+    locale: { placeholder: "Select the article language", hint: "Write every text field in this language.", error: "Select the article language to continue." },
+    topic: { placeholder: "Select a topic", error: "Select a topic to continue." },
+    cover: { placeholder: "Select a cover image", error: "Select a cover image to continue." },
+    service: { placeholder: "Select a related service", error: "Select a related service to continue." },
+  },
+  post: {
+    title: { error: "Enter an article title to continue.", publish: "Enter an article title to publish." },
+    slug: { placeholder: "e.g. preparing-for-your-consultation", publish: "Enter a slug to publish." },
+    alt: { hint: "Describe the cover image for people using a screen reader.", publish: "Describe the cover image to publish." },
+    body: { publish: "Write the article body to publish." },
+    sources: { publish: "Add your sources to publish." },
+    seoTitle: { hint: "Shown in browser tabs and search results.", publish: "Enter an SEO title to publish." },
+    description: { hint: "A one or two sentence summary for article cards and search results.", publish: "Enter a description to publish." },
+  },
+};
+
+/** Examples in the language of the article being written. */
+export const postExamples: Record<Locale, Record<"title" | "alt" | "body" | "sources" | "seoTitle" | "description", string>> = {
+  en: {
+    title: "e.g. Preparing for your first consultation", alt: "e.g. Two people reviewing notes at a table",
+    body: "Before your appointment\nWrite down your goal and any important dates.", sources: "e.g. Demo notes prepared by the Bidayate team",
+    seoTitle: "e.g. How to prepare for a consultation", description: "e.g. A short guide to what to bring and ask at your first consultation.",
+  },
+  ar: {
+    title: "مثال: كيف تستعد لاستشارتك الأولى", alt: "مثال: شخصان يراجعان ملاحظات على طاولة",
+    body: "قبل موعدك\nدوّن هدفك وأي مواعيد مهمة.", sources: "مثال: ملاحظات تجريبية أعدها فريق بدايات",
+    seoTitle: "مثال: الاستعداد للاستشارة", description: "مثال: دليل قصير لما يجب تحضيره وسؤاله في استشارتك الأولى.",
+  },
+  fr: {
+    title: "Ex. : Préparer votre première consultation", alt: "Ex. : Deux personnes relisant des notes à une table",
+    body: "Avant votre rendez-vous\nNotez votre objectif et les dates importantes.", sources: "Ex. : Notes de démonstration de l’équipe Bidayate",
+    seoTitle: "Ex. : Bien préparer sa consultation", description: "Ex. : Un guide court sur ce qu’il faut préparer et demander lors d’une première consultation.",
+  },
+  es: {
+    title: "Ej.: Cómo preparar tu primera consulta", alt: "Ej.: Dos personas revisando notas en una mesa",
+    body: "Antes de tu cita\nAnota tu objetivo y las fechas importantes.", sources: "Ej.: Notas de demostración del equipo de Bidayate",
+    seoTitle: "Ej.: Prepara tu consulta", description: "Ej.: Una guía breve sobre qué preparar y preguntar en tu primera consulta.",
+  },
+};

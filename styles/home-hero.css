@@ -1,0 +1,124 @@
+/* Home hero. The photograph breaks out of the container; its content uses the same container. */
+.public:has(> .home-hero-track) { inline-size: 100%; }
+.public:has(> .home-hero-track) > :not(.home-hero-track) { inline-size: var(--container); margin-inline: auto; }
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  margin-inline: var(--hero-inset);
+  min-block-size: clamp(600px, 100svh - var(--bar) - var(--hero-inset), min(900px, (100vw - 2 * var(--hero-inset)) * 9 / 16));
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+}
+.home-hero-media, .home-hero-stage { position: absolute; inset: 0; }
+.home-hero-media { z-index: -1; overflow: hidden; border-radius: inherit; }
+.home-hero-stage img { object-fit: cover; object-position: var(--focus); }
+.home-hero-media::after { content: ""; position: absolute; inset: 0; background: var(--ink); opacity: var(--tint); }
+
+.home-hero-inner {
+  /* Resolve the shared container against the page, so content stays on the grid. */
+  inline-size: min(var(--container-max), 100% + 2 * var(--hero-inset) - 2 * var(--page-padding));
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-12);
+  padding-block: clamp(var(--s-12), 10svh, var(--s-24)) clamp(var(--s-8), 7svh, var(--s-16));
+}
+.home-hero-content > div { grid-column: 3 / span 8; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.home-hero h1 {
+  font-size: clamp(64px, min(6vw, 10.5svh), 88px);
+  font-weight: 500; line-height: 1.05; letter-spacing: -.04em;
+  color: var(--paper); overflow-wrap: normal; text-wrap: balance;
+}
+.home-hero h1 span { display: block; }
+.home-hero h1:is(:lang(fr), :lang(es)) { font-size: clamp(56px, min(5.2vw, 9.5svh), 76px); }
+.home-hero-content p:is(:lang(fr), :lang(es)) { max-inline-size: 612px; }
+.home-hero h1:lang(ar) { line-height: 1.3; letter-spacing: normal; }
+.home-hero-content p { max-inline-size: 580px; margin-block: var(--s-6) var(--s-8); font-size: 18px; line-height: 1.45; color: var(--paper); text-wrap: balance; }
+
+.hero-cards { align-items: stretch; }
+.hero-card {
+  --inset: var(--s-5); --radius-inner: 12px; --radius: calc(var(--radius-inner) + var(--inset));
+  grid-column: span var(--span-half);
+  display: flex; align-items: center; gap: var(--s-6);
+  min-block-size: 168px; padding: var(--inset); padding-inline-end: var(--s-8);
+  border-radius: var(--radius); color: var(--paper);
+  background: rgb(7 31 67 / .62);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+}
+.hero-card-photo { position: relative; flex: none; inline-size: 128px; block-size: 128px; border-radius: var(--radius-inner); overflow: hidden; background: var(--muted); }
+.hero-card-photo img { object-fit: cover; }
+.hero-card-copy { display: grid; gap: var(--s-2); min-inline-size: 0; }
+.hero-card-title { display: block; font-size: var(--card-title); font-weight: 500; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.hero-card-title:lang(ar) { letter-spacing: normal; line-height: 1.45; }
+.hero-card-text { display: block; font-size: var(--small); line-height: 1.5; text-wrap: pretty; }
+.hero-card:is([data-variant=message], [data-variant=testimonial]) { flex-direction: column; align-items: stretch; justify-content: center; gap: var(--s-5); padding-inline: var(--s-8); }
+.hero-card figure { display: flex; flex-direction: column; gap: var(--s-5); }
+.hero-card-byline { display: flex; align-items: center; gap: var(--s-4); }
+.hero-card-byline .hero-card-photo { inline-size: 48px; block-size: 48px; border-radius: 50%; }
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  .home-hero-inner { padding-block: var(--s-10) var(--s-8); gap: var(--s-8); }
+  .home-hero-content p { margin-block: var(--s-4) var(--s-6); }
+  .hero-card { min-block-size: 160px; }
+  .hero-card[data-variant=feature] .hero-card-photo { inline-size: 120px; block-size: 120px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .home-hero-content > div { grid-column: 2 / span 10; }
+  .hero-card { gap: var(--s-4); padding-inline-end: var(--s-5); }
+  .hero-card[data-variant=feature] .hero-card-photo { inline-size: 104px; block-size: 104px; }
+  .hero-card:is([data-variant=message], [data-variant=testimonial]) { padding-inline: var(--s-6); }
+}
+@media (max-width: 1023px) {
+  .home-hero { min-block-size: min(760px, 100svh - var(--bar) - var(--hero-inset)); }
+  .home-hero-inner { padding-block: var(--s-16) var(--s-8); }
+  .home-hero-content > div { grid-column: 1 / -1; }
+  .home-hero h1, .home-hero h1:is(:lang(fr), :lang(es)) { font-size: clamp(52px, 8vw, 68px); }
+  .home-hero-stage img { object-position: 20% 0%; }
+  .hero-cards > .hero-card { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  .home-hero { min-block-size: 0; border-radius: 24px; }
+  .home-hero-stage img { object-position: var(--focus-mobile); }
+  .home-hero-inner { inline-size: calc(100% - 2 * var(--s-5)); padding-block: var(--s-12) var(--s-5); gap: clamp(var(--s-20), 16svh, 160px); }
+  .home-hero h1, .home-hero h1:is(:lang(fr), :lang(es)) { font-size: clamp(40px, 11vw, 48px); }
+  .home-hero h1:lang(en) span { display: inline; }
+  .home-hero-content p { font-size: 16px; line-height: 1.5; margin-block: var(--s-4) var(--s-6); }
+  .home-hero .action.large { --height: 52px; }
+  .home-hero .action.large.with-arrow .action-surface { --pad-x: var(--s-5); --arrow-gap: var(--s-3); }
+  .hero-card { --inset: var(--s-4); --radius-inner: 8px; min-block-size: 0; gap: var(--s-4); padding: var(--inset); }
+  .hero-card[data-variant=feature] { align-items: start; }
+  .hero-card[data-variant=feature] .hero-card-photo { inline-size: 80px; block-size: 80px; }
+  .hero-card:is([data-variant=message], [data-variant=testimonial]) { padding: var(--s-5); gap: var(--s-4); }
+}
+
+/* Scroll expansion. The frame covers the viewport and is clipped back to the resting card.
+   HeroExpand opens the clip. The frame keeps one geometry so a motion change shifts nothing. */
+.home-hero-track { --hero-r: 32px; --below: 30svh; position: relative; overflow-x: clip; }
+.home-hero-track::before { content: ""; position: absolute; inset: 0 auto auto 0; block-size: 100svh; visibility: hidden; pointer-events: none; }
+.home-hero { overflow: visible; background: none; }
+.home-hero-media {
+  inset: calc(-1 * var(--bar)) calc(-1 * var(--hero-inset)) calc(-1 * var(--below));
+  border-radius: 0; background: var(--ink); pointer-events: none;
+  clip-path: inset(var(--bar) var(--hero-inset) var(--below) round var(--hero-r));
+}
+.home-hero-stage { inset: var(--bar) var(--hero-inset) var(--below); }
+.home-hero-stage img { transform-origin: 0 0; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-width: 1024px) and (min-height: 640px) {
+  .home-hero-track::after { content: ""; display: block; block-size: 72svh; }
+  .home-hero { position: sticky; inset-block-start: var(--stick, var(--bar)); }
+}
+@media (max-width: 767px) {
+  .home-hero-track { --hero-r: 24px; }
+}
+
+/* At rest above the hero, the header shares the edges of the photograph. */
+@property --at-hero { syntax: "<number>"; inherits: true; initial-value: 0; }
+body:has(.home-hero-track) .site-header { --at-hero: 1; --logo: 124px; transition: --at-hero var(--t-image) var(--ease-menu); }
+body:has(.home-hero-track) .site-header[data-scrolled] { --at-hero: 0; }
+body:has(.home-hero-track) .site-header .mast { inline-size: calc(var(--container) + var(--at-hero) * (100% - 2 * var(--hero-inset) - var(--container))); }
+body:has(.home-hero-track) .site-header:not([data-scrolled]) .mast .skip { inset-inline-start: var(--hero-inset); }
+/* Cancel the 32/674 clear space inside the logo artwork. */
+body:has(.home-hero-track) .site-header .mast > .logo { margin-inline-start: calc(var(--at-hero) * var(--logo) * -32 / 674); }
+@media (max-width: 767px), (min-width: 1280px) and (max-width: 1439px) {
+  body:has(.home-hero-track) .site-header { --logo: 112px; }
+}

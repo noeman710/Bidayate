@@ -1,0 +1,44 @@
+{
+ "home": {
+  ".mast .logo": 96,
+  ".crumb": -1,
+  "main h1": 417,
+  "footer": 96
+ },
+ "services": {
+  ".mast .logo": 96,
+  ".crumb": 96,
+  "main h1": 96,
+  "footer": 96
+ },
+ "family": {
+  ".mast .logo": 96,
+  ".crumb": 96,
+  "main h1": 96,
+  "footer": 96
+ },
+ "blog": {
+  ".mast .logo": 96,
+  ".crumb": 96,
+  "main h1": 96,
+  "footer": 96
+ },
+ "contact": {
+  ".mast .logo": 96,
+  ".crumb": 96,
+  "main h1": 96,
+  "footer": 96
+ },
+ "consultation": {
+  ".mast .logo": 96,
+  ".crumb": 96,
+  "main h1": 96,
+  "footer": 96
+ },
+ "faq": {
+  ".mast .logo": 96,
+  ".crumb": 96,
+  "main h1": 96,
+  "footer": 96
+ }
+}

@@ -1,0 +1,58 @@
+"use client";
+
+import { createContext, useState, type ReactNode } from "react";
+import { href, type Locale } from "@/content/routes";
+import { pageTitle as title } from "@/content/registry";
+import { text } from "@/messages/site";
+import type { Closing } from "@/content/closing";
+import { Consult, type Intent } from "../ui/Actions";
+import { AnimatedTextLink } from "../ui/AnimatedTextLink";
+import { Button } from "../ui/Button";
+import { Photo } from "./PageHero";
+import { SectionWrapper } from "../layout/Grid";
+
+// The selection lives only as long as the current page, never in a private URL.
+export const ShareIntent = createContext<(intent: Intent) => void>(() => {});
+
+export function PageContent({ l, closing, children }: {
+  l: Locale; closing: Closing | null; children: ReactNode;
+}) {
+  const [choice, setChoice] = useState<Intent>();
+  return (
+    <ShareIntent.Provider value={setChoice}>
+      {children}
+      {closing && <PageCTA l={l} model={closing} choice={choice} />}
+    </ShareIntent.Provider>
+  );
+}
+
+function PageCTA({ l, model, choice }: { l: Locale; model: Closing; choice?: Intent }) {
+  const { variant, primary, secondary, mediaId, purposeId, categoryId, destinationId } = model;
+  const inverse = variant === "split";
+  const intent = choice ?? { category: categoryId, purpose: purposeId?.toString(), destination: destinationId };
+  const local = purposeId === 9 && intent.purpose === "14";
+  const admitted = purposeId === 7 && intent.stage === "admitted";
+  const heading = local ? "businessQuestion" : admitted ? "admittedQuestion" : model.titleKey;
+  const description = local ? "localHelp" : model.descriptionKey;
+  const label = local ? "discussBusiness" : primary.label;
+
+  return (
+    <SectionWrapper layout="grid" className={`closing closing-${variant}`} data-closing={variant} aria-labelledby="closing-title">
+      <div className="closing-copy">
+        <h2 id="closing-title">{text(l, heading)}</h2>
+        {description && <p>{text(l, description)}</p>}
+      </div>
+      <div className="actions">
+        {primary.id === 28
+          ? <Consult l={l} intent={intent} label={label} showArrow inverse={inverse} size={variant === "split" ? "large" : "medium"} />
+          : <Button href={href(l, primary.id, primary.slug)} showArrow variant={inverse ? "inverse" : "primary"}>
+              {label ? text(l, label) : title(l, primary.id)}
+            </Button>}
+        {secondary && <AnimatedTextLink href={href(l, secondary.id, secondary.slug)}>
+          {secondary.label ? text(l, secondary.label) : title(l, secondary.id)}
+        </AnimatedTextLink>}
+      </div>
+      {mediaId && <div className="closing-media"><Photo name={mediaId} /></div>}
+    </SectionWrapper>
+  );
+}
