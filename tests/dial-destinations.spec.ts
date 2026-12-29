@@ -24,7 +24,7 @@ test("the dial fills the viewport and scrolling walks through every service", as
   expect(await page.locator(".site-header").evaluate(el => getComputedStyle(el, "::before").boxShadow)).toBe("none");
   await seek(page, 0);
   await expect(page.locator(".site-header")).toHaveAttribute("data-scrolled", "true");
-  expect(await page.locator(".site-header").evaluate(el => getComputedStyle(el, "::before").boxShadow)).toBe("none");
+  await expect.poll(() => page.locator(".site-header").evaluate(el => getComputedStyle(el, "::before").boxShadow)).not.toBe("none");
   const dial = page.locator(".service-dial");
   await expect(dial).toHaveCSS("background-color", "rgb(255, 255, 255)");
   for (const [i, entry] of dialEntries.entries()) {

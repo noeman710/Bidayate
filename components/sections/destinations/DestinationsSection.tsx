@@ -5,17 +5,18 @@ import { ResponsiveGrid, SectionWrapper } from "../../layout/Grid";
 import { Button } from "../../ui/Button";
 import { DestinationList } from "./DestinationList";
 
-export function DestinationsSection({ l }: { l: Locale }) {
+/** `index` is the variant shown on the destinations page itself. */
+export function DestinationsSection({ l, index = false }: { l: Locale; index?: boolean }) {
   const items = directoryFor(l);
   if (!items.length) return null;
   return (
     <SectionWrapper className="destinations" aria-labelledby="destinations-title">
       <ResponsiveGrid className="destinations-head">
-        <h2 id="destinations-title">{text(l, "destinationsTitle")}</h2>
+        <h2 id="destinations-title">{text(l, index ? "exploreDestinations" : "destinationsTitle")}</h2>
         <p>{text(l, "destinationsWorldwide")}</p>
       </ResponsiveGrid>
       <DestinationList l={l} items={items} />
-      <Button href={href(l, 17)} size="large" showArrow className="destinations-all">{text(l, "allDestinations")}</Button>
+      {!index && <Button href={href(l, 17)} size="large" showArrow className="destinations-all">{text(l, "allDestinations")}</Button>}
     </SectionWrapper>
   );
 }

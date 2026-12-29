@@ -192,7 +192,7 @@
   border-radius: var(--s-2);
   transition: color var(--t-feedback) var(--ease-state), background-color var(--t-feedback) var(--ease-state);
 }
-.text-link:not([data-variant=row])::before {
+.text-link:not([data-variant=row], [data-variant=directory])::before {
   content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--s-3));
   border-radius: 22px; background: var(--selected); opacity: 0; pointer-events: none;
   transition: opacity var(--t-feedback) var(--ease-state);

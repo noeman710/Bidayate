@@ -1,0 +1,55 @@
+/* Public sitemap directory */
+.sitemap-directory { --group-gap: var(--s-16); align-items: start; row-gap: var(--group-gap); }
+.public > .page-hero + .sitemap-directory { margin-block-start: var(--s-20); }
+.sitemap-column { grid-column: span var(--span-third); display: flex; flex-direction: column; gap: var(--group-gap); }
+.sitemap-group { padding-inline-end: var(--s-8); }
+.sitemap-group h2 { font-size: max(26px, var(--sub)); line-height: 1.2; margin-block-end: var(--s-4); }
+.sitemap-group h2:lang(ar) { line-height: var(--leading); }
+.sitemap-group li { display: flex; }
+
+/* Directory links. The arrow always occupies its space, so revealing it moves nothing. */
+.text-link[data-variant=directory] {
+  --nudge: 0px; --arrow-nudge: -4px;
+  color: var(--ink); font-size: var(--body); font-weight: 400; text-decoration: none;
+  transition: color var(--t-directory) var(--ease-cubic);
+}
+.text-link[data-variant=directory] .link-label {
+  text-wrap: pretty;
+  transform: translateX(calc(var(--side) * var(--nudge)));
+  transition: transform var(--t-directory) var(--ease-cubic), opacity var(--t-feedback) var(--ease-state);
+}
+.text-link[data-variant=directory] > .glyph {
+  opacity: 0;
+  translate: calc(var(--side) * (var(--nudge) + var(--arrow-nudge))) 0;
+  transition: opacity var(--t-directory) var(--ease-cubic), translate var(--t-directory) var(--ease-cubic);
+}
+.text-link[data-variant=directory]:focus-visible { --nudge: 4px; --arrow-nudge: 0px; color: var(--link); }
+.text-link[data-variant=directory]:focus-visible > .glyph { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .text-link[data-variant=directory]:hover { --nudge: 4px; --arrow-nudge: 0px; color: var(--link); }
+  .text-link[data-variant=directory]:hover > .glyph { opacity: 1; }
+}
+.text-link[data-variant=directory]:active { color: var(--link); }
+.text-link[data-variant=directory]:active .link-label { opacity: .7; transition-duration: var(--t-press); }
+@media (prefers-reduced-motion: reduce) { .text-link[data-variant=directory] .link-label { transform: none; } }
+
+@media (max-width: 1023px) {
+  .sitemap-directory { --group-gap: var(--s-12); }
+  .public > .page-hero + .sitemap-directory { margin-block-start: var(--s-16); }
+  /* Groups flow straight into the grid, in the same order. */
+  .sitemap-column { display: contents; }
+  .sitemap-group { grid-column: 1 / -1; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Two flowing columns of four grid columns each, filled in reading order. */
+  .sitemap-directory { display: block; columns: 2; column-gap: var(--grid-gap); }
+  .public > .sitemap-directory + * { margin-block-start: calc(var(--section) - var(--group-gap)); }
+  .sitemap-group { break-inside: avoid; padding-block-end: var(--group-gap); padding-inline-end: var(--s-4); }
+}
+@media (max-width: 767px) {
+  .sitemap-directory { --group-gap: var(--s-10); }
+  .public > .page-hero + .sitemap-directory { margin-block-start: var(--s-12); }
+  .sitemap-group { padding-inline-end: 0; }
+  .sitemap-group h2 { margin-block-end: var(--s-2); }
+  .text-link[data-variant=directory] { min-block-size: var(--s-12); }
+}

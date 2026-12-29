@@ -42,12 +42,13 @@ export const routes:Record<number,Route>={
   29:['consultation/confirmation',28,'Your request','طلبك','Votre demande','Tu solicitud'],
   30:['privacy',1,'Privacy policy','سياسة الخصوصية','Confidentialité','Privacidad'],
   31:['terms',1,'Terms of service','شروط الخدمة','Conditions d’utilisation','Condiciones del servicio'],
-  32:['404',1,'Page not found','الصفحة غير موجودة','Page introuvable','Página no encontrada']
+  32:['404',1,'Page not found','الصفحة غير موجودة','Page introuvable','Página no encontrada'],
+  33:['sitemap',1,'Sitemap','خريطة الموقع','Plan du site','Mapa del sitio']
 }
 export const topicIds:Record<string,number>={family:6,study:7,business:14,work:8,residence:10}
 export const navigation=[1,2,17,19,26,27]
 export const groups:Record<number,number[]>={2:[3,4,5],3:[6,7,8,9,10],4:[11,12,13],5:[14,15,16],17:[18],19:[20,23,25]}
-export const recovery=[1,2,17,20,23,25,27]
+export const sitemapRoute=33
 export function title(l:Locale,id:number):string{return String(routes[id][2+locales.indexOf(l)])}
 export function href(l:Locale,id:number,slug=''){
   const path=routes[id][0].replace(':slug',slug)

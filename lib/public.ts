@@ -1,6 +1,7 @@
-import {href,match,split,slugOf,topicIds,translate,locales,routes,type Locale} from '@/content/routes'
+import {href,match,split,slugOf,topicIds,translate,locales,type Locale} from '@/content/routes'
 import {leads,origin} from '@/content/site'
-import {categoryByRoute,pageTitle as title} from '@/content/registry'
+import {categoryByRoute,isHidden,pageTitle as title} from '@/content/registry'
+import {indexedRoutes} from '@/content/sitemap'
 import {service,serviceIds} from '@/content/services'
 import {listIds,checklist} from '@/content/lists'
 import {text} from '@/messages/site'
@@ -29,11 +30,12 @@ export function sitemapEntries(all:Post[]){
  function add(l:Locale,id:number,slug=''){
  items.push({url:origin+href(l,id,slug),alternates:{languages:alternatives(id,slug,all)}})
  }
+ const pages=indexedRoutes()
  for(const l of locales){
- for(const id of Object.keys(routes).map(Number))if(![21,22,24,29,32].includes(id))add(l,id)
- for(const topic of Object.keys(topicIds))add(l,21,topic)
- for(const id of listIds)add(l,24,slugOf(id))
+ for(const id of pages)add(l,id)
+ for(const [topic,id] of Object.entries(topicIds))if(!isHidden(id))add(l,21,topic)
+ for(const id of listIds)if(!isHidden(id))add(l,24,slugOf(id))
  }
- for(const p of all)if(p.published)add(p.locale,22,p.slug)
+ for(const p of all)if(p.published&&!isHidden(p.service))add(p.locale,22,p.slug)
  return items
 }

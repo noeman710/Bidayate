@@ -57,8 +57,8 @@ test("mobile RTL drawer, history, localized 404 and recovery", async ({ page }) 
   await expect(page).toHaveURL("/ar/");
   expect((await page.goto("/ar/blog/missing-demo-article/"))?.status()).toBe(404);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await go(page, "/ar/services/");
-  await expect(page).toHaveURL("/ar/services/");
+  await go(page, "/ar/sitemap/");
+  await expect(page).toHaveURL("/ar/sitemap/");
 });
 
 test("family checklist keeps progress private and sends the helper choice to a single inbox entry", async ({ page, context }) => {

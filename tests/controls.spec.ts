@@ -24,7 +24,7 @@ function inspect() {
     [".rdp-root button", "DatePicker"], [".accordion-trigger", "Accordion"], [".text-link", "TextLink"],
     [".skip", "SkipLink"], [".logo", "Logo"], [".crumb a, .crumb button, .crumb-menu a", "Breadcrumb"],
     [".dial-link", "DialLink"], [".progress-segment", "ProgressSegment"],
-    [".cards > a, .hero-card, .article-link, .tile-link", "CardLink"],
+    [".hero-card, .article-link, .tile-link", "CardLink"],
   ];
   const selector = 'a[href], button, input, select, textarea, summary, [contenteditable], [role=button], [role=link], [role=checkbox], [role=radio], [role=switch], [role=combobox], [role=option], [role=tab], [role=slider], [role=menuitem]';
   for (const el of document.querySelectorAll<HTMLElement>(selector)) {

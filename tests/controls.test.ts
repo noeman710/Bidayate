@@ -14,7 +14,6 @@ const allowed: Record<string, string[]> = {
   "components/admin/Workspace.tsx": ["Link"],
   "components/layout/Breadcrumb.tsx": ["Link"],
   "components/layout/LanguageSwitcher.tsx": ["Link"],
-  "components/sections/Blocks.tsx": ["Link"],
   "components/sections/hero/HomeHero.tsx": ["Link"],
 };
 

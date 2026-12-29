@@ -143,6 +143,17 @@ Supersedes the earlier footer entries (row F, the mobile footer accordion and th
 - The floating header has equal padding on all four sides.
 - Screenshots: `docs/about-hero/`, produced by `tests/capture-about-hero.mjs`.
 
+## Inner pages, header shadow and footer, 2026-12-29
+
+Supersedes the earlier inner-page heroes, closing variants and footer. Home content is unchanged. All sources were visual references; the implementation is local (`components/sections/inner/`, `styles/pages.css`, `styles/footer.css`).
+
+- Every inner page uses one split hero and the Home closing design. The consultation form, its receipt and the 404 page keep their own next step.
+- Destinations, How it works, About, the service dial, the blog preview and FAQ are reused from Home.
+- Category showcase: [Beste UI feature1](https://beste.dev/block/feature1) and [usecase7](https://beste.dev/block/usecase7) (free). Accordion rows beside a photograph that changes with the open row.
+- Contact: [shadcn-studio contact-us-page-01](https://21st.dev/@clevision/components/shadcn-studio-contact-us-page-01) (MIT). Office details as separate cards.
+- Footer: [scrollxui Footer with Suite](https://21st.dev/@scrollxui/components/footer-with-suite) (MIT). Navigation on one side and contact details on the other.
+- The scrolled header and its dropdowns carry a soft shadow.
+
 ## MIT notices
 
 Copyright (c) 2026 Schulz Media, Marco Schulz  

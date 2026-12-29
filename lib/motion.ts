@@ -15,11 +15,16 @@ export const duration = {
   previewOut: 300,
   previewSwap: 600,
   nudge: 500,
+  directory: 280,
+  errorIn: 800,
+  errorFollow: 700,
   article: 450,
   process: 750,
   processState: 550,
   processFill: 160,
   processGlide: 900,
+  cascade: 900,
+  cascadeMedia: 1400,
   menu: 400,
   flight: 560,
   wave: 560,
@@ -35,11 +40,13 @@ export const easing = {
   menu: [0.22, 1, 0.36, 1],
   dial: [0.25, 0, 0.45, 1],
   quart: [0.25, 1, 0.5, 1],
+  // CSS equivalents of GSAP power2.out.
+  cubic: [0.33, 1, 0.68, 1],
   wave: [0.33, 0.1, 0.25, 1],
 } as const;
 
 /** Intent and feedback holds. These are not animation durations. */
-export const intent = { hover: 300, grace: 180, swap: 120, swapDelay: 100, copied: 2000, stagger: 50 } as const;
+export const intent = { hover: 300, grace: 180, swap: 120, swapDelay: 100, copied: 2000, stagger: 50, errorStagger: 80, cascadeStagger: 90, cascadeCap: 540 } as const;
 
 export const media = {
   motion: "(prefers-reduced-motion: no-preference)",
@@ -53,6 +60,8 @@ export const seconds = (name: Duration) => duration[name] / 1000;
 export const motionVariables = Object.fromEntries([
   ...Object.entries(duration).map(([k, v]) => [`--t-${k}`, `${v}ms`]),
   ["--t-swap-delay", `${intent.swapDelay}ms`],
+  ["--t-error-stagger", `${intent.errorStagger}ms`],
+  ["--t-cascade-stagger", `${intent.cascadeStagger}ms`],
   ...Object.entries(easing).map(([k, v]) => [`--ease-${k}`, `cubic-bezier(${v.join(",")})`]),
 ]) as Record<string, string>;
 

@@ -52,7 +52,7 @@ test("header menus transfer focus; family role reaches both consultation actions
   await page.locator("main a[href='/services/family-reunification/']").first().click();
   await page.locator("[role=radio][value=helper]").check();
   await expect(page.locator(".decision a[href='/consultation/']")).toHaveCount(1);
-  await page.locator(".closing a").click();
+  await page.locator(".closing .action").click();
   await expect(page.locator("[role=radio][value=helper]")).toBeChecked();
   await fillContact(page);
   await next(page);
@@ -61,7 +61,7 @@ test("header menus transfer focus; family role reaches both consultation actions
   await page.goto("/services/student-visa/");
   await page.locator("[role=radio][value=admitted]").check();
   await expect(page.locator(".closing h2")).toHaveText("Already have your admission letter?");
-  await page.locator(".closing a").click();
+  await page.locator(".closing .action").click();
   await fillContact(page);
   await next(page);
   await page.locator("[name=destination]").fill("canad");
@@ -83,7 +83,7 @@ test("Arabic touch drawer, local business, footer navigation and language contin
     await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked");
     await page.goto("/ar/services/business/");
     await page.locator('main a[href="/ar/services/business-creation/"]').tap();
-    await page.locator(".closing a").tap();
+    await page.locator(".closing .action").tap();
     await fillContact(page);
     await next(page);
     await hasValue(control(page, "purpose"), "14");
@@ -151,7 +151,7 @@ test("every public template has a single closing action, footer, heading and res
     if (r.status() >= 400) errors.add(`${r.status()}: ${r.url()}`);
   });
   for (const locale of locales) {
-    for (const route of manifest.publicRoutes) {
+    for (const route of [...manifest.publicRoutes, { id: 33, example: "/sitemap/" }]) {
       const path = prefix(locale) + route.example;
       const response = await page.goto(path, { waitUntil: "domcontentloaded" });
       expect(response?.status(), path).toBe(route.id === 32 ? 404 : 200);
@@ -168,7 +168,7 @@ test("every public template has a single closing action, footer, heading and res
           links: anchors.filter(a => !fragments.includes(a)).map(a => a.pathname),
         };
       });
-      const inner = Number(route.id !== 1);
+      const inner = Number(route.id !== 1 && route.id !== 32);
       expect.soft(state.counts, path).toEqual([1, 1, 1, 1, inner, inner]);
       expect.soft(state.broken, path).toEqual([]);
       state.links.forEach(url => links.add(url));

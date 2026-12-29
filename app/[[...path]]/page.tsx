@@ -1,11 +1,12 @@
 import {notFound} from 'next/navigation'
 import type {Metadata} from 'next'
 import {origin,covers} from '@/content/site'
-import {href} from '@/content/routes'
+import {href,sitemapRoute} from '@/content/routes'
 import {text} from '@/messages/site'
 import {getPosts} from '@/lib/demo'
 import {alternatives,resolve} from '@/lib/public'
-import {Missing} from '@/components/layout/Shell'
+import {NotFoundView} from '@/components/templates/NotFoundView'
+import {SitemapPage} from '@/components/templates/SitemapPage'
 import {PageContent} from '@/components/sections/PageCTA'
 import {closingFor} from '@/content/closing'
 import {listIds} from '@/content/lists'
@@ -37,7 +38,7 @@ export default async function Page({params,searchParams}:Props){
  if(!id)notFound()
  const query=Object.fromEntries(Object.entries(await searchParams).map(([k,v])=>[k,Array.isArray(v)?v[0]:v]))
  return <PageContent key={`${l}/${id}/${page.slug}`} l={l} closing={closingFor(id,post,list,topic)}>
- {id===1?<Home l={l} posts={posts}/>:id===32?<Missing l={l}/>:id===28?<Consultation locale={l} lists={listIds}/>:id===29?<Receipt locale={l} lists={listIds}/>:
+ {id===1?<Home l={l} posts={posts}/>:id===32?<NotFoundView l={l}/>:id===sitemapRoute?<SitemapPage l={l} posts={posts}/>:id===28?<Consultation locale={l} lists={listIds}/>:id===29?<Receipt locale={l} lists={listIds}/>:
  id>=3&&id<=16?<Service l={l} id={id} posts={posts} stage={query.stage}/>:
  (id>=20&&id<=25)||id>=30?<Resources {...page} query={query}/>:<Overview l={l} id={id} posts={posts}/>}</PageContent>
 }

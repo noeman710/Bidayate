@@ -32,7 +32,6 @@
 .reset button { --face: var(--muted); }
 
 /* Receipt */
-.receipt h1 { max-inline-size: 22ch; }
 .receipt[data-success] h1::before {
   content: ""; display: block; inline-size: 80px; block-size: 80px; margin-block-end: var(--s-6); border-radius: 50%;
   background: var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 6 12 12' fill='none' stroke='%23071f43' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7.75 12 2.83 2.83 5.67-5.66'/%3E%3C/svg%3E") center / 40px no-repeat;
@@ -46,7 +45,7 @@
   .flow :global(.aside-layout) > :last-child { grid-column: 5 / span 8; }
   .progress { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .step { margin-block-start: 0; }
-  .rail { display: grid; gap: var(--s-6); margin-block-start: var(--s-5); }
+  .rail { display: grid; gap: var(--s-6); padding-block-start: var(--pad); position: sticky; inset-block-start: calc(var(--bar) + var(--s-4)); }
   .rail li { position: relative; display: flex; align-items: center; gap: var(--s-4); }
   .rail li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 21px; inset-block-start: calc(50% + 26px); inline-size: 2px; block-size: calc(100% - 28px); border-radius: 2px; background: var(--tint); }
   .rail li[data-state=done]::after { background: var(--ink); }

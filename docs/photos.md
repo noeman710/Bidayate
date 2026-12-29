@@ -75,3 +75,9 @@ Stored in `public/photos/process/` at 1800 × 1200, lightly desaturated. Three f
 - `request.jpg` · [Woman in hijab wearing headphones while using a laptop](https://www.pexels.com/photo/woman-in-hijab-wearing-headphones-while-using-a-laptop-8154459/).
 - `review.jpg` · [Women discussing documents at a meeting table](https://www.pexels.com/photo/8154579/).
 - `prepare.jpg` · [Woman reading papers at a desk](https://www.pexels.com/photo/8154455/).
+
+## Page not found, 2026-12-29
+
+Free Unsplash photo under the [Unsplash License](https://unsplash.com/license), stored at 2400 × 1600 and lightly desaturated.
+
+- `winding-road.jpg` · [Pasquale Fusco](https://unsplash.com/photos/an-aerial-view-of-a-winding-road-in-the-mountains-ispXziyvGd0) · [Image](https://images.unsplash.com/photo-1633380767995-65cd9ca49fb8).

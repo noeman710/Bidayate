@@ -16,6 +16,7 @@ import {
 } from "@/lib/intake";
 import { stepIntro } from "@/lib/guidance";
 import { intake } from "@/messages/intake";
+import { text as copy } from "@/messages/site";
 import { wizardText } from "@/messages/wizard";
 import { Fields } from "./Fields";
 import styles from "./intake.module.css";
@@ -64,11 +65,11 @@ export function Consultation({ locale, lists }: Props) {
   }, [locale]);
 
   return (
-    <section className={styles.flow} data-lenis-prevent>
-      <PageHero l={locale} id={28} variant="functional" heading={title(locale, 28)} lead={intake[locale].intro}
-        aside={<div className={styles.panel}>{entry && (
-          <RequestForm key={entry.id} locale={locale} lists={lists} entry={entry} reset={() => setEntry(start(locale, true))} moved={setStep} />
-        )}</div>}>
+    <>
+      <PageHero l={locale} id={28} heading={title(locale, 28)} lead={intake[locale].intro}>
+        <div className="actions"><Button href="#request" showArrow>{copy(locale, "startForm")}</Button></div>
+      </PageHero>
+      <section id="request" className={`${styles.flow} grid-12 aside-layout`} data-lenis-prevent aria-label={title(locale, 28)}>
         <ol className={styles.rail} aria-hidden="true">
           {([0, 1, 2, 3] as const).map(i => (
             <li key={i} data-state={i < step ? "done" : i === step ? "current" : "todo"}>
@@ -77,8 +78,11 @@ export function Consultation({ locale, lists }: Props) {
             </li>
           ))}
         </ol>
-      </PageHero>
-    </section>
+        <div className={styles.panel}>{entry && (
+          <RequestForm key={entry.id} locale={locale} lists={lists} entry={entry} reset={() => setEntry(start(locale, true))} moved={setStep} />
+        )}</div>
+      </section>
+    </>
   );
 }
 
@@ -242,8 +246,8 @@ export function Receipt({ locale, lists }: Props) {
   const success = receipt === null ? null : Boolean(receipt);
   const text = intake[locale];
   return (
-    <section className={`${styles.flow} ${styles.receipt}`} aria-live="polite" data-success={success || undefined}>
-      <PageHero l={locale} id={29} variant="functional"
+    <section id="request" className={`${styles.flow} ${styles.receipt}`} aria-live="polite" data-success={success || undefined}>
+      <PageHero l={locale} id={29}
         heading={success === null ? title(locale, 29) : success ? text.received : text.empty}
         lead={success === null ? undefined : success ? text.receipt : text.missing}>
         {success && <p>{text.after}</p>}

@@ -8,6 +8,7 @@ import {href,navigation,type Locale} from '@/content/routes'
 import {menus} from '@/content/navigation'
 import {pageTitle as title} from '@/content/registry'
 import {duration,intent,media} from '@/lib/motion'
+import {arriveHome,goHome,jumpTo} from '@/lib/scroll'
 import {text} from '@/messages/site'
 import {Icon} from '../ui/Icon'
 import {Consult} from '../ui/Actions'
@@ -18,8 +19,17 @@ import {LanguageSwitcher} from './LanguageSwitcher'
 import {MegaPanel,MenuStrip,type Phase} from './MegaMenu'
 import {useNavigation,useOverlay} from './Overlays'
 
-export function Logo({l}:{l:Locale}){
- return <Link className="logo" href={href(l,1)} aria-label={`Bidayate ${title(l,1)}`}><Image src="/bidayate.svg" alt="" width={674} height={256} unoptimized/></Link>
+/** Always opens the top of Home. `light` is the all-white logo for navy surfaces. */
+export function Logo({l,light=false}:{l:Locale;light?:boolean}){
+ const home=href(l,1)
+ const {set}=useNavigation()
+ return <Link className="logo" href={home} aria-label={`Bidayate ${title(l,1)}`} onNavigate={e=>{
+  set(null)
+  if(location.pathname!==home)return goHome()
+  if(!location.search&&!location.hash)e.preventDefault()
+  jumpTo(0)
+  document.getElementById('main')?.focus({preventScroll:true})
+ }}><Image src={light?'/bidayate-light.svg':'/bidayate.svg'} alt="" width={674} height={256} unoptimized/></Link>
 }
 
 const mouse=(e:{pointerType:string})=>e.pointerType==='mouse'&&window.matchMedia(media.hover).matches
@@ -190,6 +200,7 @@ export function Header({l}:{l:Locale}){
  const menu=useOverlay('menu')
  const {set}=useNavigation()
  const scroll=useRef<number|null>(null)
+ useEffect(arriveHome,[])
  const done=()=>{scroll.current=null;set(null)}
  return <header className="site-header" data-scrolled={scrolled||undefined}><PageContainer className="mast">
  <SkipLink href="#main">{text(l,'skip')}</SkipLink>

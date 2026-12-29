@@ -4,82 +4,111 @@ import {isHidden,pageTitle as title} from '@/content/registry'
 import {destinationForArticle,destinationForService} from '@/content/destinations'
 import {checklist,listIds} from '@/content/lists'
 import {stages,service} from '@/content/services'
-import {pageSize,covers} from '@/content/site'
+import {pageSize} from '@/content/site'
+import {cardPhoto} from '@/content/pages'
+import {previews} from '@/lib/articles'
 import {questions,text} from '@/messages/site'
 import type {Post} from '@/lib/demo-types'
 import {Consult,Share} from '../ui/Actions'
-import {Cards,Jump,postCard,Links} from '../sections/Blocks'
 import {PageHero} from '../sections/PageHero'
+import {BlogPreviewSection} from '../sections/blog/BlogPreviewSection'
+import {ArticleGrid,Chips,Related,SectionHead,Tiles} from '../sections/inner/Sections'
 import {Button} from '../ui/Button'
-import {AnchorLink} from '../ui/AnimatedTextLink'
+import {Icon} from '../ui/Icon'
+import {AnchorLink,AnimatedTextLink} from '../ui/AnimatedTextLink'
 import {Pagination} from '../ui/Notice'
 import {Decision,Tasks} from './Decisions'
 import {SectionWrapper} from '../layout/Grid'
 import {Filters,Answers,type Query} from './Filters'
 
 type Props={l:Locale;id:number;query:Query;posts:Post[];slug:string;heading:string;list?:number;topic?:number;post?:Post}
+const jump=(l:Locale,id:number)=><AnimatedTextLink className="jump" variant="emphasis" href={href(l,id)}>{title(l,id)}</AnimatedTextLink>
+const contents=(l:Locale,items:[string,string][])=><nav className="contents" aria-label={text(l,'contents')}><h2>{text(l,'contents')}</h2>
+ {items.map(([target,label])=><AnchorLink key={target} href={`#${target}`}>{label}</AnchorLink>)}</nav>
+
 function Article({l,posts,post:p}:{l:Locale;posts:Post[];post:Post}){
  const sections=p.body.trim().split(/\n\s*\n/).map(part=>part.split('\n'))
- const others=posts.filter(post=>post.id!==p.id)
- const next=others.find(post=>post.topic===p.topic)??others[0]
+ const others=posts.filter(post=>post.id!==p.id&&(!isHidden(post.service)||post.topic===p.topic)).sort((x,y)=>Number(y.topic===p.topic)-Number(x.topic===p.topic))
  const isStudy=p.service===7
  return <>
- <PageHero l={l} id={22} variant="article" topic={p.topic} heading={p.title} lead={p.description} media={p.cover} alt={p.alt} updatedAt={p.updatedAt}/>
+ <PageHero l={l} id={22} topic={p.topic} heading={p.title} lead={p.description} media={p.cover} alt={p.alt} byline updatedAt={p.updatedAt}/>
  <SectionWrapper as="article" layout="aside" className="article">
- <nav className="contents" aria-label={text(l,'contents')}><h2>{text(l,'contents')}</h2>
- {sections.map(([heading],i)=><AnchorLink key={i} href={`#part-${i}`}>{heading}</AnchorLink>)}</nav>
+ {contents(l,sections.map(([heading],i)=>[`part-${i}`,heading]))}
  <div className="reader stack">
  {sections.map(([heading,...body],i)=><Fragment key={i}><h2 id={`part-${i}`}>{heading}</h2>{body.map((paragraph,j)=><p key={j}>{paragraph}</p>)}</Fragment>)}
  {p.sources&&<p className="source" dir="auto">{p.sources}</p>}
- <Share l={l}/>
- {isStudy?<Decision l={l} id={7} options={stages(l,7)} question={service(l,7).question} tips={service(l,7).tips} list={checklist(l,7)}/>:<div><Consult l={l} intent={{purpose:String(p.service),destination:destinationForArticle(p.slug)??destinationForService(p.service)}}/></div>}
- <h2>{text(l,'related')}</h2><Links l={l} ids={[p.service]}>
- {!listIds.includes(p.service)&&<Jump l={l} id={23}/>}
- {next&&<Jump l={l} id={22} slug={next.slug}>{next.title}</Jump>}</Links></div></SectionWrapper></>
+ <div className="actions reader-end">
+ {!isStudy&&<Consult l={l} showArrow intent={{purpose:String(p.service),destination:destinationForArticle(p.slug)??destinationForService(p.service)}}/>}
+ <Share l={l}/></div>
+ </div></SectionWrapper>
+ {isStudy&&<Decision l={l} id={7} options={stages(l,7)} question={service(l,7).question} tips={service(l,7).tips} list={checklist(l,7)}/>}
+ <BlogPreviewSection l={l} posts={others} chosen="moreGuides"/>
+ <Related l={l} ids={[p.service,listIds.includes(p.service)?25:23]}/>
+ </>
 }
 export function Resources({l,id,query,slug,posts,post,heading,list,topic}:Props){
  const term=(query.q??'').trim().toLocaleLowerCase(l)
  const matches=(s:string)=>s.toLocaleLowerCase(l).includes(term)
- const empty=<div className="intro empty"><p aria-hidden="true">{text(l,'empty')}</p><Jump l={l} id={id===21?20:id} label="reset"/></div>
+ const empty=<div className="empty"><span className="badge-icon"><Icon name="search" size={26}/></span><p aria-hidden="true">{text(l,'empty')}</p>
+ <Button variant="inverse" href={href(l,id===21?20:id)} scroll={false}>{text(l,'reset')}</Button></div>
  if(post)return <Article l={l} post={post} posts={posts}/>
  if(list){
  const data=checklist(l,list)
- return <><PageHero l={l} id={id} variant="functional" heading={`${title(l,24)}: ${heading}`} lead={data.scope} aside={<div className="reader"><Tasks key={list} l={l} id={list} list={data} initial={query.role} stage={query.stage}/></div>}/></>
+ return <><PageHero l={l} id={id} heading={`${title(l,24)}: ${heading}`} lead={data.scope} media={cardPhoto(list)}><div className="actions"><Button href="#tasks" showArrow>{text(l,'startList')}</Button>{jump(l,list)}</div></PageHero>
+ <Tasks key={list} l={l} id={list} list={data} initial={query.role} stage={query.stage}/></>
  }
- if(id===30||id===31)return <PageHero l={l} id={id} variant="functional" heading={heading} lead={text(l,'draft')} aside={<div className="reader stack policy">
- <h2>{text(l,id===30?'privateData':'responsibilities')}</h2>
+ if(id===30||id===31){
+ const part=text(l,id===30?'privateData':'responsibilities')
+ return <><PageHero l={l} id={id} heading={heading} lead={text(l,'draft')}/>
+ <SectionWrapper as="article" layout="aside" className="article policy">
+ {contents(l,[['policy',part]])}
+ <div className="reader stack">
+ <h2 id="policy">{part}</h2>
  <p>{text(l,id===30?'privacy':'terms')}</p>{id===31&&<p>{text(l,'authority')}</p>}
- <div className="actions" data-closing="legal"><Button href={href(l,28)}>{text(l,'resume')}</Button><Jump l={l} id={27}/></div></div>}/>
+ </div></SectionWrapper></>
+ }
  if(id===25){
  const keys=questions.filter(([,q,a,n])=>(!query.topic||query.topic===String(n))&&matches(text(l,q)+' '+text(l,a))).map(([k])=>k)
- return <PageHero l={l} id={id} variant="functional" heading={heading} lead={text(l,'faqIntro')} aside={<div className="reader">
+ return <><PageHero l={l} id={id} heading={heading} lead={text(l,'faqIntro')}><div className="actions"><Button href="#answers" showArrow>{text(l,'findAnswer')}</Button>{jump(l,27)}</div></PageHero>
+ <SectionWrapper id="answers" layout="grid" className="faq-section faq-page" aria-labelledby="faq-title">
+ <div className="copy"><h2 id="faq-title">{text(l,'findAnswer')}</h2><p>{text(l,'faqLead')}</p></div>
+ <div className="faq-list">
  <Filters l={l} query={query} id={id} count={keys.length} options={Object.fromEntries(questions.map(([,,,n])=>[n,title(l,n)]))}/>
  {keys.length?<Answers l={l} query={query} keys={keys}/>:empty}
- </div>}/>
+ </div>
+ <div className="faq-more"><h3>{text(l,'menuResourcesTitle')}</h3><p>{text(l,'menuResourcesCaption')}</p>
+ <Button href={href(l,20)} showArrow>{text(l,'menuResourcesAction')}</Button></div>
+ </SectionWrapper></>
  }
  if(id===23){
  const lists=listIds.map(n=>({n,...checklist(l,n)}))
  const roles=Object.fromEntries(lists.flatMap(({roles})=>Object.entries(roles).map(([k,r])=>[k,r.label])))
  const items=lists.filter(({n,roles})=>(!query.topic||query.topic===String(n))&&(!query.role||Object.hasOwn(roles,query.role))).map(({n,scope,roles})=>({
- url:href(l,24,slugOf(n))+(query.role?`?role=${encodeURIComponent(query.role)}`:''),
- name:title(l,n),detail:scope+' '+Object.values(roles).map(r=>r.label).join(' / '),image:covers[n]
+ href:href(l,24,slugOf(n))+(query.role?`?role=${encodeURIComponent(query.role)}`:''),
+ name:title(l,n),detail:scope+' '+Object.values(roles).map(r=>r.label).join(' / '),image:cardPhoto(n)
  }))
- return <><PageHero l={l} id={id} variant="minimal" heading={heading} lead={text(l,'listIntro')}/>
+ return <><PageHero l={l} id={id} heading={heading} lead={text(l,'listIntro')}><div className="actions"><Button href="#results" showArrow>{text(l,'startList')}</Button>{jump(l,25)}</div></PageHero>
+ <SectionWrapper id="results" className="results" aria-label={heading}>
  <Filters l={l} id={id} count={items.length} options={Object.fromEntries(listIds.map(n=>[n,title(l,n)]))} roles={roles} query={query}/>
- {items.length?<Cards aboveFold items={items}/>:empty}</>
+ {items.length?<Tiles l={l} items={items}/>:empty}</SectionWrapper></>
  }
  const selected=topic?slug:query.topic
  const ordered=[...posts].sort((x,y)=>Number(isHidden(x.service))-Number(isHidden(y.service)))
  const filtered=ordered.filter(p=>(!selected||p.topic===selected)&&matches([p.title,p.description,p.body].join(' ')))
  const pages=Math.ceil(filtered.length/pageSize)
  const page=Math.max(1,Math.min(pages,Math.floor(Number(query.page))||1))
- const items=filtered.slice((page-1)*pageSize,page*pageSize)
+ const items=previews(l,filtered.slice((page-1)*pageSize,page*pageSize),pageSize).map(a=>({href:a.href,image:a.cover,name:a.title,detail:a.excerpt,alt:a.alt,date:a.date,dateLabel:a.dateLabel}))
  const options=Object.fromEntries(Object.entries(topicIds).map(([k,n])=>[k,title(l,n)]))
- return <><PageHero l={l} id={id} variant="minimal" heading={heading} lead={text(l,'blogIntro')}/>
+ return <><PageHero l={l} id={id} heading={heading} lead={text(l,'blogIntro')} media={topic?cardPhoto(topic):undefined}>
+ <div className="actions">{topic?<><Button href={href(l,topic)} showArrow>{title(l,topic)}</Button>{jump(l,20)}</>:<><Button href={href(l,23)} showArrow>{title(l,23)}</Button>{jump(l,25)}</>}</div>
+ </PageHero>
+ <SectionWrapper id="results" className="results" aria-label={heading}>
  <Filters l={l} id={id} count={filtered.length} slug={topic?slug:undefined} options={options} query={query}/>
- {items.length?<Cards aboveFold items={items.map(postCard)}/>:empty}
+ {items.length?<ArticleGrid items={items}/>:empty}
  {pages>1&&<Pagination label={title(l,20)} page={page} pages={pages} format={n=>new Intl.NumberFormat(l).format(n)}
  href={n=>href(l,id,slug)+'?'+new URLSearchParams({q:query.q??'',topic:selected??'',page:String(n)})}/>}
- {topic?<Links l={l} ids={[topic,20]}/>:<div className="links">{Object.keys(options).map(k=><Jump key={k} l={l} id={21} slug={k}>{options[k]}</Jump>)}</div>}
+ </SectionWrapper>
+ <SectionWrapper className="topics" aria-labelledby="topics-title"><SectionHead id="topics-title" heading={text(l,'browseTopics')}/>
+ <Chips items={Object.keys(options).filter(k=>!topic||k!==slug).map(k=>({href:href(l,21,k),name:options[k]}))}/></SectionWrapper>
  </>
 }

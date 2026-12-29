@@ -11,6 +11,8 @@ import {Consult,Share,useCarriedDestination,type Intent} from '../ui/Actions'
 import {ShareIntent} from '../sections/PageCTA'
 import {AnimatedTextLink} from '../ui/AnimatedTextLink'
 import {Button} from '../ui/Button'
+import {Icon} from '../ui/Icon'
+import {SectionWrapper} from '../layout/Grid'
 
 type Base={l:Locale;id:number}
 type Choices=Record<string,string>
@@ -38,10 +40,16 @@ export function Decision({l,id,options,tips,question,list,initial}:Base&{options
  const intent=useSelection(id,option,option,extra)
  const extraKey=id===16?'tools':id===12?'location':undefined
  const roles=list?Object.keys(list.roles):[]
- return <div className="stack decision">
- <RadioGroup l={l} name="choice" label={question} options={options} value={option} onChange={set}/>
+ return <SectionWrapper className="decision" aria-labelledby="decision-title">
+ <div className="grid-12 inner-head"><h2 id="decision-title">{text(l,'situationTitle')}</h2><div className="inner-head-side"><p>{text(l,'situationLead')}</p></div></div>
+ <div className="grid-12 decision-panel">
+ <div className="stack decision-choice">
+ <RadioGroup l={l} name="choice" variant="tile" label={question} options={options} value={option} onChange={set}/>
  {extraKey&&<TextField l={l} marker="optional" label={text(l,extraKey)} placeholder={formText(l,`${extraKey}Placeholder`)} hint={formText(l,`${extraKey}Hint`)} autoComplete="off" dir={extra?'auto':undefined} value={extra} onChange={e=>change(e.target.value)} maxLength={100}/>}
- <p aria-live="polite">{tips[option]}</p>
+ </div>
+ <div className="decision-answer">
+ <span className="badge-icon"><Icon name="idea" size={26}/></span>
+ <div className="decision-tip" aria-live="polite"><h3>{text(l,'situationTip')}</h3><p key={option}>{tips[option]}</p></div>
  {list&&<div className="links">{(id===6?[option]:roles).map(role=>{
  const url=href(l,24,slugOf(local?14:id))
  const query=new URLSearchParams(local?{}:{role})
@@ -49,7 +57,7 @@ export function Decision({l,id,options,tips,question,list,initial}:Base&{options
  return <AnimatedTextLink variant="emphasis" key={role} href={url+(query.size?'?'+query:'')}>{id===6?text(l,'familyList'):local?title(l,14):`${title(l,24)}: ${list.roles[role].label}`}</AnimatedTextLink>
  })}</div>}
  <div className="actions"><Consult l={l} intent={intent} showArrow/><AnimatedTextLink variant="emphasis" href={href(l,27)}>{title(l,27)}</AnimatedTextLink></div>
- </div>
+ </div></div></SectionWrapper>
 }
 function subscribe(update:()=>void){
  window.addEventListener('bidayate-list',update)
@@ -74,15 +82,20 @@ export function Tasks({l,id,list,initial,stage}:Base&{list:List;initial?:string;
  history.replaceState(null,'',url)
  }
  const fmt=new Intl.NumberFormat(l)
- return <div className="stack tasks">
- {Object.keys(list.roles).length>1&&<RadioGroup l={l} name="role" label={text(l,'role')} options={Object.fromEntries(Object.entries(list.roles).map(([k,v])=>[k,v.label]))} value={role} onChange={change}/>}
+ return <SectionWrapper id="tasks" layout="grid" className="tasks" aria-labelledby="tasks-title">
+ <div className="stack tasks-side">
+ <div className="copy"><h2 id="tasks-title">{text(l,'yourList')}</h2><p>{text(l,'listLead')}</p></div>
+ {Object.keys(list.roles).length>1&&<RadioGroup l={l} name="role" variant="tile" label={text(l,'role')} options={Object.fromEntries(Object.entries(list.roles).map(([k,v])=>[k,v.label]))} value={role} onChange={change}/>}
  <div className="row task-progress"><div className="meter-group"><Meter max={total} value={checked.size} label={text(l,'checklistProgress')} valueLabel={`${fmt.format(checked.size)} / ${fmt.format(total)}`}/><bdi aria-live="polite" dir="ltr">{fmt.format(checked.size)} / {fmt.format(total)}</bdi></div>
  <Button variant="text" onClick={()=>save(new Set())}>{text(l,'reset')}</Button></div>
- {groups.map((g,i)=><CheckboxGroup key={g.title} label={g.title}>{g.tasks.map((task,j)=>{
- const k=`${i}:${j}`
- return <Checkbox key={k} checked={checked.has(k)} onChange={on=>{const next=new Set(checked);if(on)next.add(k);else next.delete(k);save(next)}}>{task}</Checkbox>
- })}</CheckboxGroup>)}
- <Share l={l}/><p>{text(l,'review')}</p>
+ <Share l={l}/><p className="help-note"><Icon name="info"/>{text(l,'review')}</p>
  <AnimatedTextLink href={href(l,id)}>{title(l,id)}</AnimatedTextLink>
  </div>
+ <div className="tasks-list">
+ {groups.map((g,i)=><div key={g.title} className="tasks-group"><CheckboxGroup label={g.title}>{g.tasks.map((task,j)=>{
+ const k=`${i}:${j}`
+ return <Checkbox key={k} variant="card" checked={checked.has(k)} onChange={on=>{const next=new Set(checked);if(on)next.add(k);else next.delete(k);save(next)}}>{task}</Checkbox>
+ })}</CheckboxGroup></div>)}
+ </div>
+ </SectionWrapper>
 }

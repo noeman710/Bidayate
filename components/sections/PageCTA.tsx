@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ComponentProps, type ReactNode } from "react";
 import { href, type Locale } from "@/content/routes";
 import { pageTitle as title } from "@/content/registry";
 import { text } from "@/messages/site";
@@ -13,6 +13,13 @@ import { SectionWrapper } from "../layout/Grid";
 
 // The selection lives only as long as the current page, never in a private URL.
 export const ShareIntent = createContext<(intent: Intent) => void>(() => {});
+const ChosenIntent = createContext<Intent | undefined>(undefined);
+
+/** A consultation action that follows the choice made on the current page. */
+export function SharedConsult({ intent, ...props }: ComponentProps<typeof Consult>) {
+  const choice = useContext(ChosenIntent);
+  return <Consult {...props} intent={choice ?? intent} />;
+}
 
 export function PageContent({ l, closing, children }: {
   l: Locale; closing: Closing | null; children: ReactNode;
@@ -20,7 +27,7 @@ export function PageContent({ l, closing, children }: {
   const [choice, setChoice] = useState<Intent>();
   return (
     <ShareIntent.Provider value={setChoice}>
-      {children}
+      <ChosenIntent.Provider value={choice}>{children}</ChosenIntent.Provider>
       {closing && <PageCTA l={l} model={closing} choice={choice} />}
     </ShareIntent.Provider>
   );
@@ -43,9 +50,9 @@ function PageCTA({ l, model, choice }: { l: Locale; model: Closing; choice?: Int
         {description && <p>{text(l, description)}</p>}
       </div>
       <div className="actions">
-        {primary.id === 28
+        {primary.id === 28 && !model.resume
           ? <Consult l={l} intent={intent} label={label} showArrow inverse={inverse} size={variant === "split" ? "large" : "medium"} />
-          : <Button href={href(l, primary.id, primary.slug)} showArrow variant={inverse ? "inverse" : "primary"}>
+          : <Button href={href(l, primary.id, primary.slug)} showArrow size="large" variant={inverse ? "inverse" : "primary"}>
               {label ? text(l, label) : title(l, primary.id)}
             </Button>}
         {secondary && <AnimatedTextLink href={href(l, secondary.id, secondary.slug)}>

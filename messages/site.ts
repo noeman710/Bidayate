@@ -4,12 +4,16 @@ import {navigationCopy} from './navigation'
 import {homeCopy} from './home'
 import {dialCopy} from './dial'
 import {processCopy} from './process'
+import {sitemapCopy} from './sitemap'
+import {pagesCopy} from './pages'
 const copy={
   ...editorial,
   ...navigationCopy,
   ...homeCopy,
   ...dialCopy,
   ...processCopy,
+  ...sitemapCopy,
+  ...pagesCopy,
   picker:['What do you need help with?','بماذا يمكننا مساعدتك؟','De quelle aide avez-vous besoin ?','¿En qué necesitas ayuda?'],
   popular:['Ways we can help','كيف نساعدك','Nos services en pratique','Cómo podemos ayudarte'],
   // The line break is an art direction cue for wide screens.
@@ -69,7 +73,6 @@ const copy={
   language:['Language','اللغة','Langue','Idioma'],
   path:['Breadcrumb','مسار التنقل','Fil d’Ariane','Ruta de navegación'],
   skip:['Skip to content','انتقل للمحتوى','Aller au contenu','Saltar al contenido'],
-  missing:['Try one of these pages instead.','جرّب إحدى هذه الصفحات.','Essayez l’une de ces pages.','Prueba una de estas páginas.'],
   related:['You may also need','قد تحتاج أيضاً إلى','Pour aller plus loin','También te puede servir'],
   role:['Who is preparing?','من يحضر الوثائق؟','Qui prépare le dossier ?','¿Quién prepara los documentos?'],
   purpose:['Purpose','الغرض','Motif','Motivo'],

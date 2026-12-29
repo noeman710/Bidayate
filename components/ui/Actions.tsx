@@ -13,13 +13,10 @@ import {FormField,Input} from './Field'
 export type {Intent}
 const carried='bidayate-destination'
 const idle=()=>()=>{}
-/** Remembers the destination a visitor came from while they read one service page. */
-export function DestinationLink({l,id,destination,children}:{l:Locale;id:number;destination:string;children:string}){
- return <AnimatedTextLink href={href(l,id)} onNavigate={()=>sessionStorage.setItem(carried,`${id}:${destination}`)}>{children}</AnimatedTextLink>
-}
-/** A whole row that navigates. `intent` starts a consultation with those answers. */
-export function TileLink({l,href:to,className,intent,children,...rest}:{l:Locale;href:string;className:string;intent?:Intent;children:ReactNode}&{'data-destination'?:string}){
- return <Link {...rest} href={to} className={`tile-link ${className}`} onNavigate={()=>{if(intent)startConsultation(l,intent)}}>{children}</Link>
+/** A whole row that navigates. `intent` starts a consultation with those answers.
+ * `carry` ("page:destination") remembers the destination a visitor came from while they read one service page. */
+export function TileLink({l,href:to,className,intent,carry,children,...rest}:{l:Locale;href:string;className:string;intent?:Intent;carry?:string;children:ReactNode}&{'data-destination'?:string}){
+ return <Link {...rest} href={to} className={`tile-link ${className}`} onNavigate={()=>{if(intent)startConsultation(l,intent);if(carry)sessionStorage.setItem(carried,carry)}}>{children}</Link>
 }
 export function forgetDestination(page:number){
  if(sessionStorage.getItem(carried)?.split(':')[0]!==String(page))sessionStorage.removeItem(carried)
