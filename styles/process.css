@@ -1,5 +1,5 @@
 /* Home "How it works". The base layout is the static one used on small screens and with reduced motion. */
-.process { background: var(--paper); row-gap: var(--section-head); align-items: start; }
+.process { row-gap: var(--section-head); align-items: start; }
 .process-panel { display: contents; }
 .process-intro { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--s-4); }
 .process-intro p { max-inline-size: 48ch; }

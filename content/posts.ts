@@ -1,13 +1,11 @@
 import { locales, topicIds, type Locale } from "@/content/routes";
 import { draftPosts } from "@/content/drafts";
-import type { Post } from "@/lib/demo-types";
+import type { Post } from "@/lib/backend/types";
 
 type Article = {
   slug: string;
   topic: "family" | "study" | "business" | "work" | "residence";
   cover: "family-preparation" | "student-preparation" | "business" | "work" | "residency" | "digital-documents";
-  /** Unpublished fixture date. Drafts are not shown publicly. */
-  publishedAt: string;
   copy: Record<Locale, {
     title: string;
     description: string;
@@ -15,20 +13,23 @@ type Article = {
   }>;
 };
 
+/** The day the first articles went live. */
+const released = "2026-12-30T10:00:00.000Z";
+
 const sources: Record<Locale, string> = {
-  en: "Unpublished editorial fixture. Not official instructions.",
-  ar: "مسودة تحريرية غير منشورة. ليست تعليمات رسمية.",
-  fr: "Fiche éditoriale non publiée. Ce ne sont pas des consignes officielles.",
-  es: "Ficha editorial no publicada. No son instrucciones oficiales.",
+  en: "General preparation advice, not official instructions. Check current requirements with the relevant authority.",
+  ar: "نصائح عامة للتحضير وليست تعليمات رسمية. تحقق من المتطلبات الحالية لدى الجهة المختصة.",
+  fr: "Conseils généraux de préparation, et non consignes officielles. Vérifiez les exigences actuelles auprès de l’autorité compétente.",
+  es: "Consejos generales de preparación, no instrucciones oficiales. Consulta los requisitos vigentes con la autoridad competente.",
 };
 
 const covers: Record<Article["cover"], Record<Locale, string>> = {
-  "family-preparation": { en: "Family members planning together at a table", ar: "أفراد أسرة يخططون معاً حول طاولة", fr: "Des proches planifient ensemble autour d’une table", es: "Familiares planificando juntos en una mesa" },
-  "student-preparation": { en: "University applicant working at a library table", ar: "متقدمة للدراسة الجامعية تعمل على طاولة في المكتبة", fr: "Une candidate universitaire travaille à une table de bibliothèque", es: "Una solicitante universitaria trabaja en una mesa de biblioteca" },
-  business: { en: "Professional walking outside a modern office building", ar: "مهني يسير أمام مبنى مكاتب حديث", fr: "Professionnel marchant devant un immeuble de bureaux moderne", es: "Profesional caminando frente a un edificio de oficinas moderno" },
-  work: { en: "Professional walking outside a modern office building", ar: "مهني يسير أمام مبنى مكاتب حديث", fr: "Professionnel marchant devant un immeuble de bureaux moderne", es: "Profesional caminando frente a un edificio de oficinas moderno" },
-  residency: { en: "Couple standing together by the window of a new home", ar: "زوجان يقفان معاً عند نافذة منزل جديد", fr: "Couple debout ensemble près de la fenêtre d’un nouveau logement", es: "Pareja de pie junto a la ventana de un nuevo hogar" },
-  "digital-documents": { en: "Hands organizing papers and a folder beside a laptop and smartphone", ar: "يدان ترتبان أوراقاً وملفاً بجانب حاسوب محمول وهاتف", fr: "Des mains rangent des papiers et un dossier près d’un ordinateur et d’un téléphone", es: "Unas manos ordenan papeles y una carpeta junto a un portátil y un teléfono" },
+  "family-preparation": { en: "Two women in headscarves smiling together outdoors", ar: "امرأتان محجبتان تبتسمان معاً في الهواء الطلق", fr: "Deux femmes voilées souriant ensemble en plein air", es: "Dos mujeres con velo sonriendo juntas al aire libre" },
+  "student-preparation": { en: "Three students walking out of a university building", ar: "ثلاثة طلاب يغادرون مبنى جامعياً", fr: "Trois étudiants sortant d’un bâtiment universitaire", es: "Tres estudiantes saliendo de un edificio universitario" },
+  business: { en: "Women reviewing documents together at a table", ar: "نساء يراجعن وثائق معاً حول طاولة", fr: "Des femmes examinent des documents autour d’une table", es: "Mujeres revisando documentos juntas en una mesa" },
+  work: { en: "Man in a dark coat walking past city buildings", ar: "رجل بمعطف داكن يسير قرب مبانٍ في المدينة", fr: "Homme en manteau sombre marchant près d’immeubles en ville", es: "Hombre con abrigo oscuro caminando junto a edificios de la ciudad" },
+  residency: { en: "Couple holding up keys among moving boxes", ar: "زوجان يرفعان مفاتيح وسط صناديق الانتقال", fr: "Couple montrant des clés au milieu de cartons de déménagement", es: "Pareja mostrando unas llaves entre cajas de mudanza" },
+  "digital-documents": { en: "Passport and travel tickets on a closed laptop", ar: "جواز سفر وتذاكر سفر على حاسوب محمول مغلق", fr: "Passeport et billets de voyage sur un ordinateur portable fermé", es: "Pasaporte y billetes de viaje sobre un portátil cerrado" },
 };
 
 const articles: Article[] = [
@@ -36,7 +37,6 @@ const articles: Article[] = [
     slug: "preparing-for-a-family-consultation",
     topic: "family",
     cover: "family-preparation",
-    publishedAt: "2026-12-18T10:00:00.000Z",
     copy: {
       en: {
         title: "Preparing for a family consultation",
@@ -80,7 +80,6 @@ const articles: Article[] = [
     slug: "from-course-search-to-admission",
     topic: "study",
     cover: "student-preparation",
-    publishedAt: "2026-12-04T10:00:00.000Z",
     copy: {
       en: {
         title: "From comparing courses to getting a place",
@@ -124,7 +123,6 @@ const articles: Article[] = [
     slug: "your-first-business-order-in-morocco",
     topic: "business",
     cover: "business",
-    publishedAt: "2026-11-27T10:00:00.000Z",
     copy: {
       en: {
         title: "Starting a business in Morocco? Describe your first order",
@@ -168,7 +166,6 @@ const articles: Article[] = [
     slug: "questions-for-an-employer-in-spain",
     topic: "work",
     cover: "work",
-    publishedAt: "2026-11-20T10:00:00.000Z",
     copy: {
       en: {
         title: "What to clarify with an employer in Spain",
@@ -212,7 +209,6 @@ const articles: Article[] = [
     slug: "a-timeline-for-your-residence-consultation",
     topic: "residence",
     cover: "residency",
-    publishedAt: "2026-11-06T10:00:00.000Z",
     copy: {
       en: {
         title: "A timeline for your residence consultation",
@@ -256,7 +252,6 @@ const articles: Article[] = [
     slug: "comparing-family-records-across-languages",
     topic: "family",
     cover: "digital-documents",
-    publishedAt: "2026-10-23T10:00:00.000Z",
     copy: {
       en: {
         title: "When a family name has two spellings",
@@ -299,7 +294,7 @@ const articles: Article[] = [
 ];
 
 export const seedPosts: Post[] = locales.flatMap((locale) =>
-  articles.map(({ slug, topic, cover, publishedAt, copy }) => {
+  articles.map(({ slug, topic, cover, copy }) => {
     const { title, description, sections } = copy[locale];
     return {
       id: `seed-${locale}-${slug}`,
@@ -314,8 +309,8 @@ export const seedPosts: Post[] = locales.flatMap((locale) =>
       service: topicIds[topic],
       seoTitle: title,
       description,
-      publishedAt,
-      published: false,
+      publishedAt: released,
+      published: true,
     };
   }),
   ...draftPosts,

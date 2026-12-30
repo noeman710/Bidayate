@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillContact, choose, control, hasValue, switchLanguage } from "./helpers";
+import { titleCase } from "../lib/title";
+import { fillContact, fillTraveller, choose, control, hasValue, switchLanguage } from "./helpers";
 import { countries } from "../content/destinations";
 import { listedOffers, registry } from "../content/registry";
 import { href, locales, translate } from "../content/routes";
@@ -11,14 +12,29 @@ const field = control;
 const next = (page: Page) => page.locator('main form button[type="submit"]').click();
 
 test("every listed offer produces a valid request and switching flows drops stale answers", () => {
-  const answers = { ...sample, role: "applicant", profile: "other", consent: "yes", visa: "no", goal: "work", details: "Demo" };
+  const answers = {
+    ...sample,
+    role: "applicant",
+    profile: "other",
+    consent: "yes",
+    nationality: "ma",
+    residence: "ma",
+    timing: "quarter",
+    visa: "no",
+    goal: "work",
+    details: "Demo",
+  };
   for (const l of locales) {
     expect(Object.keys(countries(l)).length).toBeGreaterThan(190);
     for (const category of registry) {
       for (const offer of listedOffers(category)) {
         const fields = initialFields(l, { ...offer.intent, destination: "jp" });
         expect(fields.category).toBe(category.id);
-        const sent = project({ ...answers, stage: category.id === "residency" ? "first" : fields.purpose === "6" ? "child" : "exploring", ...fields });
+        const sent = project({
+          ...answers,
+          stage: category.id === "residency" ? "first" : fields.purpose === "6" ? "child" : "exploring",
+          ...fields,
+        });
         expect(validate(sent), offer.id).toEqual({});
         if (!category.travels) expect(sent).not.toHaveProperty("destination");
       }
@@ -37,14 +53,14 @@ test("every listed offer produces a valid request and switching flows drops stal
 for (const l of locales) {
   test(`${l}: categories, metadata and chooser are consistent`, async ({ page }) => {
     await page.goto(href(l, 1));
-    await expect(page).toHaveTitle(text(l, "homeTitle"));
+    await expect(page).toHaveTitle(titleCase(l, text(l, "homeTitle")));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", text(l, "heroLead"));
     await page.locator('.mast [data-nav="2"]').hover();
     for (const category of registry) {
       const label = translate(l, category.label);
       const url = href(l, category.route);
       await expect(page.locator(`#menu-2 a[href="${url}"]`)).toHaveText(label);
-      await expect(page.locator(`.service-photo[href="${url}"]`)).toHaveCount(1);
+      await expect(page.locator(`.service-row[href="${url}"]`)).toHaveCount(1);
       await expect(page.locator(`footer a[href="${url}"]`)).toHaveText(label);
     }
     await page.goto(href(l, 17));
@@ -76,11 +92,13 @@ test("country search, residency flow and language switching", async ({ page }) =
   await country.press("Enter");
   await expect(country).toHaveValue("Germany");
   await choose(field(page, "goal"), "work");
+  await choose(field(page, "timing"), "unsure");
   await switchLanguage(page, "fr", ".mast");
   await expect(country).toHaveValue("Allemagne");
   await hasValue(field(page, "goal"), "work");
   await next(page);
   await hasValue(field(page, "stage"), "renewal");
+  await fillTraveller(page);
   await choose(field(page, "profile"), "employee");
   await next(page);
   await expect(page.locator("form dl").nth(1)).toContainText("Allemagne");
@@ -93,6 +111,7 @@ test("digital flow never asks about visas", async ({ page }) => {
   await next(page);
   await hasValue(field(page, "stage"), "forms");
   await expect(page.locator("[name=visa],[name=destination],[name=purpose]")).toHaveCount(0);
+  await choose(field(page, "timing"), "month");
   await next(page);
   await choose(field(page, "profile"), "other");
   await field(page, "details").fill("Help with an online form");

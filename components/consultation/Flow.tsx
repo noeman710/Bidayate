@@ -6,13 +6,22 @@ import { Notice } from "@/components/ui/Notice";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
-import { href, title, type Locale } from "@/content/routes";
+import { routeId, href, title, type Locale } from "@/content/routes";
+import { Breadcrumb } from "@/components/layout/Breadcrumb";
 import { PageHero } from "@/components/sections/PageHero";
 import { AnimatedTextLink } from "@/components/ui/AnimatedTextLink";
 import { duration } from "@/lib/motion";
 import {
-  change, draft, groups, initialFields, project, validate,
-  type Draft, type Errors, type Key, type Step,
+  change,
+  draft,
+  groups,
+  initialFields,
+  project,
+  validate,
+  type Draft,
+  type Errors,
+  type Key,
+  type Step,
 } from "@/lib/intake";
 import { stepIntro } from "@/lib/guidance";
 import { intake } from "@/messages/intake";
@@ -66,27 +75,54 @@ export function Consultation({ locale, lists }: Props) {
 
   return (
     <>
-      <PageHero l={locale} id={28} heading={title(locale, 28)} lead={intake[locale].intro}>
-        <div className="actions"><Button href="#request" showArrow>{copy(locale, "startForm")}</Button></div>
-      </PageHero>
-      <section id="request" className={`${styles.flow} grid-12 aside-layout`} data-lenis-prevent aria-label={title(locale, 28)}>
-        <ol className={styles.rail} aria-hidden="true">
-          {([0, 1, 2, 3] as const).map(i => (
-            <li key={i} data-state={i < step ? "done" : i === step ? "current" : "todo"}>
-              <span className={styles.dot}>{i < step ? <Icon name="tick" size={20} /> : i + 1}</span>
-              <span><strong>{intake[locale].steps[i]}</strong><small>{wizardText(locale, `rail${i}`)}</small></span>
-            </li>
-          ))}
-        </ol>
-        <div className={styles.panel}>{entry && (
-          <RequestForm key={entry.id} locale={locale} lists={lists} entry={entry} reset={() => setEntry(start(locale, true))} moved={setStep} />
-        )}</div>
-      </section>
+      <div className="page-hero">
+        <Breadcrumb l={locale} id={routeId.consultation} current={title(locale, routeId.consultation)} />
+        <section
+          id="request"
+          className={`${styles.flow} ${styles.layout} grid-12`}
+          data-lenis-prevent
+          aria-labelledby="request-title"
+        >
+          <div className={styles.side}>
+            <h1 id="request-title">{title(locale, routeId.consultation)}</h1>
+            <p>{intake[locale].intro}</p>
+            <div className={styles.track}>
+              <ol className={styles.rail} aria-hidden="true">
+                {([0, 1, 2, 3] as const).map((i) => (
+                  <li key={i} data-state={i < step ? "done" : i === step ? "current" : "todo"}>
+                    <span className={styles.dot}>{i < step ? <Icon name="tick" size={20} /> : i + 1}</span>
+                    <strong>{intake[locale].steps[i]}</strong>
+                  </li>
+                ))}
+              </ol>
+              <div className={styles.lane} data-plane-lane aria-hidden="true" />
+            </div>
+          </div>
+          <div className={styles.panel} data-plane-quiet>
+            {entry && (
+              <RequestForm
+                key={entry.id}
+                locale={locale}
+                lists={lists}
+                entry={entry}
+                reset={() => setEntry(start(locale, true))}
+                moved={setStep}
+              />
+            )}
+          </div>
+        </section>
+      </div>
     </>
   );
 }
 
-function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Draft; reset: () => void; moved: (step: Step) => void }) {
+function RequestForm({
+  locale,
+  lists,
+  entry,
+  reset,
+  moved,
+}: Props & { entry: Draft; reset: () => void; moved: (step: Step) => void }) {
   const router = useRouter();
   const text = intake[locale];
   const [current, setCurrent] = useState(entry);
@@ -124,7 +160,7 @@ function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Dr
     if (next instanceof Element && next.closest(".action")) return;
     if (!fields[key]?.trim()) return;
     const problem = validate(fields, step)[key];
-    if (problem) setErrors(now => ({ ...now, [key]: problem }));
+    if (problem) setErrors((now) => ({ ...now, [key]: problem }));
   }
 
   function go(next: Step) {
@@ -146,7 +182,7 @@ function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Dr
     const invalid = validate(fields, step === 3 ? undefined : step);
     const first = Object.keys(invalid)[0] as Key | undefined;
     if (first) {
-      const target = groups(fields.purpose, fields.category).findIndex(group => group.includes(first));
+      const target = groups(fields.purpose, fields.category).findIndex((group) => group.includes(first));
       if (target !== step) go(target as Step);
       setErrors(invalid);
       requestAnimationFrame(() => {
@@ -171,9 +207,9 @@ function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Dr
       if (!response.ok || !(await response.json()).ok) throw new Error();
       if (controller.signal.aborted) return;
       sessionStorage.removeItem(draftKey);
-      const checklist = lists.find(id => String(id) === fields.purpose);
+      const checklist = lists.find((id) => String(id) === fields.purpose);
       sessionStorage.setItem(receiptKey, JSON.stringify(checklist ?? true));
-      router.replace(href(locale, 29));
+      router.replace(href(locale, routeId.confirmation));
     } catch {
       pending.current = null;
       if (!controller.signal.aborted) setStatus("failed");
@@ -182,18 +218,26 @@ function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Dr
 
   return (
     <form ref={form} method="post" autoComplete="on" noValidate onSubmit={advance}>
-      <div className={styles.progress}><Steps max={4} value={step + 1} label={title(locale, 28)} valueLabel={`${stepText}: ${text.steps[step]}`} /></div>
-      <p className="sr-only" role="status" data-sending>{busy ? text.sending : ""}</p>
-      <fieldset key={step} className={styles.step} aria-labelledby="step-title"
-        data-motion={motion} aria-busy={busy}>
+      <div className={styles.progress}>
+        <Steps
+          max={4}
+          value={step + 1}
+          label={title(locale, routeId.consultation)}
+          valueLabel={`${stepText}: ${text.steps[step]}`}
+        />
+      </div>
+      <p className="sr-only" role="status" data-sending>
+        {busy ? text.sending : ""}
+      </p>
+      <fieldset key={step} className={styles.step} aria-labelledby="step-title" data-motion={motion} aria-busy={busy}>
         <div className={styles.top}>
           <h2 id="step-title" ref={heading} tabIndex={-1} aria-current="step">
-            <span>{stepText}</span> {wizardText(locale, `title${step}`)}
+            <span className="sr-only">{stepText}</span> {wizardText(locale, `title${step}`)}
           </h2>
         </div>
         <p>{stepIntro(locale, step, fields)}</p>
         <fieldset className={styles.body} disabled={busy}>
-        <Fields locale={locale} fields={fields} errors={errors} update={update} check={check} edit={go} step={step} />
+          <Fields locale={locale} fields={fields} errors={errors} update={update} check={check} edit={go} step={step} />
         </fieldset>
         {status === "failed" && (
           <Notice tone="error" className={styles.alert}>
@@ -204,15 +248,37 @@ function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Dr
         <div className={`actions ${styles.actions}`} data-closing="form">
           {step > 0 && (
             <Button variant="inverse" size="large" disabled={busy} onClick={() => go((step - 1) as Step)}>
-              <Icon name="back" />{text.back}
+              <Icon name="back" />
+              {text.back}
             </Button>
           )}
-          <Button type="submit" size="large" loading={busy ? text.sending : undefined} spinner={busy ? <Spinner /> : undefined}
-            reserve={step === 3 ? [text.sending, status === "failed" ? text.send : text.retry] : undefined}>
-            {step < 3 ? <>{text.next}<Icon name="arrow" /></> : status === "failed" ? text.retry : <>{text.send}<Icon name="send" /></>}
+          <Button
+            type="submit"
+            size="large"
+            loading={busy ? text.sending : undefined}
+            spinner={busy ? <Spinner /> : undefined}
+            reserve={step === 3 ? [text.sending, status === "failed" ? text.send : text.retry] : undefined}
+          >
+            {step < 3 ? (
+              <>
+                {text.next}
+                <Icon name="arrow" />
+              </>
+            ) : status === "failed" ? (
+              text.retry
+            ) : (
+              <>
+                {text.send}
+                <Icon name="send" />
+              </>
+            )}
           </Button>
         </div>
-        <div className={styles.reset}><Button variant="text" size="small" disabled={busy} onClick={reset}>{text.reset}</Button></div>
+        <div className={styles.reset}>
+          <Button variant="text" size="small" disabled={busy} onClick={reset}>
+            {text.reset}
+          </Button>
+        </div>
       </fieldset>
     </form>
   );
@@ -234,37 +300,53 @@ function subscribeReceipt(notify: () => void) {
 }
 
 export function Receipt({ locale, lists }: Props) {
-  const receipt = useSyncExternalStore(subscribeReceipt, () => {
-    const value = read(receiptKey);
-    return typeof value === "number" && lists.includes(value) ? value : value === true;
-  }, () => null);
+  const receipt = useSyncExternalStore(
+    subscribeReceipt,
+    () => {
+      const value = read(receiptKey);
+      return typeof value === "number" && lists.includes(value) ? value : value === true;
+    },
+    () => null,
+  );
   const success = receipt === null ? null : Boolean(receipt);
   const text = intake[locale];
   return (
-    <section id="request" className={`${styles.flow} ${styles.receipt}`} aria-live="polite" data-success={success || undefined}>
-      <PageHero l={locale} id={29}
-        heading={success === null ? title(locale, 29) : success ? text.received : text.empty}
-        lead={success === null ? undefined : success ? text.receipt : text.missing}>
+    <section
+      id="request"
+      className={`${styles.flow} ${styles.receipt}`}
+      aria-live="polite"
+      data-success={success || undefined}
+    >
+      <PageHero
+        l={locale}
+        id={routeId.confirmation}
+        heading={success === null ? title(locale, routeId.confirmation) : success ? text.received : text.empty}
+        lead={success === null ? undefined : success ? text.receipt : text.missing}
+      >
         {success && <p>{text.after}</p>}
-      {success !== null && (
-        <div className="actions" data-closing="receipt">
-          <Button showArrow href={href(locale, success ? 1 : 28)}>
-            {success ? copy(locale, "lostHome") : title(locale, 28)}
-          </Button>
-          {success && (
-            <Button variant="secondary" href={href(locale, 19)}>
-              {text.prepare}
+        {success !== null && (
+          <div className="actions" data-closing="receipt">
+            <Button showArrow href={href(locale, success ? 1 : 28)}>
+              {success ? copy(locale, "lostHome") : title(locale, routeId.consultation)}
             </Button>
-          )}
-        </div>
-      )}
-      {success && (
-        <div className="links">
-          {typeof receipt === "number" && <AnimatedTextLink href={href(locale, 23)}>{title(locale, 23)}</AnimatedTextLink>}
-          <AnimatedTextLink href={href(locale, 27)}>{text.corrections}</AnimatedTextLink>
-          <AnimatedTextLink href={href(locale, 1)}>{title(locale, 1)}</AnimatedTextLink>
-        </div>
-      )}
+            {success && (
+              <Button variant="secondary" href={href(locale, routeId.resources)}>
+                {text.prepare}
+              </Button>
+            )}
+          </div>
+        )}
+        {success && (
+          <div className="links">
+            {typeof receipt === "number" && (
+              <AnimatedTextLink href={href(locale, routeId.checklists)}>
+                {title(locale, routeId.checklists)}
+              </AnimatedTextLink>
+            )}
+            <AnimatedTextLink href={href(locale, routeId.contact)}>{text.corrections}</AnimatedTextLink>
+            <AnimatedTextLink href={href(locale, routeId.home)}>{title(locale, routeId.home)}</AnimatedTextLink>
+          </div>
+        )}
       </PageHero>
     </section>
   );

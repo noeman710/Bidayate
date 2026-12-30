@@ -13,7 +13,14 @@ async function login(page: Page, account = "editor") {
 }
 
 test("staff access, recovery, filters, record state and sign out", async ({ page }) => {
-  for (const path of [paths.inbox, paths.submission("sample-1"), paths.blog, paths.create, paths.edit("sample"), paths.admins]) {
+  for (const path of [
+    paths.inbox,
+    paths.submission("sample-1"),
+    paths.blog,
+    paths.create,
+    paths.edit("sample"),
+    paths.admins,
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL(paths.login);
   }
@@ -54,8 +61,13 @@ test("Arabic draft, preview, publish, public metadata, unpublish and delete", as
   await choose(control(page, "service"), "6");
   await expect(page.locator("[name=body]")).toHaveAttribute("dir", "rtl");
   const fields = {
-    title: "دليل تجريبي للأسرة", slug, body: "الاستعداد\nأسئلة للموعد", sources: "مثال محلي",
-    alt: "صورة عائلية", seoTitle: "دليل للأسرة", description: "مثال للاستشارة",
+    title: "دليل تجريبي للأسرة",
+    slug,
+    body: "الاستعداد\nأسئلة للموعد",
+    sources: "مثال محلي",
+    alt: "صورة عائلية",
+    seoTitle: "دليل للأسرة",
+    description: "مثال للاستشارة",
   };
   for (const [key, value] of Object.entries(fields)) await page.locator(`[name=${key}]`).fill(value);
   await button(page, ui.preview).click();
@@ -96,7 +108,7 @@ test("super admin can invite, detect duplicate, cancel and keep last active supe
     await button(page, ui.invite).click();
     await page.locator("[name=email]").fill(email);
     await choose(page.locator("[role=dialog] [data-field=role]"), "editor");
-    await button(page, ui.simulate).click();
+    await button(page, ui.addStaff).click();
     await expect(page.locator("main")).toContainText(notice);
   }
   await expect(page.locator("tbody")).toContainText(ui.last);

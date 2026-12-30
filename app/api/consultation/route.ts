@@ -1,4 +1,4 @@
-import { addSubmission } from "@/lib/demo";
+import { backend } from "@/lib/backend";
 import { project, submission, validate } from "@/lib/intake";
 
 const result = (status: number) =>
@@ -10,11 +10,10 @@ export async function POST(request: Request) {
   const input = submission.safeParse(await request.json().catch(() => null));
   if (!input.success) return result(400);
 
-  const { fields, id, simulateFailure } = input.data;
+  const { fields, id } = input.data;
   if (Object.keys(validate(fields)).length) return result(422);
-  if (simulateFailure) return result(503);
   try {
-    addSubmission(id, project(fields));
+    await backend.submissions.add(id, project(fields));
     return result(200);
   } catch {
     return result(503);

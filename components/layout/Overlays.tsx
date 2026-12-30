@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useContext, useState, useSyncExternalStore, type Dispatch, type SetStateAction, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useState,
+  useSyncExternalStore,
+  type Dispatch,
+  type SetStateAction,
+  type ReactNode,
+} from "react";
 
 type Overlay = "menu" | "language" | "footer-language" | "crumb" | number | null;
 const Navigation = createContext<{
@@ -20,7 +28,7 @@ export function useOverlay(id: Exclude<Overlay, null>) {
     onOpenChange: (value: boolean) => {
       if (value) set(id);
       // Dismissal can arrive after a different trigger has already opened.
-      else set(current => current === id ? null : current);
+      else set((current) => (current === id ? null : current));
     },
   };
 }
@@ -31,7 +39,7 @@ export function useNavigation() {
 
 export function useMedia(query: string) {
   return useSyncExternalStore(
-    notify => {
+    (notify) => {
       const media = window.matchMedia(query);
       media.addEventListener("change", notify);
       return () => media.removeEventListener("change", notify);

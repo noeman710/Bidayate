@@ -6,9 +6,19 @@ export function DestinationImagePreview({ items, load }: { items: DirectoryItem[
   return (
     <div className="destination-preview" aria-hidden="true">
       <div className="destination-frame">
-        {items.map(item => (
+        {items.map((item) => (
           <div key={item.id} className="destination-shot">
-            {load && <Image src={item.image} alt="" fill sizes="400px" loading="eager" decoding="async" style={{ objectPosition: item.focus }} />}
+            {load && (
+              <Image
+                src={item.image}
+                alt=""
+                fill
+                sizes="400px"
+                loading="eager"
+                decoding="async"
+                style={{ objectPosition: item.focus }}
+              />
+            )}
           </div>
         ))}
       </div>

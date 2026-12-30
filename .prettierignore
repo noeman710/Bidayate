@@ -1,0 +1,7 @@
+# Tables of translations and articles read better one entry per line.
+messages/
+content/posts.ts
+content/drafts.ts
+content/lists.ts
+content/services.ts
+*.json

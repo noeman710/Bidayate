@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Locale } from "@/content/routes";
+import { routeId, type Locale } from "@/content/routes";
 import { photoSrc } from "@/content/photos";
 import { covers } from "@/content/site";
 import { text } from "@/messages/site";
@@ -16,11 +16,15 @@ export function NotFoundView({ l }: { l: Locale }) {
     <ResponsiveGrid className="not-found">
       <div className="not-found-copy">
         <AnimatedErrorNumber />
-        <h1 className="error-reveal" style={step(3)}>{text(l, "lostTitle")}</h1>
-        <p className="error-reveal" style={step(4)}>{text(l, "lostLead")}</p>
+        <h1 className="error-reveal" style={step(3)}>
+          {text(l, "lostTitle")}
+        </h1>
+        <p className="error-reveal" style={step(4)}>
+          {text(l, "lostLead")}
+        </p>
         <ErrorRecoveryActions l={l} step={5} />
       </div>
-      <ErrorImage src={photoSrc(covers[32])} alt={text(l, "lostAlt")} />
+      <ErrorImage src={photoSrc(covers[routeId.notFound])} alt={text(l, "lostAlt")} />
     </ResponsiveGrid>
   );
 }

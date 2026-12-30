@@ -10,7 +10,9 @@ const shell = (page: Page) => page.locator(".mega-shell");
 
 async function glide(page: Page, from: Locator, to: Locator) {
   const [a, b] = [await box(from), await box(to)];
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: Math.max(8, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 60)) });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, {
+    steps: Math.max(8, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 60)),
+  });
 }
 
 test("header triggers are text only and form chevrons remain", async ({ page }) => {
@@ -20,16 +22,22 @@ test("header triggers are text only and form chevrons remain", async ({ page }) 
   await expect(page.locator(".mast .actions .action-circle")).toHaveCount(1);
   await expect(page.locator('main [data-field="language"] .down')).toHaveCount(1);
   await expect(page.locator("footer .language .down")).toHaveCount(1);
-  const bare = await page.locator(".mast [data-nav]").evaluateAll(all => all.every(el => {
-    const s = getComputedStyle(el);
-    const label = el.firstElementChild!.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    return el.children.length === 1 && s.paddingLeft === s.paddingRight && r.height >= 44
-      && Math.abs((label.left - r.left) - (r.right - label.right)) < 1
-      // Only the hover fill may exist, and it stays hidden at rest.
-      && getComputedStyle(el, "::after").content === "none"
-      && (getComputedStyle(el, "::before").content === "none" || getComputedStyle(el, "::before").opacity === "0");
-  }));
+  const bare = await page.locator(".mast [data-nav]").evaluateAll((all) =>
+    all.every((el) => {
+      const s = getComputedStyle(el);
+      const label = el.firstElementChild!.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return (
+        el.children.length === 1 &&
+        s.paddingLeft === s.paddingRight &&
+        r.height >= 44 &&
+        Math.abs(label.left - r.left - (r.right - label.right)) < 1 &&
+        // Only the hover fill may exist, and it stays hidden at rest.
+        getComputedStyle(el, "::after").content === "none" &&
+        (getComputedStyle(el, "::before").content === "none" || getComputedStyle(el, "::before").opacity === "0")
+      );
+    }),
+  );
   expect(bare).toBe(true);
 });
 
@@ -70,7 +78,10 @@ test("hover journey: dissolve, diagonal travel, category switch and selection", 
     const el = document.querySelector(".mega-shell")!;
     const seen: number[] = [];
     (window as unknown as { seen: number[] }).seen = seen;
-    const tick = () => { seen.push(el.getBoundingClientRect().height); if (seen.length < 90) requestAnimationFrame(tick); };
+    const tick = () => {
+      seen.push(el.getBoundingClientRect().height);
+      if (seen.length < 90) requestAnimationFrame(tick);
+    };
     tick();
   });
   await trigger(page, 19).hover();
@@ -79,11 +90,16 @@ test("hover journey: dissolve, diagonal travel, category switch and selection", 
   await expect(page.locator("#menu-2")).toHaveAttribute("aria-hidden", "true");
   await expect(page.locator("#menu-2 .mega-links a").first()).toBeHidden();
   await expect(page.locator("#menu-19 .mega-side")).toHaveCSS("opacity", "1");
-  expect(await page.evaluate(() => Math.min(...(window as unknown as { seen: number[] }).seen))).toBeGreaterThanOrEqual(549);
+  expect(await page.evaluate(() => Math.min(...(window as unknown as { seen: number[] }).seen))).toBeGreaterThanOrEqual(
+    549,
+  );
   await expect(page).toHaveURL("/");
 
   // Rapid switching leaves exactly one panel.
-  for (const id of [17, 2, 19, 17]) { await trigger(page, id).hover(); await expect(trigger(page, id)).toHaveAttribute("aria-expanded", "true"); }
+  for (const id of [17, 2, 19, 17]) {
+    await trigger(page, id).hover();
+    await expect(trigger(page, id)).toHaveAttribute("aria-expanded", "true");
+  }
   await expect(page.locator('.mega[data-phase="leaving"]')).toHaveCount(0);
   await expect(shown(page, 17)).toHaveAttribute("data-photo", menus[17].feature.photo.name);
   await page.locator('#menu-17 a[href="/destinations/spain/"]').click();
@@ -107,10 +123,11 @@ test("re-entry, keyboard access, outside click and a scrolled inner page", async
   await resources.focus();
   await page.keyboard.press("Enter");
   const links = page.locator("#menu-19 a");
-  for (let i = 0; i < await links.count(); i++) {
+  for (let i = 0; i < (await links.count()); i++) {
     await page.keyboard.press("Tab");
     await expect(links.nth(i)).toBeFocused();
-    if (i < menus[19].items.length) await expect(shown(page, 19)).toHaveAttribute("data-photo", menus[19].items[i].photo.name);
+    if (i < menus[19].items.length)
+      await expect(shown(page, 19)).toHaveAttribute("data-photo", menus[19].items[i].photo.name);
   }
   await page.keyboard.press("Tab");
   await expect(resources).toHaveAttribute("aria-expanded", "false");
@@ -129,13 +146,16 @@ test("reduced motion changes state at once", async ({ page }) => {
   await expect(page.locator("#menu-19")).toHaveAttribute("data-phase", "open");
   await expect(page.locator("#menu-2")).toBeHidden();
   await page.locator("#menu-19 .mega-links a").first().hover();
-  expect(await shown(page, 19).evaluate(el => getComputedStyle(el).opacity)).toBe("1");
+  expect(await shown(page, 19).evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
 });
 
 for (const l of locales) {
   test(`${l}: menus fit and mirror`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const [width, height] of [[1440, 900], [1366, 768]]) {
+    for (const [width, height] of [
+      [1440, 900],
+      [1366, 768],
+    ]) {
       await page.setViewportSize({ width, height });
       await page.goto(href(l, 1));
       for (const menu of Object.values(menus)) {
@@ -143,17 +163,34 @@ for (const l of locales) {
         const panel = page.locator(`#menu-${menu.id}`);
         await expect(panel.locator(".mega-overview")).toHaveText(text(l, menu.overview));
         await expect(panel.locator(".mega-title")).toHaveText(text(l, menu.feature.title));
-        const [side, photo, frame] = await Promise.all([panel.locator(".mega-side"), panel.locator(".mega-feature"), shell(page)].map(box));
+        const [side, photo, frame] = await Promise.all(
+          [panel.locator(".mega-side"), panel.locator(".mega-feature"), shell(page)].map(box),
+        );
         const [left, right] = l === "ar" ? [photo, side] : [side, photo];
-        expect([photo.y - 64, frame.x + frame.width - right.x - right.width, frame.y + frame.height - photo.y - photo.height, left.x - frame.x].map(Math.round)).toEqual([24, 24, 24, 24]);
+        expect(
+          [
+            photo.y - 64,
+            frame.x + frame.width - right.x - right.width,
+            frame.y + frame.height - photo.y - photo.height,
+            left.x - frame.x,
+          ].map(Math.round),
+        ).toEqual([24, 24, 24, 24]);
         expect(photo.y + photo.height).toBeLessThan(height);
-        expect(await panel.locator(".mega-scroll").evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+        expect(
+          await panel.locator(".mega-scroll").evaluate((el) => el.scrollHeight - el.clientHeight),
+        ).toBeLessThanOrEqual(1);
       }
     }
   });
 
   test(`${l}: drawer accordion and feature strip`, async ({ browser, baseURL }) => {
-    const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 375, height: 667 }, reducedMotion: "reduce" });
+    const page = await browser.newPage({
+      baseURL,
+      hasTouch: true,
+      isMobile: true,
+      viewport: { width: 375, height: 667 },
+      reducedMotion: "reduce",
+    });
     await page.goto(href(l, 1));
     await page.locator(".mobile-menu").tap();
     const drawer = page.getByRole("dialog");
@@ -165,8 +202,10 @@ for (const l of locales) {
     await expect(drawer.locator("#drawer-19 .overview")).toBeVisible();
     const strip = drawer.locator(".mega-strip");
     await expect(strip).toHaveCSS("scroll-snap-type", "x mandatory");
-    expect(await strip.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
-    expect(await drawer.locator(".drawer-body").evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await strip.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+    expect(await drawer.locator(".drawer-body").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(
+      0,
+    );
     await strip.locator('[data-card="19"] a').tap();
     await expect(page).toHaveURL(href(l, 20));
     await page.close();

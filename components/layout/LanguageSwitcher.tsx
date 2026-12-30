@@ -25,8 +25,13 @@ function context() {
   return (kept.size ? `?${kept}` : "") + location.hash;
 }
 
-export function LanguageSwitcher({ l, place = "header", onSelect }: {
-  l: Locale; place?: "header" | "footer" | "drawer";
+export function LanguageSwitcher({
+  l,
+  place = "header",
+  onSelect,
+}: {
+  l: Locale;
+  place?: "header" | "footer" | "drawer";
   /** Handles the choice locally instead of navigating. Used by the component preview. */
   onSelect?: (next: Locale) => void;
 }) {
@@ -43,14 +48,14 @@ export function LanguageSwitcher({ l, place = "header", onSelect }: {
   const own = inline || !!onSelect;
   const open = own ? local : shared.open;
   const toggle = own ? setLocal : shared.onOpenChange;
-  const target = (next: Locale) => (prefix(next) + path.slice(prefix(l).length)) || "/";
+  const target = (next: Locale) => prefix(next) + path.slice(prefix(l).length) || "/";
 
   useEffect(() => {
     if (!open || inline) return;
     const outside = (event: Event) => {
       if (root.current?.contains(event.target as Node)) return;
       if (onSelect) setLocal(false);
-      else set(current => current === (place === "footer" ? "footer-language" : "language") ? null : current);
+      else set((current) => (current === (place === "footer" ? "footer-language" : "language") ? null : current));
     };
     document.addEventListener("click", outside);
     return () => document.removeEventListener("click", outside);
@@ -62,8 +67,11 @@ export function LanguageSwitcher({ l, place = "header", onSelect }: {
   }
 
   return (
-    <div ref={root} className="languages" data-place={place}
-      onKeyDown={event => {
+    <div
+      ref={root}
+      className="languages"
+      data-place={place}
+      onKeyDown={(event) => {
         if (open && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
           event.preventDefault();
           const links = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-locale]")];
@@ -77,31 +85,62 @@ export function LanguageSwitcher({ l, place = "header", onSelect }: {
         event.stopPropagation();
         dismiss();
       }}
-      onBlur={event => {
+      onBlur={(event) => {
         if (!inline && open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) toggle(false);
-      }}>
-      <Trigger ref={trigger} className="language" aria-expanded={open} aria-controls={id}
-        aria-label={`${text(l, "language")}: ${languages[l]}`} onClick={() => toggle(!open)}>
-        <Icon name="globe" size={18} /><bdi lang={l} dir={l === "ar" ? "rtl" : "ltr"}>{languages[l]}</bdi>{place === "footer" && <Icon name="down" size={16} />}
+      }}
+    >
+      <Trigger
+        ref={trigger}
+        className="language"
+        aria-expanded={open}
+        aria-controls={id}
+        aria-label={`${text(l, "language")}: ${languages[l]}`}
+        onClick={() => toggle(!open)}
+      >
+        <Icon name="globe" size={18} />
+        <bdi lang={l} dir={l === "ar" ? "rtl" : "ltr"}>
+          {languages[l]}
+        </bdi>
+        {place === "footer" && <Icon name="down" size={16} />}
         {inline && <Icon name={open ? "minus" : "plus"} size={20} />}
       </Trigger>
-      <div id={id} className={inline ? "disclosure" : "submenu-anchor"} data-state={open ? "open" : "closed"} inert={!open}>
+      <div
+        id={id}
+        className={inline ? "disclosure" : "submenu-anchor"}
+        data-state={open ? "open" : "closed"}
+        inert={!open}
+      >
         <div className="popover language-panel" data-lenis-prevent>
           <ul aria-label={text(l, "language")}>
-            {order.map(next => (
+            {order.map((next) => (
               <li key={next}>
-                <Link href={target(next)} hrefLang={next} scroll={false} prefetch={false}
-                  data-locale={next} aria-current={next === l ? "true" : undefined} className="option" data-state={next === l ? "checked" : "unchecked"}
-                  onNavigate={event => {
+                <Link
+                  href={target(next)}
+                  hrefLang={next}
+                  scroll={false}
+                  prefetch={false}
+                  data-locale={next}
+                  aria-current={next === l ? "true" : undefined}
+                  className="option"
+                  data-state={next === l ? "checked" : "unchecked"}
+                  onNavigate={(event) => {
                     event.preventDefault();
                     if (next === l) return dismiss();
-                    if (onSelect) { dismiss(); return onSelect(next); }
+                    if (onSelect) {
+                      dismiss();
+                      return onSelect(next);
+                    }
                     if (switching.current) return;
                     switching.current = true;
                     toggle(false);
                     router.push(target(next) + context(), { scroll: false });
-                  }}>
-                  <span className="option-label"><span lang={next} dir={next === "ar" ? "rtl" : "ltr"}>{languages[next]}</span></span>
+                  }}
+                >
+                  <span className="option-label">
+                    <span lang={next} dir={next === "ar" ? "rtl" : "ltr"}>
+                      {languages[next]}
+                    </span>
+                  </span>
                   <OptionCheck>{next === l && tick}</OptionCheck>
                 </Link>
               </li>

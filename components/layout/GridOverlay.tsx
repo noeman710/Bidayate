@@ -27,7 +27,13 @@ export default function GridOverlay() {
   if (!on) return null;
   return (
     <div className="grid-overlay" aria-hidden="true" data-grid-overlay>
-      <PageContainer><ResponsiveGrid>{Array.from({ length: 12 }, (_, i) => <span key={i} />)}</ResponsiveGrid></PageContainer>
+      <PageContainer>
+        <ResponsiveGrid>
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i} />
+          ))}
+        </ResponsiveGrid>
+      </PageContainer>
     </div>
   );
 }

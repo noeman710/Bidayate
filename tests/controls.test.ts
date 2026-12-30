@@ -5,10 +5,33 @@ import test from "node:test";
 import ts from "typescript";
 
 const roots = ["app", "components", "lib", "content", "messages"];
-const raw = new Set(["input", "select", "option", "textarea", "button", "details", "summary", "progress", "meter", "a", "Link"]);
-const widgets = new Set(["button", "checkbox", "radio", "switch", "combobox", "listbox", "option", "tab", "slider", "menuitem"]);
+const raw = new Set([
+  "input",
+  "select",
+  "option",
+  "textarea",
+  "button",
+  "details",
+  "summary",
+  "progress",
+  "meter",
+  "a",
+  "Link",
+]);
+const widgets = new Set([
+  "button",
+  "checkbox",
+  "radio",
+  "switch",
+  "combobox",
+  "listbox",
+  "option",
+  "tab",
+  "slider",
+  "menuitem",
+]);
 
-/** Reviewed integrations outside components/ui. See docs/ui-sources.md. */
+/** Reviewed integrations outside components/ui. See docs/credits.md. */
 const allowed: Record<string, string[]> = {
   "components/layout/Header.tsx": ["Link"],
   "components/admin/Workspace.tsx": ["Link"],
@@ -18,7 +41,7 @@ const allowed: Record<string, string[]> = {
 };
 
 function files(dir: string): string[] {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.posix.join(dir, entry.name);
     return entry.isDirectory() ? files(full) : /\.(tsx|jsx|ts)$/.test(full) ? [full] : [];
   });
@@ -27,14 +50,21 @@ function files(dir: string): string[] {
 function scan(file: string, source: string) {
   const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
   const found: string[] = [];
-  const flag = (node: ts.Node, what: string) => found.push(`${file}:${tree.getLineAndCharacterOfPosition(node.getStart()).line + 1} ${what}`);
+  const flag = (node: ts.Node, what: string) =>
+    found.push(`${file}:${tree.getLineAndCharacterOfPosition(node.getStart()).line + 1} ${what}`);
   const visit = (node: ts.Node) => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       const tag = node.tagName.getText();
-      const attrs = new Map(node.attributes.properties.filter(ts.isJsxAttribute).map(a => [a.name.getText(), a.initializer]));
-      const literal = (name: string) => { const v = attrs.get(name); return v && ts.isStringLiteral(v) ? v.text : ""; };
+      const attrs = new Map(
+        node.attributes.properties.filter(ts.isJsxAttribute).map((a) => [a.name.getText(), a.initializer]),
+      );
+      const literal = (name: string) => {
+        const v = attrs.get(name);
+        return v && ts.isStringLiteral(v) ? v.text : "";
+      };
       if (tag === "select" || tag === "option") flag(node, `<${tag}> opens a native picker`);
-      if (["radio", "checkbox", "date", "range", "color", "file"].includes(literal("type"))) flag(node, `native ${literal("type")} input`);
+      if (["radio", "checkbox", "date", "range", "color", "file"].includes(literal("type")))
+        flag(node, `native ${literal("type")} input`);
       if (!file.startsWith("components/ui/")) {
         if (raw.has(tag) && !allowed[file]?.includes(tag)) flag(node, `raw <${tag}>`);
         if (/^[a-z]/.test(tag)) {
@@ -51,10 +81,16 @@ function scan(file: string, source: string) {
 }
 
 test("controls are rendered only through shared adapters", () => {
-  assert.deepEqual(roots.flatMap(files).flatMap(file => scan(file, fs.readFileSync(file, "utf8"))), []);
+  assert.deepEqual(
+    roots.flatMap(files).flatMap((file) => scan(file, fs.readFileSync(file, "utf8"))),
+    [],
+  );
 });
 
 test("the scan catches raw controls", () => {
-  const found = scan("app/x.tsx", `const x = <><input type="checkbox" /><select /><button /><div role="button" onClick={go} /></>`);
+  const found = scan(
+    "app/x.tsx",
+    `const x = <><input type="checkbox" /><select /><button /><div role="button" onClick={go} /></>`,
+  );
   assert.equal(found.length, 7);
 });

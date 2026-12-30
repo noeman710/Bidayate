@@ -9,8 +9,8 @@
 @import "lenis/dist/lenis.css";
 
 :root{
- --ink:#071f43;--sky:#69b7f8;--paper:#fff;--mist:#f3f7fa;--muted:#405471;--error:#9b2631;
- --space:4px;--gutter:clamp(16px,4.5vw,80px);--gap:20px;--section:clamp(56px,7.3vw,112px);
+ --ink:#071f43;--sky:#69b7f8;--paper:#fff;--mist:#f3f7fa;--muted:#405471;--error:#9b2631;--globe-land:#e3f0fc;--globe-border:#fff;
+ --gap:20px;--section:clamp(56px,7.3vw,112px);
  --radius-inner:16px;--inset:12px;--radius:calc(var(--radius-inner) + var(--inset));
  --hero:clamp(40px,5.2vw,72px);--title:clamp(32px,3.45vw,48px);--sub:clamp(22px,2vw,30px);--body:clamp(16px,1.25vw,18px);
  --tracking:-.047em;--leading:1.08;--quick:160ms;--fade:320ms;--shift:3px;
@@ -25,6 +25,9 @@ h1,h2,h3{font-weight:500;line-height:var(--leading);letter-spacing:var(--trackin
 h1{font-size:var(--hero)}
 h2{font-size:var(--title)}
 h3{font-size:var(--sub);line-height:1.25}
+/* Titles capitalize every word. Copy keeps its natural case in the message files. */
+:is(h1,h2,h3,h4,[role=heading]),:is(.destination-name,.dial-title,.mega-title,.crumb [aria-current=page]){text-transform:capitalize}
+:is(h1,h2,h3,h4) button{text-transform:inherit}
 p{color:var(--muted);text-wrap:pretty}
 .stack{display:flex;flex-direction:column;align-items:stretch;gap:var(--gap)}
 .actions,.row,.jump,.btn{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
@@ -36,7 +39,7 @@ p{color:var(--muted);text-wrap:pretty}
 .logo{display:block;width:140px;flex-shrink:0}
 .logo img{width:100%;height:auto}
 /* The logo is always entirely white on navy. */
-:is([data-theme=dark],.closing-split) .logo img{filter:brightness(0) invert(1)}
+[data-theme=dark] .logo img{filter:brightness(0) invert(1)}
 @media(max-width:700px){
  .staff{--inset:8px;--gap:16px;--radius-inner:14px}
  .logo{width:120px}

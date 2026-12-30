@@ -10,8 +10,16 @@ export const metadata = { title: ui.newPost };
 export default async function CreateArticle() {
   const { role } = await requireStaff();
   return (
-    <Workspace role={role} area="blog" title={ui.newPost}
-      action={<AnimatedTextLink variant="emphasis" href={paths.blog}>{ui.backBlog}</AnimatedTextLink>}>
+    <Workspace
+      role={role}
+      area="blog"
+      title={ui.newPost}
+      action={
+        <AnimatedTextLink variant="emphasis" href={paths.blog}>
+          {ui.backBlog}
+        </AnimatedTextLink>
+      }
+    >
       <Editor services={serviceIds} />
     </Workspace>
   );

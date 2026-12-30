@@ -3,6 +3,14 @@ import type { Text } from "@/content/routes";
 /** Home destination, about, blog and FAQ sections and the shared FAQ answers. */
 export const homeCopy = {
   europe: ["Europe", "أوروبا", "Europe", "Europa"],
+  placeTitle: ["{country}: visa and residency assistance", "{country}: المساعدة في التأشيرة والإقامة", "{country} : accompagnement visa et séjour", "{country}: asistencia de visado y residencia"],
+  placeLead: [
+    "Planning to travel, study, work, join family or settle in this destination? Get guidance on preparing for the relevant procedure.",
+    "تخطط للسفر أو الدراسة أو العمل أو الالتحاق بالأسرة أو الاستقرار في هذه الوجهة؟ احصل على إرشاد للتحضير للإجراء المعني.",
+    "Vous prévoyez de voyager, d’étudier, de travailler, de rejoindre votre famille ou de vous installer dans cette destination ? Soyez guidé pour préparer la démarche concernée.",
+    "¿Piensas viajar, estudiar, trabajar, reunirte con tu familia o instalarte en este destino? Recibe orientación para preparar el trámite correspondiente.",
+  ],
+  placeQuestion: ["Planning to travel or move there?", "تخطط للسفر أو الانتقال إلى هناك؟", "Vous prévoyez d’y voyager ou de vous y installer ?", "¿Piensas viajar o mudarte allí?"],
   destinationsWorldwide: [
     "We help with visa and residency applications worldwide, including every country in Europe, the United Kingdom, China and the United States.",
     "نساعدك في إعداد طلبات التأشيرة والإقامة في جميع أنحاء العالم، بما في ذلك كل دول أوروبا والمملكة المتحدة والصين والولايات المتحدة.",
@@ -82,13 +90,6 @@ export const homeCopy = {
     "لا. إذا لم تكن متأكداً، فأخبرنا بخططك ووجهتك. يمكن لفريقنا مناقشة نقطة البداية ومساعدتك على تحديد الأسئلة التي ينبغي توضيحها بالمعلومات الرسمية.",
     "Non. Si vous hésitez, parlez-nous de vos projets et de votre destination. Notre équipe peut discuter de votre point de départ et vous aider à repérer les questions à clarifier à partir des informations officielles.",
     "No. Si tienes dudas, cuéntanos tus planes y tu destino. Nuestro equipo puede comentar tu punto de partida y ayudarte a identificar preguntas que aclarar con información oficial.",
-  ],
-  q8: ["Can I request help for someone else?", "هل يمكنني طلب المساعدة لشخص آخر؟", "Puis-je demander de l’aide pour quelqu’un d’autre ?", "¿Puedo pedir ayuda para otra persona?"],
-  a8: [
-    "Yes. Choose “Someone else” in the consultation form and enter your own contact details. We’ll contact you about the request.",
-    "نعم. اختر «لشخص آخر» في نموذج الاستشارة وأدخل بيانات التواصل الخاصة بك. سنتواصل معك بخصوص الطلب.",
-    "Oui. Choisissez « Pour quelqu’un d’autre » dans le formulaire et indiquez vos propres coordonnées. C’est vous que nous contacterons.",
-    "Sí. Elige «Para otra persona» en el formulario de consulta e indica tus propios datos de contacto. Contactaremos contigo sobre la solicitud.",
   ],
   q9: ["Can I use the website in Arabic?", "هل يمكنني استخدام الموقع بالعربية؟", "Puis-je utiliser le site en arabe ?", "¿Puedo usar el sitio en árabe?"],
   a9: [

@@ -4,10 +4,13 @@ import { intent } from "../lib/motion";
 import { flowText } from "../messages/flows";
 import { intake } from "../messages/intake";
 import { questions, text } from "../messages/site";
-import { fillContact, choose, control, hasValue, switchLanguage } from "./helpers";
+import { fillContact, fillTraveller, choose, control, hasValue, switchLanguage } from "./helpers";
 
 const box = async (target: Locator) => (await target.boundingBox())!;
-const center = async (target: Locator) => { const b = await box(target); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+const center = async (target: Locator) => {
+  const b = await box(target);
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+};
 const trigger = (page: Page, id: number) => page.locator(`.mast [data-nav="${id}"]`);
 const expanded = (target: Locator, open: boolean) => expect(target).toHaveAttribute("aria-expanded", String(open));
 const submitButton = (page: Page) => page.locator('main form button[type="submit"]');
@@ -23,13 +26,17 @@ async function frozen(page: Page, path = "/") {
 async function start(page: Page, values: Record<string, string>) {
   await page.goto("/consultation/");
   await expect(control(page, "name")).toBeVisible();
-  await page.evaluate(v => { sessionStorage.setItem("bidayate-intent", JSON.stringify(v)); window.dispatchEvent(new Event("bidayate-start")); }, values);
+  await page.evaluate((v) => {
+    sessionStorage.setItem("bidayate-intent", JSON.stringify(v));
+    window.dispatchEvent(new Event("bidayate-start"));
+  }, values);
   await fillContact(page);
 }
 
 test("A: menus wait for intent, pin on click and respect Escape", async ({ page }) => {
   await frozen(page);
-  const services = trigger(page, 2), other = trigger(page, 17);
+  const services = trigger(page, 2),
+    other = trigger(page, 17);
   const t = await box(services);
   await expect(services.locator(".glyph")).toHaveCount(0);
   await expect(services).toHaveCSS("padding-left", "14px");
@@ -98,18 +105,31 @@ for (const l of ["en", "ar"] as const) {
     await expanded(services, true);
     await expect(page.locator("#menu-2 .mega-body")).toHaveCSS("opacity", "1");
     const from = await center(services);
-    const points = await page.locator("#menu-2 a").evaluateAll((all, o) => all.map((a, i) => {
-      const r = a.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      return { i, x, y, d: Math.hypot(x - o.x, y - o.y) };
-    }), from);
+    const points = await page.locator("#menu-2 a").evaluateAll(
+      (all, o) =>
+        all.map((a, i) => {
+          const r = a.getBoundingClientRect();
+          const x = r.left + r.width / 2,
+            y = r.top + r.height / 2;
+          return { i, x, y, d: Math.hypot(x - o.x, y - o.y) };
+        }),
+      from,
+    );
     const far = points.sort((a, b) => b.d - a.d)[0];
     for (let i = 1; i <= 12; i++) {
-      await page.mouse.move(from.x + (far.x - from.x) * i / 12, from.y + (far.y - from.y) * i / 12);
-      await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await page.mouse.move(from.x + ((far.x - from.x) * i) / 12, from.y + ((far.y - from.y) * i) / 12);
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     }
     const link = page.locator("#menu-2 a").nth(far.i);
-    await expect.poll(() => link.evaluate(a => a.matches(".action") ? getComputedStyle(a.firstElementChild!).backgroundColor : getComputedStyle(a, "::before").opacity)).toMatch(/^(1|rgb\(105, 183, 248\))$/);
+    await expect
+      .poll(() =>
+        link.evaluate((a) =>
+          a.matches(".action")
+            ? getComputedStyle(a.firstElementChild!).backgroundColor
+            : getComputedStyle(a, "::before").opacity,
+        ),
+      )
+      .toMatch(/^(1|rgb\(105, 183, 248\))$/);
     await expanded(services, true);
     await expect(page).toHaveURL(href(l, 1));
     const to = (await link.getAttribute("href"))!;
@@ -119,7 +139,12 @@ for (const l of ["en", "ar"] as const) {
 }
 
 test("C: touch menus toggle once and the drawer restores scroll and focus", async ({ browser, baseURL }) => {
-  const wide = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 1366, height: 900 } });
+  const wide = await browser.newPage({
+    baseURL,
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 1366, height: 900 },
+  });
   await wide.goto("/");
   await trigger(wide, 19).tap();
   await expanded(trigger(wide, 19), true);
@@ -127,7 +152,12 @@ test("C: touch menus toggle once and the drawer restores scroll and focus", asyn
   await expanded(trigger(wide, 19), false);
   await wide.close();
 
-  const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const page = await browser.newPage({
+    baseURL,
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 390, height: 844 },
+  });
   await page.goto("/");
   await page.evaluate(() => scrollTo(0, 500));
   const open = page.locator(".mobile-menu");
@@ -137,7 +167,7 @@ test("C: touch menus toggle once and the drawer restores scroll and focus", asyn
   await expect(drawer).toBeVisible();
   for (let i = 0; i < 12; i++) {
     await page.keyboard.press("Tab");
-    expect(await drawer.evaluate(d => d.contains(document.activeElement))).toBe(true);
+    expect(await drawer.evaluate((d) => d.contains(document.activeElement))).toBe(true);
   }
   await drawer.locator(".icon").tap();
   await expect(drawer).toHaveCount(0);
@@ -157,9 +187,11 @@ test("D: a request survives Arabic, a change of purpose, Privacy, failure and do
   await start(page, { purpose: "6", role: "helper", destination: "spain" });
   await choose(control(page, "language"), "fr");
   await next(page);
-  await choose(control(page, "visa"), "no");
+  await choose(control(page, "timing"), "later");
   await next(page);
   await expect(progress).toHaveAttribute("aria-valuenow", "3");
+  await fillTraveller(page);
+  await choose(control(page, "visa"), "no");
   await choose(control(page, "profile"), "employee");
   await switchLanguage(page, "ar");
   await expect(page).toHaveURL("/ar/consultation/");
@@ -167,7 +199,10 @@ test("D: a request survives Arabic, a change of purpose, Privacy, failure and do
   await hasValue(control(page, "profile"), "employee");
 
   await page.locator(".mast .language").click();
-  const [button, panel] = [await box(page.locator(".mast .language")), await box(page.locator(".mast .language-panel"))];
+  const [button, panel] = [
+    await box(page.locator(".mast .language")),
+    await box(page.locator(".mast .language-panel")),
+  ];
   expect(Math.abs(button.x - panel.x)).toBeLessThanOrEqual(1);
   await page.keyboard.press("Escape");
 
@@ -195,16 +230,26 @@ test("D: a request survives Arabic, a change of purpose, Privacy, failure and do
   await next(page);
   await expect(control(page, "consent")).toBeFocused();
   await control(page, "consent").check();
-  await page.route("**/api/consultation/", async route => {
-    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false }) });
-  }, { times: 1 });
+  await page.route(
+    "**/api/consultation/",
+    async (route) => {
+      await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false }) });
+    },
+    { times: 1 },
+  );
   await next(page);
   await expect(page.locator('form [role="alert"]')).toContainText(ar.failed);
 
   const sent: Record<string, string>[] = [];
   let release = () => {};
-  const held = new Promise<void>(r => { release = r; });
-  await page.route("**/api/consultation/", async route => { sent.push(route.request().postDataJSON().fields); await held; await route.continue(); });
+  const held = new Promise<void>((r) => {
+    release = r;
+  });
+  await page.route("**/api/consultation/", async (route) => {
+    sent.push(route.request().postDataJSON().fields);
+    await held;
+    await route.continue();
+  });
   const width = (await box(submitButton(page))).width;
   await submitButton(page).dblclick();
   await expect(page.locator("[data-sending]")).toHaveText(ar.sending);
@@ -222,7 +267,7 @@ test("E: selects flip near the edge and country search handles empty results", a
   await start(page, { purpose: "7", destination: "spain" });
   await page.setViewportSize({ width: 1280, height: 720 });
   const language = control(page, "language");
-  await language.evaluate(el => scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 20));
+  await language.evaluate((el) => scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 20));
   await language.press("Enter");
   const list = page.getByRole("listbox");
   await expect(list).toHaveAttribute("data-side", "top");
@@ -271,7 +316,9 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
   await question.click();
   const answer = page.locator(`#${await question.getAttribute("aria-controls")}`);
   await expect(answer).toContainText(text("ar", longest[2]));
-  await expect.poll(() => answer.evaluate(el => el.getAnimations().length === 0 && el.scrollHeight <= el.clientHeight + 1)).toBe(true);
+  await expect
+    .poll(() => answer.evaluate((el) => el.getAnimations().length === 0 && el.scrollHeight <= el.clientHeight + 1))
+    .toBe(true);
   await question.click();
   await question.click();
   await expanded(question, true);
@@ -282,7 +329,7 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/checklists/family-reunification/?role=helper&utm_source=qa");
   const meter = page.getByRole("progressbar");
-  const task = page.locator('.tasks [role=checkbox]').first();
+  const task = page.locator(".tasks [role=checkbox]").first();
   await task.check();
   await expect(meter).toHaveAttribute("aria-valuenow", "1");
   await expect(page.locator(".meter-group bdi")).toContainText("1 of 6 items reviewed");
@@ -301,7 +348,9 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
   const clean = new URL("/checklists/family-reunification/", page.url()).href;
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(clean);
   await expect(page.locator('.share [role="status"]')).toHaveText("");
-  await page.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("denied")); });
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
+  });
   await share.click();
   await expect(page.getByLabel(text("en", "copyFailed"))).toHaveValue(clean);
 
@@ -320,13 +369,16 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
 
 test("F: reduced motion mid-entrance and repeated navigation leave nothing behind", async ({ page }) => {
   const errors: string[] = [];
-  page.on("pageerror", e => errors.push(e.message));
-  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
   await page.addInitScript(() => {
     const w = window as unknown as { shift: number };
     w.shift = 0;
-    new PerformanceObserver(list => {
-      for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) w.shift += e.value;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[])
+        if (!e.hadRecentInput) w.shift += e.value;
     }).observe({ type: "layout-shift", buffered: true });
   });
   await page.goto("/");

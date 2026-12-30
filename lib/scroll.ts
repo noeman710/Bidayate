@@ -1,7 +1,9 @@
 import type Lenis from "lenis";
 
 let lenis: Lenis | null = null;
-export const shareLenis = (instance: Lenis | null) => { lenis = instance; };
+export const shareLenis = (instance: Lenis | null) => {
+  lenis = instance;
+};
 
 /** Moves the page at once, keeping Lenis in step. */
 export function jumpTo(top: number) {
@@ -12,7 +14,9 @@ export function jumpTo(top: number) {
 
 let homeward = false;
 /** Asks the next page to open at its top. */
-export const goHome = () => { homeward = true; };
+export const goHome = () => {
+  homeward = true;
+};
 export function arriveHome() {
   if (!homeward) return;
   homeward = false;
@@ -27,15 +31,15 @@ export function glideTo(top: number, duration: number, done: () => void) {
     if (over) return;
     over = true;
     clearTimeout(timer);
-    events.forEach(name => window.removeEventListener(name, finish));
+    events.forEach((name) => window.removeEventListener(name, finish));
     done();
   };
   const timer = setTimeout(finish, duration * 1000 + 400);
-  events.forEach(name => window.addEventListener(name, finish, { passive: true }));
+  events.forEach((name) => window.addEventListener(name, finish, { passive: true }));
   if (lenis) {
     // A native jump may not have reached Lenis yet.
-    if (lenis.isScrolling !== "smooth" && Math.abs(lenis.animatedScroll - lenis.actualScroll) > 1) jumpTo(lenis.actualScroll);
+    if (lenis.isScrolling !== "smooth" && Math.abs(lenis.animatedScroll - lenis.actualScroll) > 1)
+      jumpTo(lenis.actualScroll);
     lenis.scrollTo(top, { duration, onComplete: finish });
-  }
-  else window.scrollTo({ top, behavior: "smooth" });
+  } else window.scrollTo({ top, behavior: "smooth" });
 }

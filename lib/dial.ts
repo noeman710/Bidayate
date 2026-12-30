@@ -34,7 +34,11 @@ export type DialGeometry = {
 };
 
 export type DialFrame = {
-  width: number; height: number; stacked: boolean; side: 1 | -1; count: number;
+  width: number;
+  height: number;
+  stacked: boolean;
+  side: 1 | -1;
+  count: number;
   /** Diameter of the Explore button. */
   button: number;
   /** Space the controls take at the bottom of the panel. */
@@ -55,19 +59,26 @@ export function dialFit(frame: DialFrame, size: number, widest: number, note: nu
   if (stacked) {
     // Wide stacked panels keep the arc; phones get a centered selector.
     const arc = width * 0.6;
-    if (width >= 560 && widest <= arc && note <= arc) return { size, column: arc, noteColumn: arc, wrapped: false, centered: false };
+    if (width >= 560 && widest <= arc && note <= arc)
+      return { size, column: arc, noteColumn: arc, wrapped: false, centered: false };
     const column = width - 40;
-    const fit = Math.min(size, size * column / Math.max(1, widest));
+    const fit = Math.min(size, (size * column) / Math.max(1, widest));
     const wrapped = fit < Math.min(size, 21);
     return { size: wrapped ? Math.min(size, 22) : fit, column, noteColumn: column, wrapped, centered: true };
   }
   const { edge, gap, least } = margins(frame);
   const column = width - least - gap - edge;
-  const fit = Math.min(size, size * column / Math.max(1, widest));
+  const fit = Math.min(size, (size * column) / Math.max(1, widest));
   const floor = Math.min(size, width >= 560 ? 29 : 22);
   if (fit >= floor) return { size: fit, column, noteColumn: column, wrapped: false, centered: false };
   // Long translations break over two lines rather than shrinking further.
-  return { size: floor, column: Math.min(column, Math.max(column * 0.85, widest * floor / size * 0.62)), noteColumn: column, wrapped: true, centered: false };
+  return {
+    size: floor,
+    column: Math.min(column, Math.max(column * 0.85, ((widest * floor) / size) * 0.62)),
+    noteColumn: column,
+    wrapped: true,
+    centered: false,
+  };
 }
 
 export type DialBlock = { size: number; used: number; tall: number; noteTall: number; centered: boolean };
@@ -92,7 +103,18 @@ export function dialGeometry(frame: DialFrame, { size, used, tall, noteTall, cen
     const radius = Math.min(width * 0.46, 320);
     if (centered) return { ...base, radius, guide: 0, reach: 0, step: 0, spacing, half, center, room };
     const reach = 328;
-    return { ...base, radius, guide: 300, reach, step: Math.asin(spacing / reach), spacing, half, center, room, origin: (width - used) / 2 + 20 - reach };
+    return {
+      ...base,
+      radius,
+      guide: 300,
+      reach,
+      step: Math.asin(spacing / reach),
+      spacing,
+      half,
+      center,
+      room,
+      origin: (width - used) / 2 + 20 - reach,
+    };
   }
 
   const { edge, gap } = margins(frame);
@@ -107,8 +129,23 @@ export function dialGeometry(frame: DialFrame, { size, used, tall, noteTall, cen
   // The widest sweep that keeps the outermost title clear of the controls.
   const sweep = Math.min(1.15, Math.asin(clamp(span / reach)));
   while (half > 1 && angle(least) * half > sweep) half--;
-  const spacing = clamp(Math.min(reach * Math.sin(sweep / half), Math.max(least, reach * 0.34)), least, Math.max(least, 112));
-  return { ...base, origin: inset + gap - reach, guide: reach - gap, radius, reach, spacing, half, room, step: angle(spacing), center: height / 2 };
+  const spacing = clamp(
+    Math.min(reach * Math.sin(sweep / half), Math.max(least, reach * 0.34)),
+    least,
+    Math.max(least, 112),
+  );
+  return {
+    ...base,
+    origin: inset + gap - reach,
+    guide: reach - gap,
+    radius,
+    reach,
+    spacing,
+    half,
+    room,
+    step: angle(spacing),
+    center: height / 2,
+  };
 }
 
 export type DialPoint = { x: number; y: number; near: number; opacity: number; scale: number; shown: boolean };
@@ -118,7 +155,8 @@ export function dialPoint(g: DialGeometry, d: number): DialPoint {
   const far = Math.abs(d);
   const near = clamp(1 - far);
   const push = (d > 0 ? g.room : -g.room * 0.4) * clamp(far);
-  let x = g.width / 2, y: number;
+  let x = g.width / 2,
+    y: number;
   if (g.centered) y = g.center + d * g.spacing + push;
   else {
     const angle = d * g.step;

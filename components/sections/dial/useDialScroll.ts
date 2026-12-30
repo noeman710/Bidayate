@@ -15,7 +15,8 @@ export type DialScroll = {
 
 function createScroll(root: RefObject<HTMLElement | null>, count: number): DialScroll {
   const measure = () => {
-    const el = root.current, track = el?.parentElement;
+    const el = root.current,
+      track = el?.parentElement;
     if (!el || !track || count < 2) return null;
     const runway = track.offsetHeight - el.offsetHeight;
     return runway > 1 ? { top: track.getBoundingClientRect().top, runway } : null;
@@ -36,7 +37,11 @@ function createScroll(root: RefObject<HTMLElement | null>, count: number): DialS
 }
 
 /** Maps the scroll runway of the sticky dial onto its items. */
-export function useDialScroll(root: RefObject<HTMLElement | null>, count: number, onScroll: (i: number | null) => void) {
+export function useDialScroll(
+  root: RefObject<HTMLElement | null>,
+  count: number,
+  onScroll: (i: number | null) => void,
+) {
   const scroll = useMemo(() => createScroll(root, count), [root, count]);
   useEffect(() => {
     const sync = () => onScroll(scroll.pinned() ? scroll.read() : null);

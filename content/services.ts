@@ -338,9 +338,9 @@ const catalog: Record<number, Record<Locale, Entry>> = {
   },
   14: {
     en: {
-      lead: "This standalone business setup page is awaiting client confirmation and is not presented as a current public service.",
+      lead: "Opening an agency, a branch or a company? We help you prepare the setup steps and the legal and administrative files that go with them.",
       question: "How far along is the project?",
-      help: "If this offering is confirmed later, we can help organize information about the project and identify questions about the relevant procedures.",
+      help: "We help you list the steps for your activity, organize the documents for the company name, articles of association and registrations, and prepare questions about premises and permits. Regulated legal acts stay with qualified professionals, and the authorities make the final decisions.",
       choices: {
         idea: ["I have an idea", "Describe the project and the first administrative question you want to discuss."],
         planning: ["I’m preparing to launch", "Note decisions already made and one question still open."],
@@ -348,9 +348,9 @@ const catalog: Record<number, Record<Locale, Entry>> = {
       },
     },
     ar: {
-      lead: "صفحة تأسيس الأعمال المستقلة هذه بانتظار تأكيد العميل ولا تُعرض كخدمة عامة حالية.",
+      lead: "تفتح وكالة أو فرعاً أو شركة؟ نساعدك على تحضير خطوات التأسيس والملفات القانونية والإدارية المرتبطة بها.",
       question: "إلى أين وصل المشروع؟",
-      help: "إذا أُكّد هذا العرض لاحقاً، يمكننا المساعدة في تنظيم معلومات المشروع وتحديد أسئلة الإجراءات المعنية.",
+      help: "نساعدك على حصر الخطوات المناسبة لنشاطك، وتنظيم وثائق اسم الشركة ونظامها الأساسي والتسجيلات، وتحضير أسئلتك حول المقر والتراخيص. تبقى الأعمال القانونية المنظَّمة من اختصاص المهنيين المؤهلين، والقرار النهائي للجهات المختصة.",
       choices: {
         idea: ["لدي فكرة", "صف المشروع وأول سؤال إداري تريد مناقشته."],
         planning: ["أستعد للانطلاق", "دوّن القرارات المتخذة وسؤالاً واحداً ما زال مفتوحاً."],
@@ -358,9 +358,9 @@ const catalog: Record<number, Record<Locale, Entry>> = {
       },
     },
     fr: {
-      lead: "Cette page autonome de création d’entreprise attend la confirmation du client et n’est pas présentée comme un service public actuel.",
+      lead: "Vous ouvrez une agence, une succursale ou une société ? Nous vous aidons à préparer les étapes d’implantation et les dossiers juridiques et administratifs qui les accompagnent.",
       question: "Où en est le projet ?",
-      help: "Si cette offre est confirmée plus tard, nous pourrons aider à organiser les informations du projet et à repérer les questions sur les démarches concernées.",
+      help: "Nous vous aidons à lister les étapes propres à votre activité, à organiser les documents liés au nom, aux statuts et aux immatriculations, et à préparer vos questions sur le local et les autorisations. Les actes juridiques réglementés relèvent des professionnels habilités et les autorités prennent les décisions finales.",
       choices: {
         idea: ["J’ai une idée", "Décrivez le projet et la première question administrative à discuter."],
         planning: ["Je prépare le lancement", "Notez les décisions déjà prises et une question encore ouverte."],
@@ -368,9 +368,9 @@ const catalog: Record<number, Record<Locale, Entry>> = {
       },
     },
     es: {
-      lead: "Esta página independiente de creación de empresas está pendiente de confirmación del cliente y no se presenta como un servicio público actual.",
+      lead: "¿Vas a abrir una agencia, una sucursal o una empresa? Te ayudamos a preparar los pasos de implantación y los expedientes legales y administrativos que los acompañan.",
       question: "¿En qué fase está el proyecto?",
-      help: "Si esta oferta se confirma más adelante, podemos ayudar a organizar la información del proyecto e identificar preguntas sobre los trámites correspondientes.",
+      help: "Te ayudamos a enumerar los pasos de tu actividad, a organizar los documentos del nombre, los estatutos y los registros, y a preparar tus preguntas sobre el local y los permisos. Los actos jurídicos regulados corresponden a profesionales habilitados y las autoridades toman las decisiones finales.",
       choices: {
         idea: ["Tengo una idea", "Describe el proyecto y la primera pregunta administrativa que quieres comentar."],
         planning: ["Preparo el lanzamiento", "Anota las decisiones ya tomadas y una pregunta aún abierta."],

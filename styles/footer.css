@@ -1,6 +1,6 @@
 /* Footer. A light panel holds the statement and links; a sky card holds the office. */
 .foot { --frame: 12px; --inner-r: 20px; --foot-pad: clamp(var(--s-8), 3.4vw, var(--s-12)); margin-block: var(--s-6) var(--s-6); padding: var(--frame); border-radius: calc(var(--inner-r) + var(--frame)); background: var(--mist); font-size: 16px; }
-.public:not(:has(> .closing)) + .foot { margin-block-start: var(--s-20); }
+.public:not(:has(> .closing)) + .foot { margin-block-start: var(--section); }
 .foot-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: var(--frame); }
 .foot-main { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-16); padding: var(--foot-pad) var(--foot-pad) var(--s-8); }
 .foot-top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-8); }

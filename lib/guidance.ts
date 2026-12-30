@@ -1,3 +1,4 @@
+import { purposeOf } from "@/content/routes";
 import type { Locale } from "@/content/routes";
 import { formText, isFormKey, type FormKey } from "@/messages/forms";
 import { intake } from "@/messages/intake";
@@ -14,21 +15,24 @@ const capital = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 const known = (key: string, fallback: FormKey): FormKey => (isFormKey(key) ? key : fallback);
 
 const tripNotes: Record<string, [FormKey, FormKey]> = {
-  "6": ["notesFamilyPlaceholder", "notesFamilyHint"],
-  "7": ["notesStudyPlaceholder", "notesStudyHint"],
-  "8": ["notesWorkPlaceholder", "notesWorkHint"],
-  "9": ["notesProjectPlaceholder", "notesProjectHint"],
-  "14": ["notesProjectPlaceholder", "notesProjectHint"],
+  [purposeOf("family")]: ["notesFamilyPlaceholder", "notesFamilyHint"],
+  [purposeOf("study")]: ["notesStudyPlaceholder", "notesStudyHint"],
+  [purposeOf("work")]: ["notesWorkPlaceholder", "notesWorkHint"],
+  [purposeOf("entrepreneur")]: ["notesProjectPlaceholder", "notesProjectHint"],
+  [purposeOf("businessSetup")]: ["notesProjectPlaceholder", "notesProjectHint"],
   tourist: ["notesTripPlaceholder", "notesTripHint"],
   visitor: ["notesTripPlaceholder", "notesTripHint"],
   transit: ["notesTripPlaceholder", "notesTripHint"],
   business: ["notesBusinessPlaceholder", "notesTripHint"],
-  "13": ["notesAdminPlaceholder", "notesHint"],
-  "16": ["detailsPlaceholder", "notesHint"],
+  [purposeOf("followUp")]: ["notesAdminPlaceholder", "notesHint"],
+  [purposeOf("digitalSolutions")]: ["detailsPlaceholder", "notesHint"],
 };
 
 const tripDestination: Record<string, FormKey> = {
-  "6": "destinationFamilyHint", "7": "destinationStudyHint", "8": "destinationWorkHint", transit: "destinationTransitHint",
+  [purposeOf("family")]: "destinationFamilyHint",
+  [purposeOf("study")]: "destinationStudyHint",
+  [purposeOf("work")]: "destinationWorkHint",
+  transit: "destinationTransitHint",
 };
 
 function notesFor(fields: Answers, category?: string): [FormKey, FormKey] {
@@ -64,12 +68,30 @@ export function guide(l: Locale, key: Key, fields: Answers, error?: Errors[Key])
       name = "roleLabel";
       if (helper) hint = "helperHint";
       break;
+    case "contact":
+      placeholder = "selectContact";
+      break;
+    case "timing":
+      placeholder = "selectTiming";
+      if (category === "digital") name = "timingDigitalLabel";
+      else if (helper) name = "timingHelperLabel";
+      break;
+    case "nationality":
+      placeholder = "selectNationality";
+      if (helper) name = "nationalityHelperLabel";
+      break;
+    case "residence":
+      placeholder = "selectDestination";
+      hint = "residenceHint";
+      if (helper) name = "residenceHelperLabel";
+      break;
     case "name":
     case "email":
     case "phone":
     case "location":
     case "tools":
       placeholder = `${key}Placeholder`;
+      if (key === "email" && optional(key, purpose, fields.contact)) hint = "emailHint";
       if (key === "phone" || key === "location" || key === "tools") hint = `${key}Hint`;
       if (key === "location" || key === "tools") name = `${key}Label`;
       break;
@@ -82,17 +104,27 @@ export function guide(l: Locale, key: Key, fields: Answers, error?: Errors[Key])
       if (!category) hint = "categoryHint";
       break;
     case "purpose":
-      if (category === "visa") { placeholder = "selectVisaType"; hint = "visaTypeHint"; need = "needVisaType"; }
-      else { placeholder = "selectCategory"; need = "needCategory"; }
+      if (category === "visa") {
+        placeholder = "selectVisaType";
+        hint = "visaTypeHint";
+        need = "needVisaType";
+      } else {
+        placeholder = "selectCategory";
+        need = "needCategory";
+      }
       break;
     case "destination":
       placeholder = "selectDestination";
-      hint = optional(key, purpose) ? "destinationOptionalHint"
-        : category === "residency" ? "destinationResidencyHint"
-        : tripDestination[purpose ?? ""] ?? (helper ? "destinationHelperHint" : "destinationHint");
+      hint = optional(key, purpose, fields.contact)
+        ? "destinationOptionalHint"
+        : category === "residency"
+          ? "destinationResidencyHint"
+          : (tripDestination[purpose ?? ""] ?? (helper ? "destinationHelperHint" : "destinationHint"));
       break;
     case "visa":
       placeholder = "selectVisa";
+      hint = "visaHint";
+      if (helper) name = "visaHelperLabel";
       break;
     case "goal":
       placeholder = "selectGoal";
@@ -103,10 +135,16 @@ export function guide(l: Locale, key: Key, fields: Answers, error?: Errors[Key])
       if (helper) name = "profileHelperLabel";
       break;
     case "stage":
-      if (category === "digital") { placeholder = "selectAssistance"; hint = "assistanceHint"; need = "needAssistance"; }
-      else {
+      if (category === "digital") {
+        placeholder = "selectAssistance";
+        hint = "assistanceHint";
+        need = "needAssistance";
+      } else {
         placeholder = known(`selectStage${purpose}`, "selectStage");
-        if (purpose === "6") { hint = "relativeHint"; need = "needRelative"; }
+        if (purpose === purposeOf("family")) {
+          hint = "relativeHint";
+          need = "needRelative";
+        }
       }
       break;
     case "details":
@@ -124,7 +162,8 @@ export function guide(l: Locale, key: Key, fields: Answers, error?: Errors[Key])
 
   let message: string | undefined;
   if (error === "required" || error === "invalid" || error === "consent") message = t(need);
-  else if (error === "long") message = formText(l, "tooLong").replace("{max}", String(limits[key as keyof typeof limits]));
+  else if (error === "long")
+    message = formText(l, "tooLong").replace("{max}", String(limits[key as keyof typeof limits]));
   else if (error) message = intake[l].errors[error];
 
   return {

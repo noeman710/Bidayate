@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/admin/actions";
-import type { Staff } from "@/lib/demo-types";
+import type { Staff } from "@/lib/backend/types";
 import { AnimatedTextLink } from "@/components/ui/AnimatedTextLink";
 import { Notice } from "@/components/ui/Notice";
 import { areas, leads, messages, paths, roles, ui, type Notice as NoticeKey } from "./content";
@@ -26,28 +26,44 @@ type Area = keyof typeof areas;
 type Props = { role: Staff["role"]; area: Area };
 
 function Sidebar({ role, area }: Props) {
-  const links = (Object.keys(areas) as Area[]).filter(key => key !== "admins" || role === "super");
+  const links = (Object.keys(areas) as Area[]).filter((key) => key !== "admins" || role === "super");
   return (
     <div className="staff-sidebar">
       <Brand />
       <nav aria-label={ui.workspace}>
-        <ul>{links.map(key => (
-          <li key={key}>
-            <AnimatedTextLink variant="row" href={paths[key]} aria-current={key === area ? "page" : undefined}>{areas[key]}</AnimatedTextLink>
-          </li>
-        ))}</ul>
+        <ul>
+          {links.map((key) => (
+            <li key={key}>
+              <AnimatedTextLink variant="row" href={paths[key]} aria-current={key === area ? "page" : undefined}>
+                {areas[key]}
+              </AnimatedTextLink>
+            </li>
+          ))}
+        </ul>
       </nav>
       <footer>
         <p>{ui.demo}</p>
         <strong>{roles[role]}</strong>
-        <form action={signOut}><Submit secondary>{ui.signOut}</Submit></form>
+        <form action={signOut}>
+          <Submit secondary>{ui.signOut}</Submit>
+        </form>
       </footer>
     </div>
   );
 }
 
-export function Workspace({ role, area, title, action, notice, children }: Props & {
-  title?: string; action?: ReactNode; notice?: string | string[]; children: ReactNode;
+export function Workspace({
+  role,
+  area,
+  title,
+  action,
+  notice,
+  children,
+}: Props & {
+  title?: string;
+  action?: ReactNode;
+  notice?: string | string[];
+  children: ReactNode;
 }) {
   const sidebar = <Sidebar role={role} area={area} />;
   return (

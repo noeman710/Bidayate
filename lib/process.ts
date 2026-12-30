@@ -7,7 +7,7 @@ const clamp = (n: number, low = 0, high = 1) => Math.max(low, Math.min(high, n))
  */
 export function processRanges(centers: number[], anchor: number, runway: number) {
   const n = centers.length;
-  const facing = centers.map(c => c - anchor);
+  const facing = centers.map((c) => c - anchor);
   const bounds = [0];
   for (let i = 1; i < n; i++) {
     // Keep every range usable, whatever the translated text heights.

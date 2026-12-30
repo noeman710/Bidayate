@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillContact, choose, control, hasValue, switchLanguage } from "./helpers";
+import { fillContact, fillTraveller, choose, control, hasValue, switchLanguage } from "./helpers";
 import { intake } from "../messages/intake";
 
 const go = (page: Page, url: string) => page.locator(`main a[href="${url}"]`).first().click();
-const advance = (page: Page) => page.locator('main form button[type=submit]').click();
+const advance = (page: Page) => page.locator("main form button[type=submit]").click();
 
 test("header links navigate, shortcuts stay in place and Escape returns focus", async ({ page }) => {
   await page.goto("/faq/");
@@ -60,7 +60,10 @@ test("mobile RTL drawer, history, localized 404 and recovery", async ({ page }) 
   await expect(page).toHaveURL("/ar/sitemap/");
 });
 
-test("family checklist keeps progress private and sends the helper choice to a single inbox entry", async ({ page, context }) => {
+test("family checklist keeps progress private and sends the helper choice to a single inbox entry", async ({
+  page,
+  context,
+}) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/services/");
   await go(page, "/services/visas/");
@@ -68,14 +71,14 @@ test("family checklist keeps progress private and sends the helper choice to a s
   await page.locator('[role=radio][value="helper"]').check();
   await page.locator('.decision a[href*="/checklists/"]').click();
   await expect(page.locator('[role=radio][value="helper"]')).toBeChecked();
-  const task = page.locator('.tasks [role=checkbox]').first();
+  const task = page.locator(".tasks [role=checkbox]").first();
   await task.check();
   await page.reload();
   await expect(task).toBeChecked();
   await page.locator(".tasks .btn.secondary").click();
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(
-    new URL("/checklists/family-reunification/", page.url()).href,
-  );
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(new URL("/checklists/family-reunification/", page.url()).href);
   await go(page, "/consultation/");
   await expect(page.locator('[role=radio][value="helper"]')).toBeChecked();
   await fillContact(page);
@@ -85,10 +88,12 @@ test("family checklist keeps progress private and sends the helper choice to a s
   await expect(page.locator("[name=destination]")).toHaveValue("");
   await page.locator("[name=destination]").fill("canad");
   await page.locator('[data-option="ca"]').click();
-  await choose(control(page, "visa"), "no");
+  await choose(control(page, "timing"), "quarter");
   await switchLanguage(page, "ar", ".mast");
   await expect(page).toHaveURL("/ar/consultation/");
   await advance(page);
+  await fillTraveller(page);
+  await choose(control(page, "visa"), "no");
   await choose(control(page, "profile"), "employee");
   await choose(control(page, "stage"), "partner");
   await advance(page);
@@ -107,24 +112,25 @@ test("family checklist keeps progress private and sends the helper choice to a s
 
 test("blog empty state, student sponsor path and unpublished business page", async ({ page }) => {
   await page.goto("/blog/");
-  await page.locator("[name=q]").fill("family");
+  await expect(page.locator(".article-grid li").first()).toBeVisible();
+  await page.locator("[name=q]").fill("zzzz");
   await choose(control(page, "topic"), "family");
-  await expect(page).toHaveURL(/q=family&topic=family/);
+  await expect(page).toHaveURL(/q=zzzz&topic=family/);
   await expect(page.locator(".empty")).toBeVisible();
-  await page.goBack();
   await page.goto("/services/student-visa/");
   await page.locator('[role=radio][value="admitted"]').check();
   await page.locator('.decision a[href*="role=sponsor"]').click();
+  await expect(page).toHaveURL(/role=sponsor/);
   await go(page, "/consultation/");
   await fillContact(page);
   await expect(page.locator('[role=radio][value="helper"]')).toBeChecked();
   await advance(page);
   await page.locator("[name=destination]").fill("canad");
   await page.locator('[data-option="ca"]').click();
-  await choose(control(page, "visa"), "no");
+  await choose(control(page, "timing"), "quarter");
   await advance(page);
   await hasValue(control(page, "stage"), "admitted");
-  await page.goto("/services/business-creation/");
+  await page.goto("/services/business/");
   await expect(page.locator("main h1")).toHaveText("This page is not currently listed");
 });
 
@@ -134,10 +140,13 @@ test("sticky process releases before About and reduced motion restores native sc
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
   await expect(sticky).toHaveCSS("position", "sticky");
   for (const i of [0, 1, 2]) {
-    await page.locator(".process-step").nth(i).evaluate(node => node.scrollIntoView({ block: "center" }));
+    await page
+      .locator(".process-step")
+      .nth(i)
+      .evaluate((node) => node.scrollIntoView({ block: "center" }));
     await expect(sticky.locator(".process-layer").nth(i)).toHaveAttribute("data-active", "true");
   }
-  await page.locator("main .about-section").evaluate(node => node.scrollIntoView({ block: "start" }));
+  await page.locator("main .about-section").evaluate((node) => node.scrollIntoView({ block: "start" }));
   const released = (await sticky.boundingBox())!;
   const about = (await page.locator("main .about-section").boundingBox())!;
   expect(released.y + released.height).toBeLessThan(about.y);
@@ -157,7 +166,7 @@ test("Spain directory leads to an admitted student request", async ({ page }) =>
   await advance(page);
   await hasValue(control(page, "purpose"), "7");
   await expect(page.locator("[name=destination]")).toHaveValue("Spain");
-  await choose(control(page, "visa"), "no");
+  await choose(control(page, "timing"), "quarter");
   await advance(page);
   await hasValue(control(page, "stage"), "admitted");
 });

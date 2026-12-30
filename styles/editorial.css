@@ -38,7 +38,7 @@ a.hero-card:focus-visible img { scale: 1.025; }
 .stack > .text-link { align-self: start; }
 
 /* Standalone links in page content. A deeper sky keeps small text readable on light surfaces; navy surfaces use white. */
-:is(.closing-split, .home-hero, [data-theme=dark]) { --link: var(--paper); }
+:is(.home-hero, [data-theme=dark]) { --link: var(--paper); }
 main.public .text-link:not([data-variant=row], [data-variant=directory]) { --selected: var(--sky); color: var(--link); }
 main.public .text-link[data-variant=emphasis] .link-label { text-decoration: none; }
 main.public .offers .actions a:first-child { color: var(--ink); }
@@ -46,18 +46,14 @@ main.public .text-link:not([data-variant=row], [data-variant=directory]):focus-v
 @media (hover: hover) and (pointer: fine) { main.public .text-link:not([data-variant=row], [data-variant=directory]):hover { color: var(--ink); } }
 
 /* About */
-.about-head { align-items: start; }
-.about-head h2 { font-size: clamp(36px, 4.2vw, 60px); }
 .about-intro { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); margin-block-end: calc(-1 * var(--s-3)); }
 .about-intro p { max-inline-size: 54ch; }
 .about-section .photo { block-size: clamp(260px, 30vw, 460px); margin-block: var(--s-12); border-radius: var(--r-card); }
-.about-section .photo-office img { object-position: 50% 40%; }
 .about-values { row-gap: var(--s-8); }
 .about-values li { grid-column: span var(--span-quarter); }
 .about-values h3 { font-size: var(--card-title); margin-block-end: var(--s-2); }
 .about-values p { max-inline-size: 36ch; font-size: var(--small); }
 @media (min-width: 1024px) {
-  .about-head > h2 { grid-column: 1 / span 5; }
   .about-intro { grid-column: 7 / span 6; }
 }
 @media (min-width: 768px) and (max-width: 1023px) { .about-values { grid-template-columns: repeat(2, minmax(0, 1fr)); } .about-values li { grid-column: auto; } }
@@ -138,7 +134,7 @@ main.public .text-link:not([data-variant=row], [data-variant=directory]):focus-v
 .closing-split .closing-copy { align-self: end; padding-block-start: var(--copy-pad); }
 .closing-split .actions { align-self: start; padding-block-end: var(--copy-pad); }
 .closing-split h2 { font-size: clamp(32px, 3.8vw, 56px); }
-.closing-split p { color: var(--mist); max-inline-size: 45ch; }
+.closing-split p { color: var(--fg-muted); max-inline-size: 45ch; }
 .closing-split .text-link { --selected: var(--sky); font-size: var(--small); font-weight: 500; }
 .closing-media { position: relative; align-self: stretch; aspect-ratio: 1.48; }
 .closing-media .photo { position: absolute; inset: 0; border-radius: var(--media-radius); }

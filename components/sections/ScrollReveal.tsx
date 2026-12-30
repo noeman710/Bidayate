@@ -6,20 +6,45 @@ import { duration, easing, intent, media } from "@/lib/motion";
 
 /** Wrappers whose children arrive one after another. */
 const groups = [
-  ".grid-12", ".copy", ".stack", ".about-intro", ".inner-head-side", ".invite-actions", ".actions",
-  ".faq-list", ".faq", ".destination-list", ".compact-list", ".featured-article", ".featured-link",
-  ".process-panel", ".process-step", ".process-copy", ".tasks-list", ".sitemap-column", ".sitemap-group",
-  ".foot-grid", ".foot-utility", ".foot-main", ".foot-top", ".foot-columns", ".foot-columns > div", ".signature",
-  "ul:not(.chips)", "ol",
+  ".grid-12",
+  ".copy",
+  ".stack",
+  ".about-intro",
+  ".inner-head-side",
+  ".invite-actions",
+  ".actions",
+  ".faq-list",
+  ".faq",
+  ".destination-list",
+  ".featured-link",
+  ".process-panel",
+  ".process-step",
+  ".process-copy",
+  ".tasks-list",
+  ".sitemap-column",
+  ".sitemap-group",
+  ".foot-grid",
+  ".foot-utility",
+  ".foot-main",
+  ".foot-top",
+  ".foot-columns",
+  ".foot-columns > div",
+  ".signature",
+  "ul:not(.chips)",
+  "ol",
 ].join(",");
 /** Panels that arrive whole, with their content following inside. */
-const panels = ".invite, .closing, .decision-panel, .prep, .contact-office, .foot-card, .faq-more, .spotlight";
-const inside = ".closing-copy > *, .closing > .actions > *, .closing-media, .invite > .copy > *, .invite-actions > *, .decision-panel > *, .prep > h2, .prep li, .prep > .chip, .contact-office > .badge-icon, .contact-office > .copy > *, .foot-card > *, .faq-more > *, .spotlight-card";
+const panels = ".invite, .closing, .decision-panel, .prep, .foot-card, .faq-more";
+const inside =
+  ".closing-copy > *, .closing > .actions > *, .closing-media, .invite > .copy > *, .invite-actions > *, .decision-panel > *, .foot-card > *, .faq-more > *";
 /** These own their motion. */
-const skip = ".home-hero-track, .page-hero, .dial-track, .not-found, .destination-preview, .sr-only, [hidden], script, style, template";
-const photos = ".photo, .article-image, .process-photo, .closing-media, .showcase-media, .spotlight, .foot-places > span, .tiles > li, .article-grid > li, .compact-article";
+const skip =
+  ".home-hero-track, .page-hero, .dial-track, .story-track, .setup-track, .not-found, .destination-preview, .sr-only, [hidden], script, style, template";
+const photos =
+  ".photo, .article-image, .process-photo, .closing-media, .foot-places > span, .tiles > li, .article-grid > li, .prep-list > li, .contact-ways > li";
 
-const controls = "a, button, input, select, textarea, label, summary, [role=radio], [role=checkbox], [role=combobox], [tabindex]";
+const controls =
+  "a, button, input, select, textarea, label, summary, [role=radio], [role=checkbox], [role=combobox], [tabindex]";
 const ease = `cubic-bezier(${easing.menu.join(",")})`;
 type Item = { el: HTMLElement; hold: Animation };
 
@@ -40,7 +65,8 @@ function collect(parent: Element, out: HTMLElement[]) {
     if (!(el instanceof HTMLElement) || el.matches(skip)) continue;
     const style = getComputedStyle(el);
     if (style.display === "none") continue;
-    if (style.display === "contents" || (el.matches(groups) && !el.matches(panels) && el.childElementCount)) collect(el, out);
+    if (style.display === "contents" || (el.matches(groups) && !el.matches(panels) && el.childElementCount))
+      collect(el, out);
     else out.push(el);
   }
 }
@@ -51,7 +77,8 @@ function attach() {
   const targets: HTMLElement[] = [];
   for (const section of main.children) {
     if (!(section instanceof HTMLElement) || section.matches(skip)) continue;
-    if (section.matches(panels)) targets.push(section); else collect(section, targets);
+    if (section.matches(panels)) targets.push(section);
+    else collect(section, targets);
   }
   const foot = document.querySelector("footer.foot");
   if (foot) collect(foot, targets);
@@ -61,7 +88,8 @@ function attach() {
   const rise = small ? 20 : 32;
   let waiting: Item[] = [];
   const running = new Map<Animation, HTMLElement>();
-  let frame = 0, next = 0;
+  let frame = 0,
+    next = 0;
 
   // Only content still below the fold waits, so nothing already painted flickers.
   for (const el of targets) {
@@ -71,7 +99,13 @@ function attach() {
     waiting.push({ el, hold });
   }
 
-  const play = (el: Element, from: Keyframe, delay: number, length: number = duration.cascade, owner = el as HTMLElement) => {
+  const play = (
+    el: Element,
+    from: Keyframe,
+    delay: number,
+    length: number = duration.cascade,
+    owner = el as HTMLElement,
+  ) => {
     const a = el.animate([{ ...from, offset: 0 }], { duration: length, delay, easing: ease, fill: "backwards" });
     running.set(a, owner);
     a.onfinish = a.oncancel = () => running.delete(a);
@@ -79,7 +113,8 @@ function attach() {
 
   const enter = (el: Element, delay: number, by: number, owner: HTMLElement) => {
     const translate = `0 ${by}px`;
-    if (!interactive(el) && !el.matches(".process-stage")) return play(el, { opacity: 0, translate }, delay, duration.cascade, owner);
+    if (!interactive(el) && !el.matches(".process-stage"))
+      return play(el, { opacity: 0, translate }, delay, duration.cascade, owner);
     play(el, { opacity: 0 }, delay, duration.cascade, owner);
     for (const part of movers(el)) {
       const tight = part.parentElement?.matches(".action, .text-link, button, label");
@@ -92,7 +127,8 @@ function attach() {
     if (el.matches(panels)) {
       play(el, { opacity: 0 }, delay);
       [...el.querySelectorAll(inside)].forEach((child, i) =>
-        enter(child, delay + Math.min(intent.cascadeCap, 120 + i * intent.cascadeStagger * 0.8), rise * 0.75, el));
+        enter(child, delay + Math.min(intent.cascadeCap, 120 + i * intent.cascadeStagger * 0.8), rise * 0.75, el),
+      );
     } else enter(el, delay, el.matches("h2") ? rise * 1.25 : rise, el);
     if (el.matches(photos)) {
       const img = el.querySelector("img");
@@ -105,18 +141,24 @@ function attach() {
     const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
     const line = end ? Infinity : innerHeight * 0.92;
     const due: { item: Item; top: number; start: number }[] = [];
-    waiting = waiting.filter(item => {
-      if (!item.el.isConnected) { item.hold.cancel(); return false; }
+    waiting = waiting.filter((item) => {
+      if (!item.el.isConnected) {
+        item.hold.cancel();
+        return false;
+      }
       const box = item.el.getBoundingClientRect();
       const { top } = box;
       if (top > line) return true;
       // Jumped past: show it without ceremony.
-      if (box.bottom < 0 || !box.height) { item.hold.cancel(); return false; }
+      if (box.bottom < 0 || !box.height) {
+        item.hold.cancel();
+        return false;
+      }
       due.push({ item, top, start: rtl ? -box.right : box.left });
       return false;
     });
     if (!due.length) return;
-    due.sort((a, b) => Math.abs(a.top - b.top) > 24 ? a.top - b.top : a.start - b.start);
+    due.sort((a, b) => (Math.abs(a.top - b.top) > 24 ? a.top - b.top : a.start - b.start));
     const now = performance.now();
     const step = Math.min(intent.cascadeStagger, intent.cascadeCap / due.length);
     let at = Math.max(now, next);
@@ -126,13 +168,15 @@ function attach() {
     }
     next = at;
   };
-  const schedule = () => { if (!frame && waiting.length) frame = requestAnimationFrame(check); };
+  const schedule = () => {
+    if (!frame && waiting.length) frame = requestAnimationFrame(check);
+  };
 
   // Keyboard focus never lands on something still hidden.
   const focus = (e: FocusEvent) => {
     const target = e.target as Element;
     if (!target.matches?.(":focus-visible")) return;
-    waiting = waiting.filter(item => {
+    waiting = waiting.filter((item) => {
       if (!item.el.contains(target)) return true;
       item.hold.cancel();
       return false;
@@ -140,7 +184,7 @@ function attach() {
     for (const [a, owner] of running) if (owner.contains(target)) a.cancel();
   };
   const clear = () => {
-    waiting.forEach(item => item.hold.cancel());
+    waiting.forEach((item) => item.hold.cancel());
     waiting = [];
     for (const a of [...running.keys()]) a.cancel();
     running.clear();
@@ -174,7 +218,10 @@ export function ScrollReveal() {
       stop = query.matches ? attach() : () => {};
     };
     query.addEventListener("change", change);
-    return () => { query.removeEventListener("change", change); stop(); };
+    return () => {
+      query.removeEventListener("change", change);
+      stop();
+    };
   }, [path]);
   return null;
 }

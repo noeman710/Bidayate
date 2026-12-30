@@ -11,21 +11,28 @@ import { DestinationRow, type DirectoryItem } from "./DestinationRow";
 gsap.registerPlugin(useGSAP);
 
 /** Mirrors the media query in styles/destinations.css. */
-const floating = "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
+const floating =
+  "(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 const glide = bezier(easing.menu);
-const open = "inset(0% 0% 0% 0%)", shut = "inset(50% 50% 50% 50%)";
-const tilt = 4, margin = 20, clearance = 56;
+const open = "inset(0% 0% 0% 0%)",
+  shut = "inset(50% 50% 50% 50%)";
+const tilt = 4,
+  margin = 20,
+  clearance = 56;
 const clamp = (n: number, low: number, high: number) => Math.max(low, Math.min(high, n));
 
 function attach(list: HTMLElement) {
   const rows = [...list.querySelectorAll<HTMLElement>(".destination-row")];
-  const names = rows.map(r => r.querySelector<HTMLElement>(".destination-name")!);
+  const names = rows.map((r) => r.querySelector<HTMLElement>(".destination-name")!);
   const preview = list.querySelector<HTMLElement>(".destination-preview")!;
   const frame = preview.firstElementChild as HTMLElement;
   const shots = [...frame.children] as HTMLElement[];
   const section = list.closest<HTMLElement>(".destinations") ?? list;
   const side = getComputedStyle(list).direction === "rtl" ? -1 : 1;
-  let current = -1, shown = -1, layer = 0, targetX = 0;
+  let current = -1,
+    shown = -1,
+    layer = 0,
+    targetX = 0;
 
   gsap.set(frame, { autoAlpha: 0, scale: 0.92 });
   gsap.set(shots, { autoAlpha: 0 });
@@ -41,18 +48,28 @@ function attach(list: HTMLElement) {
   };
 
   const place = (clientX: number, clientY: number, jump: boolean) => {
-    const box = list.getBoundingClientRect(), bounds = section.getBoundingClientRect();
-    const w = preview.offsetWidth, h = preview.offsetHeight;
-    const widest = Math.max(...names.map(n => n.offsetWidth));
+    const box = list.getBoundingClientRect(),
+      bounds = section.getBoundingClientRect();
+    const w = preview.offsetWidth,
+      h = preview.offsetHeight;
+    const widest = Math.max(...names.map((n) => n.offsetWidth));
     const arrow = rows[0].querySelector<HTMLElement>(".destination-arrow")!.offsetWidth + 32;
     // Work from the inline start, then mirror.
-    const from = widest + clearance, to = box.width - arrow - w;
+    const from = widest + clearance,
+      to = box.width - arrow - w;
     const along = side > 0 ? clientX - box.left : box.right - clientX;
     const start = clamp(along - w / 2, Math.min(from, to), to);
     const x = side > 0 ? start : box.width - start - w;
     const y = clamp(clientY - box.top - h / 2, bounds.top - box.top + margin, bounds.bottom - box.top - h - margin);
     targetX = x;
-    if (jump) { xTo(x, x); yTo(y, y); turnTo(0, 0); } else { xTo(x); yTo(y); }
+    if (jump) {
+      xTo(x, x);
+      yTo(y, y);
+      turnTo(0, 0);
+    } else {
+      xTo(x);
+      yTo(y);
+    }
   };
 
   const show = (i: number, clientX: number, clientY: number) => {
@@ -76,15 +93,23 @@ function attach(list: HTMLElement) {
       gsap.set(shot, { autoAlpha: 1, clipPath: open, scale: 1, zIndex: ++layer });
     } else {
       gsap.set(shot, { autoAlpha: 1, zIndex: ++layer });
-      gsap.fromTo(shot, { clipPath: shut, scale: 1.15 }, {
-        clipPath: open, scale: 1, duration: seconds("previewSwap"), ease: glide, overwrite: true,
-        onComplete: () => {
-          if (shown !== i) return;
-          const rest = shots.filter(s => s !== shot);
-          gsap.killTweensOf(rest);
-          gsap.set(rest, { autoAlpha: 0 });
+      gsap.fromTo(
+        shot,
+        { clipPath: shut, scale: 1.15 },
+        {
+          clipPath: open,
+          scale: 1,
+          duration: seconds("previewSwap"),
+          ease: glide,
+          overwrite: true,
+          onComplete: () => {
+            if (shown !== i) return;
+            const rest = shots.filter((s) => s !== shot);
+            gsap.killTweensOf(rest);
+            gsap.set(rest, { autoAlpha: 0 });
+          },
         },
-      });
+      );
     }
     shown = i;
   };
@@ -111,7 +136,8 @@ function attach(list: HTMLElement) {
     const i = index(e.target);
     if (i < 0) return;
     byPointer = true;
-    if (i !== current) show(i, e.clientX, e.clientY); else place(e.clientX, e.clientY, false);
+    if (i !== current) show(i, e.clientX, e.clientY);
+    else place(e.clientX, e.clientY, false);
   };
   const focus = (e: FocusEvent) => {
     const i = index(e.target);
@@ -120,21 +146,33 @@ function attach(list: HTMLElement) {
     byPointer = false;
     show(i, r.left + r.width * (side > 0 ? 0.7 : 0.3), r.top + r.height / 2);
   };
-  const blur = (e: FocusEvent) => { if (index(e.relatedTarget) < 0 && !list.matches(":hover")) hide(); };
-  const leave = () => { if (!rows.some(r => r.matches(":focus-visible"))) hide(); };
+  const blur = (e: FocusEvent) => {
+    if (index(e.relatedTarget) < 0 && !list.matches(":hover")) hide();
+  };
+  const leave = () => {
+    if (!rows.some((r) => r.matches(":focus-visible"))) hide();
+  };
   // Scrolling can bring a row under a resting pointer without any pointer event.
   const scrolled = () => {
     if (!pointer || (current >= 0 && !byPointer)) return;
     const box = list.getBoundingClientRect();
     const inside = pointer.x >= box.left && pointer.x <= box.right && pointer.y >= box.top && pointer.y <= box.bottom;
     const i = inside ? index(document.elementFromPoint(pointer.x, pointer.y)) : -1;
-    if (i < 0) { leave(); return; }
+    if (i < 0) {
+      leave();
+      return;
+    }
     byPointer = true;
-    if (i !== current) show(i, pointer.x, pointer.y); else place(pointer.x, pointer.y, false);
+    if (i !== current) show(i, pointer.x, pointer.y);
+    else place(pointer.x, pointer.y, false);
   };
   // A wheel event also reveals where a pointer that has not moved yet is resting.
-  const wheel = (e: WheelEvent) => { pointer = { x: e.clientX, y: e.clientY }; };
-  const gone = (e: PointerEvent) => { if (!e.relatedTarget) pointer = null; };
+  const wheel = (e: WheelEvent) => {
+    pointer = { x: e.clientX, y: e.clientY };
+  };
+  const gone = (e: PointerEvent) => {
+    if (!e.relatedTarget) pointer = null;
+  };
 
   window.addEventListener("pointermove", track, { passive: true });
   window.addEventListener("pointerover", track, { passive: true });
@@ -156,7 +194,7 @@ function attach(list: HTMLElement) {
     list.removeEventListener("focusin", focus);
     list.removeEventListener("focusout", blur);
     list.removeAttribute("data-engaged");
-    rows.forEach(r => r.removeAttribute("data-active"));
+    rows.forEach((r) => r.removeAttribute("data-active"));
   };
 }
 
@@ -164,25 +202,38 @@ export function DestinationList({ l, items }: { l: Locale; items: DirectoryItem[
   const ref = useRef<HTMLDivElement>(null);
   const [load, setLoad] = useState(false);
 
-  useGSAP(() => {
-    const mm = gsap.matchMedia();
-    mm.add(floating, () => attach(ref.current!));
-    return () => mm.revert();
-  }, { scope: ref });
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(floating, () => attach(ref.current!));
+      return () => mm.revert();
+    },
+    { scope: ref },
+  );
 
   // Fetch the previews shortly before they are needed.
   useEffect(() => {
     const query = window.matchMedia(floating);
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && query.matches) { setLoad(true); observer.disconnect(); }
-    }, { rootMargin: "1600px" });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && query.matches) {
+          setLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "1600px" },
+    );
     observer.observe(ref.current!);
     return () => observer.disconnect();
   }, []);
 
   return (
     <div ref={ref} className="destination-list">
-      <ul>{items.map(item => <DestinationRow key={item.id} l={l} item={item} />)}</ul>
+      <ul>
+        {items.map((item) => (
+          <DestinationRow key={item.id} l={l} item={item} />
+        ))}
+      </ul>
       <DestinationImagePreview items={items} load={load} />
     </div>
   );

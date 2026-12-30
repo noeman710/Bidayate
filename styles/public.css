@@ -10,7 +10,8 @@
   --container: min(var(--container-max), 100% - var(--page-padding) * 2);
   --span-half: 6; --span-third: 4; --span-quarter: 3;
 
-  --section: var(--s-30);
+  /* The one gap between page sections: 80px on phones, growing with the screen to 144px on desktop. */
+  --section: clamp(80px, 58.7px + 5.93vw, 144px);
   --section-head: var(--s-10);
   --stack-lead: var(--s-5);
   --stack-action: var(--s-8);
@@ -24,12 +25,11 @@
 }
 /* Scroll margins, unlike root scroll padding, leave controls in the sticky header alone. */
 :is(main, footer) :is(a, button, input, textarea, [tabindex], [id]) { scroll-margin-block: calc(var(--bar) + var(--s-4)) var(--s-6); }
-@media (min-width: 1600px) { :root { --section: 144px; } }
 @media (max-width: 1023px) {
   :root {
     --page-padding: var(--s-6); --hero-inset: var(--s-2); --grid-cols: 8; --grid-gap: var(--s-5);
     --span-half: 4; --span-third: 4; --span-quarter: 4;
-    --section: var(--s-24); --section-head: var(--s-8); --stack-lead: var(--s-4); --stack-action: var(--s-6);
+    --section-head: var(--s-8); --stack-lead: var(--s-4); --stack-action: var(--s-6);
     --gap: var(--s-4); --pad: var(--s-8);
   }
 }
@@ -37,10 +37,14 @@
   :root {
     --page-padding: var(--s-4); --grid-cols: 4; --grid-gap: var(--s-4); --hero-inset: var(--s-4);
     --span-half: 4; --span-third: 4; --span-quarter: 4;
-    --section: var(--s-20); --section-head: var(--s-6); --pad: var(--s-6); --card-pad: var(--s-5);
+    --section-head: var(--s-6); --pad: var(--s-6); --card-pad: var(--s-5);
     --bar: 72px; --inset: 8px; --radius-inner: 16px; --radius: 24px; --card-title: 20px;
   }
 }
+
+/* The page scrolls as usual, without a visible scrollbar. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
 
 /* Grid */
 .shell { inline-size: var(--container); margin-inline: auto; }
@@ -54,13 +58,14 @@ main.public:focus { outline: none; }
 @media (max-width: 767px) { .grid-overlay span:nth-child(n+5) { display: none; } }
 
 /* Focus */
-:is(.home-hero, .closing-split, .crumb-menu) { --focus: var(--paper); }
+:is(.home-hero, .crumb-menu) { --focus: var(--paper); }
 
 /* Header */
 .site-header {
-  --float-top: 0px; --float-end: 0px; --float-side: 0px; --float-r: 0px; --float-pad: 12px; --float-gap: calc((var(--bar) - 48px) / 2 - var(--float-pad));
+  --float-top: 0px; --float-end: 0px; --float-side: 0px; --float-r: 0px; --float-pad: 8px; --float-drop: 0px; --float-gap: calc((var(--bar) - 48px) / 2 - var(--float-pad));
   --lift: 0 2px 6px rgb(7 31 67 / .05), 0 10px 32px rgb(7 31 67 / .1);
-  position: sticky; inset-block-start: 0; block-size: var(--bar); z-index: 40; pointer-events: none;
+  position: sticky; inset-block-start: var(--float-drop); block-size: var(--bar); z-index: 40; pointer-events: none;
+  transition: inset-block-start var(--t-image) var(--ease-menu);
 }
 .site-header .mast { pointer-events: auto; }
 /* The surface detaches from the edges once the page scrolls, with equal padding around its 48px controls. */
@@ -70,7 +75,7 @@ main.public:focus { outline: none; }
   transition: inset var(--t-image) var(--ease-menu), border-radius var(--t-image) var(--ease-menu), box-shadow var(--t-image) var(--ease-menu);
 }
 .site-header[data-scrolled]::before { box-shadow: var(--lift); }
-.site-header[data-scrolled] { --float-top: var(--float-gap); --float-end: var(--float-gap); --float-side: calc((100% - var(--container)) / 2 - var(--float-pad)); --float-r: calc(24px + var(--float-pad)); }
+.site-header[data-scrolled] { --float-drop: 6px; --float-top: var(--float-gap); --float-end: var(--float-gap); --float-side: calc((100% - var(--container)) / 2 - var(--float-pad)); --float-r: calc(24px + var(--float-pad)); }
 .site-header[data-scrolled]:has(.mega:not([data-phase=closed]))::before { inset-block-end: 0; border-end-start-radius: 0; border-end-end-radius: 0; clip-path: inset(-60px -60px 0); }
 .mast { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); block-size: 100%; }
 .mast .skip { inset-inline-start: calc((100% - var(--container)) / 2); }
@@ -118,7 +123,7 @@ main.public:focus { outline: none; }
 .mega[data-phase=closed] { visibility: hidden; transition: none; }
 .mega[data-phase=leaving] { pointer-events: none; transition: none; }
 .mega[data-phase=swapped] { transition: none; }
-.mega-scroll { max-block-size: calc(100dvh - var(--bar)); overflow-y: auto; overscroll-behavior: contain; }
+.mega-scroll { max-block-size: calc(100dvh - var(--bar) - var(--float-drop)); overflow-y: auto; overscroll-behavior: contain; }
 .mega-body { padding: calc(var(--mega-pad) - (var(--bar) - 48px) / 2) var(--mega-pad) var(--mega-pad); transition: opacity var(--t-image) ease; }
 .mega:is([data-phase=closed], [data-phase=closing]) .mega-body { opacity: 0; }
 
@@ -204,7 +209,7 @@ main.public:focus { outline: none; }
 }
 @media (max-width: 767px) {
   .mast .logo { inline-size: 112px; }
-  .site-header { --float-pad: 8px; }
+  .site-header { --float-pad: 6px; }
 }
 
 /* Breadcrumb */

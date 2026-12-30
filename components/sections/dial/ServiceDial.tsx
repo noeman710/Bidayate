@@ -21,10 +21,18 @@ export function ServiceDial({ l, services, labels }: { l: Locale; services: Dial
       <ServiceDialMedia services={services} active={active} />
       <div className="dial-panel">
         <ServiceDialNavigation l={l} services={services} active={active} label={labels.dial} onSelect={select} />
-        <ServiceDialControls previous={labels.previous} next={labels.next} onStep={step} first={pinned && active === 0} last={pinned && active === services.length - 1} />
+        <ServiceDialControls
+          previous={labels.previous}
+          next={labels.next}
+          onStep={step}
+          first={pinned && active === 0}
+          last={pinned && active === services.length - 1}
+        />
       </div>
       <CircularExploreButton l={l} service={current} label={labels.explore} />
-      <p className="sr-only" aria-live="polite">{current.title}, {current.description}</p>
+      <p className="sr-only" aria-live="polite">
+        {current.title}, {current.description}
+      </p>
     </ResponsiveGrid>
   );
 }

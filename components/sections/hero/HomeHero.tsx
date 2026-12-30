@@ -25,11 +25,25 @@ export function HomeHero({ l }: { l: Locale }) {
 
 function HeroBackground({ l }: { l: Locale }) {
   return (
-    <div className="home-hero-media" style={{
-      "--focus": background.focus.desktop, "--focus-mobile": background.focus.mobile, "--tint": background.tint,
-    } as CSSProperties}>
+    <div
+      className="home-hero-media"
+      style={
+        {
+          "--focus": background.focus.desktop,
+          "--focus-mobile": background.focus.mobile,
+          "--tint": background.tint,
+        } as CSSProperties
+      }
+    >
       <div className="home-hero-stage">
-        <Image src={background.src} alt={text(l, background.alt)} fill unoptimized fetchPriority="high" loading="eager" />
+        <Image
+          src={background.src}
+          alt={text(l, background.alt)}
+          fill
+          unoptimized
+          fetchPriority="high"
+          loading="eager"
+        />
       </div>
     </div>
   );
@@ -41,7 +55,12 @@ function HeroContent({ l }: { l: Locale }) {
     <ResponsiveGrid className="home-hero-content">
       <div>
         <h1>
-          {lines.map((line, i) => <Fragment key={line}>{i > 0 && " "}<span>{line}</span></Fragment>)}
+          {lines.map((line, i) => (
+            <Fragment key={line}>
+              {i > 0 && " "}
+              <span>{line}</span>
+            </Fragment>
+          ))}
         </h1>
         <p>{text(l, "heroSubtitle")}</p>
         <Consult l={l} inverse showArrow size="large" />

@@ -33,7 +33,10 @@ export function HeroExpand() {
     const draw = () => {
       if (!track.dataset.expand) return;
       const { bar, inset, width, height, view, radius, stick, runway, below, distance } = g;
-      const scrolled = Math.min(Math.max(0, bar - track.getBoundingClientRect().top), Math.max(distance, bar - stick + runway));
+      const scrolled = Math.min(
+        Math.max(0, bar - track.getBoundingClientRect().top),
+        Math.max(distance, bar - stick + runway),
+      );
       if (scrolled === last) return;
       last = scrolled;
       const p = soften(clamp(scrolled / distance));
@@ -46,10 +49,13 @@ export function HeroExpand() {
       const clipBottom = Math.max(0, at + height + below - bottom);
       frame.style.clipPath = `inset(${clipTop}px ${side}px ${clipBottom}px ${side}px round ${radius * (1 - p)}px)`;
       // Grow the photograph with the frame, starting from its resting crop.
-      const left = side - inset, up = clipTop - bar;
-      const w = width - 2 * left, h = height - up + below - clipBottom;
+      const left = side - inset,
+        up = clipTop - bar;
+      const w = width - 2 * left,
+        h = height - up + below - clipBottom;
       const scale = Math.max(1, w / width, h / height);
-      const x = left + (w - width * scale) / 2, y = up + (h - height * scale) / 2;
+      const x = left + (w - width * scale) / 2,
+        y = up + (h - height * scale) / 2;
       image.style.transform = scale > 1 ? `translate(${x}px, ${y}px) scale(${scale})` : "";
     };
 
@@ -68,7 +74,8 @@ export function HeroExpand() {
       g = { bar, inset, width, height, view, radius, stick, runway, below, distance };
       track.dataset.expand = "true";
       // Read only by the sticky rule, so a motion change cannot offset the static hero.
-      if (runway > 0) hero.style.setProperty("--stick", `${stick}px`); else hero.style.removeProperty("--stick");
+      if (runway > 0) hero.style.setProperty("--stick", `${stick}px`);
+      else hero.style.removeProperty("--stick");
       frame.style.bottom = below > view * 0.3 ? `${-below}px` : "";
       stage.style.bottom = below > view * 0.3 ? `${below}px` : "";
       last = -1;

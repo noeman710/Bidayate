@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { type Locale, title, translate } from "@/content/routes";
-import { countries, destinationForService } from "@/content/destinations";
+import { purposeOf, type Locale, title, translate } from "@/content/routes";
+import { countries, destinationForService, officeCountry } from "@/content/destinations";
 import { categoryById, categoryOfPurpose, legacyServices, publishedOffers, registry } from "@/content/registry";
-import { flowText, goalOptions } from "@/messages/flows";
+import { contactOptions, flowText, goalOptions, timingOptions } from "@/messages/flows";
 import { serviceIds, stages } from "@/content/services";
 import { intake } from "@/messages/intake";
 
@@ -13,20 +13,29 @@ export type Step = 0 | 1 | 2 | 3;
 type Options = Record<string, string>;
 
 export const limits = { name: 100, phone: 32, email: 254, location: 100, tools: 160, details: 800, notes: 800 };
-export const sample = { name: "Salma Demo", email: "salma@example.com", phone: "+1 202 555 0143" };
-export const optional = (key: Key, purpose?: string) =>
-  key === "notes" || key === "tools" || key === "location" || key === "details" || (key === "destination" && purpose === "unsure");
+export const sample = { name: "Salma Demo", contact: "whatsapp", phone: "+1 202 555 0143", email: "salma@example.com" };
+/** Email is needed only by people who want an email back. */
+export const optional = (key: Key, purpose?: string, contact?: string) =>
+  (key === "email" && contact !== "email") ||
+  key === "notes" ||
+  key === "tools" ||
+  key === "location" ||
+  key === "details" ||
+  (key === "destination" && purpose === "unsure");
 
 const fieldNames: Key[] = [...(Object.keys(intake.en.labels) as Key[]), "category", "goal", "details"];
 export const submission = z.strictObject({
   id: z.uuid(),
   fields: z.partialRecord(z.enum(fieldNames), z.string().max(limits.notes)),
-  simulateFailure: z.boolean().optional(),
 });
 export const draft = submission.pick({ id: true, fields: true }).extend({
   step: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
 });
 export type Draft = z.infer<typeof draft>;
+
+/** Published services outside the three categories. A single one is offered by its own name, with no second question. */
+const others = legacyServices.filter((item) => item.published).map((item) => item.route);
+const only = others.length === 1 ? String(others[0]) : undefined;
 
 const service = (purpose?: string) => serviceIds.some((id) => String(id) === purpose);
 const fixedDestination = (purpose?: string) => (service(purpose) ? destinationForService(Number(purpose)) : undefined);
@@ -44,23 +53,28 @@ export function groups(purpose?: string, chosen?: string): [Key[], Key[], Key[],
   const category = categoryOf(purpose, chosen);
   const project: Key[] = ["category"];
   const profile: Key[] = ["profile"];
-  if (category === "visa") project.push("purpose", "destination", "visa");
+  if (category === "visa") project.push("purpose", "destination");
   if (category === "residency") project.push("destination", "goal");
   if (category === "digital") project.push("stage");
   if (category === "unsure") project.push("destination");
-  if (category === "legacy") project.push("purpose");
+  if (category === "legacy" && (!only || purpose !== only)) project.push("purpose");
+  if (category) project.push("timing");
+  if (category === "visa" || category === "residency") profile.unshift("nationality", "residence");
+  if (category === "visa") profile.push("visa");
   if (service(purpose) && category !== "digital") profile.push("stage");
   if (category === "digital") profile.push("details");
-  if (purpose === "12") profile.push("location");
-  if (purpose === "16") profile.push("tools");
-  return [["role", "name", "email", "phone", "language"], project, profile, ["notes", "consent"]];
+  if (purpose === purposeOf("appointments")) profile.push("location");
+  if (purpose === purposeOf("digitalSolutions")) profile.push("tools");
+  return [["role", "name", "contact", "phone", "email", "language"], project, profile, ["notes", "consent"]];
 }
 
 const offers = (locale: Locale, id: string, current?: string): Options => {
   const category = categoryById(id);
-  return Object.fromEntries((category ? publishedOffers(category) : [])
-    .filter(offer => !offer.contextual || offer.id === current)
-    .map(offer => [offer.id, translate(locale, offer.label)]));
+  return Object.fromEntries(
+    (category ? publishedOffers(category) : [])
+      .filter((offer) => !offer.contextual || offer.id === current)
+      .map((offer) => [offer.id, translate(locale, offer.label)]),
+  );
 };
 
 export function choices(locale: Locale, key: string, purpose?: string): Options | undefined {
@@ -68,23 +82,41 @@ export function choices(locale: Locale, key: string, purpose?: string): Options 
   switch (key) {
     case "purpose":
       return {
-        ...Object.fromEntries(serviceIds.map(id => [id, title(locale, id)])),
+        ...Object.fromEntries(serviceIds.map((id) => [id, title(locale, id)])),
         ...offers(locale, "visa"),
         ...text.purpose,
         other: offers(locale, "visa").other,
       };
     case "category":
       return {
-        ...Object.fromEntries(registry.map(category => [category.id, translate(locale, category.label)])),
-        ...(categoryOf(purpose) === "legacy" ? { legacy: flowText(locale, "legacy") } : {}),
+        ...Object.fromEntries(registry.map((category) => [category.id, translate(locale, category.label)])),
+        ...(others.length || categoryOf(purpose) === "legacy"
+          ? {
+              legacy:
+                only && (!purpose || purpose === only || categoryOf(purpose) !== "legacy")
+                  ? title(locale, +only)
+                  : flowText(locale, "legacy"),
+            }
+          : {}),
         unsure: text.purpose.unsure,
       };
     case "goal":
       return goalOptions(locale);
+    case "contact":
+      return contactOptions(locale);
+    case "timing":
+      return timingOptions(locale);
+    case "nationality":
+    case "residence": {
+      // Most visitors are in Morocco, so it comes first.
+      const all = countries(locale),
+        home = officeCountry.toLowerCase();
+      return { [home]: all[home], ...all };
+    }
     case "destination":
       return { unsure: text.destination.unsure, ...countries(locale) };
     case "stage": {
-      if (purpose === "6") return text.relationship;
+      if (purpose === purposeOf("family")) return text.relationship;
       if (categoryOf(purpose) === "digital") return offers(locale, "digital");
       if (!service(purpose)) return;
       const options = stages(locale, Number(purpose));
@@ -97,7 +129,7 @@ export function choices(locale: Locale, key: string, purpose?: string): Options 
     case "visa":
       return text[key];
     case "consent":
-      return { yes: text.visa.yes };
+      return { yes: flowText(locale, "agreed") };
   }
 }
 
@@ -105,8 +137,8 @@ export function choices(locale: Locale, key: string, purpose?: string): Options 
 export function formChoices(locale: Locale, key: Key, fields: Answers): Options | undefined {
   if (key !== "purpose") return choices(locale, key, fields.purpose);
   if (categoryOf(fields.purpose, fields.category) === "visa") return offers(locale, "visa", fields.purpose);
-  const ids = new Set([...legacyServices.filter(item => item.published).map(item => String(item.route)), fields.purpose]);
-  return Object.fromEntries([...ids].filter(id => service(id)).map(id => [id!, title(locale, Number(id))]));
+  const ids = new Set([...others.map(String), fields.purpose]);
+  return Object.fromEntries([...ids].filter((id) => service(id)).map((id) => [id!, title(locale, Number(id))]));
 }
 
 export function label(locale: Locale, key: Key, purpose?: string, chosen?: string) {
@@ -116,7 +148,7 @@ export function label(locale: Locale, key: Key, purpose?: string, chosen?: strin
   if (key === "category" || key === "goal" || key === "details") return flowText(locale, key);
   if (key === "purpose" && category === "visa") return flowText(locale, "visaType");
   if (key === "stage" && category === "digital") return flowText(locale, "assistance");
-  if (key === "stage" && purpose === "6") return flowText(locale, "relative");
+  if (key === "stage" && purpose === purposeOf("family")) return flowText(locale, "relative");
   return key === "stage" && purpose && service(purpose) ? labels[purpose] : text.labels[key];
 }
 
@@ -146,7 +178,8 @@ export function project(fields: Answers): Answers {
   return result;
 }
 
-const implied = (category?: string) => (category === "unsure" ? "unsure" : categoryById(category)?.purpose);
+const implied = (category?: string) =>
+  category === "unsure" ? "unsure" : category === "legacy" ? only : categoryById(category)?.purpose;
 
 export function change(fields: Answers, key: Key, value: string): Answers {
   if (key !== "purpose" && key !== "category") return { ...fields, [key]: value };
@@ -167,7 +200,8 @@ export function initialFields(locale: Locale, source: unknown): Answers {
   const intent = z.record(z.string(), z.unknown()).safeParse(source);
   if (!intent.success) return fields;
   const data = intent.data;
-  if (String(data.purpose) === "9" && data.stage === "local") data.purpose = "14";
+  if (String(data.purpose) === purposeOf("entrepreneur") && data.stage === "local")
+    data.purpose = purposeOf("businessSetup");
   for (const key of ["purpose", "role", "destination", "stage", "location", "tools"] as const) {
     const value = key === "purpose" && typeof data[key] === "number" ? String(data[key]) : data[key];
     if (typeof value !== "string") continue;
@@ -191,10 +225,13 @@ export function initialFields(locale: Locale, source: unknown): Answers {
 }
 
 const email = z.email();
-const phone = z.string().regex(/^\+?[\d٠-٩۰-۹ .()-]+$/).refine(value => {
-  const digits = value.replace(/[^\d٠-٩۰-۹]/g, "").length;
-  return digits >= 7 && digits <= 15;
-});
+const phone = z
+  .string()
+  .regex(/^\+?[\d٠-٩۰-۹ .()-]+$/)
+  .refine((value) => {
+    const digits = value.replace(/[^\d٠-٩۰-۹]/g, "").length;
+    return digits >= 7 && digits <= 15;
+  });
 
 export function validate(fields: Answers, step?: Step): Errors {
   const errors: Errors = {};
@@ -203,8 +240,11 @@ export function validate(fields: Answers, step?: Step): Errors {
     const value = fields[key]?.trim();
     const options = choices("en", key, fields.purpose);
     if (!value) {
-      if (!optional(key, fields.purpose)) errors[key] = key === "consent" ? "consent" : "required";
-    } else if ((options && !Object.hasOwn(options, value)) || (key === "category" && fields.purpose && categoryOf(fields.purpose) !== value)) {
+      if (!optional(key, fields.purpose, fields.contact)) errors[key] = key === "consent" ? "consent" : "required";
+    } else if (
+      (options && !Object.hasOwn(options, value)) ||
+      (key === "category" && fields.purpose && categoryOf(fields.purpose) !== value)
+    ) {
       errors[key] = "invalid";
     } else if (key in limits && value.length > limits[key as keyof typeof limits]) {
       errors[key] = "long";

@@ -7,7 +7,11 @@ export function SitemapGroup({ group }: { group: SitemapSection }) {
     <section className="sitemap-group" aria-labelledby={heading} data-group={group.id}>
       <h2 id={heading}>{group.heading}</h2>
       <ul>
-        {group.items.map(item => <li key={item.id}><SitemapLink href={item.href} label={item.label} /></li>)}
+        {group.items.map((item) => (
+          <li key={item.id}>
+            <SitemapLink href={item.href} label={item.label} />
+          </li>
+        ))}
       </ul>
     </section>
   );

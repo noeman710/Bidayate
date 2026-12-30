@@ -22,38 +22,111 @@ function fromISO(value: string) {
 }
 
 // The calendar already mirrors orientation in RTL, so undo the adapter's own mirroring.
-const Chevron = ({ orientation }: ChevronProps) => <Icon name={orientation === "left" ? "previous" : "next"} size={18} />;
+const Chevron = ({ orientation }: ChevronProps) => (
+  <Icon name={orientation === "left" ? "previous" : "next"} size={18} />
+);
 
 /** Single date, submitted as YYYY-MM-DD like a native date input. */
-export function DatePicker({ l, name, label, defaultValue = "", placeholder, disabled, readOnly, invalid, hint, error, marker, field }: Guidance & {
-  l: Locale; name: string; label: string; defaultValue?: string; placeholder?: string; disabled?: boolean; readOnly?: boolean; invalid?: boolean;
+export function DatePicker({
+  l,
+  name,
+  label,
+  defaultValue = "",
+  placeholder,
+  disabled,
+  readOnly,
+  invalid,
+  hint,
+  error,
+  marker,
+  field,
+}: Guidance & {
+  l: Locale;
+  name: string;
+  label: string;
+  defaultValue?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  invalid?: boolean;
 }) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const [value, setValue] = useFormValue(defaultValue, root);
   const [open, setOpen] = useState(false);
   const selected = fromISO(value);
-  const shown = selected && new Intl.DateTimeFormat(l === "en" ? "en-GB" : l, { day: "numeric", month: "short", year: "numeric" }).format(selected);
-  const choose = (next: string) => { setValue(next); setOpen(false); };
+  const shown =
+    selected &&
+    new Intl.DateTimeFormat(l === "en" ? "en-GB" : l, { day: "numeric", month: "short", year: "numeric" }).format(
+      selected,
+    );
+  const choose = (next: string) => {
+    setValue(next);
+    setOpen(false);
+  };
 
   return (
-    <FormField ref={root} id={id} l={l} label={label} hint={hint} error={error} marker={marker} field={field}
-      disabled={disabled} readOnly={readOnly} invalid={invalid}>
+    <FormField
+      ref={root}
+      id={id}
+      l={l}
+      label={label}
+      hint={hint}
+      error={error}
+      marker={marker}
+      field={field}
+      disabled={disabled}
+      readOnly={readOnly}
+      invalid={invalid}
+    >
       <HiddenInput name={name} value={value} />
-      <Popover.Root open={open} onOpenChange={next => setOpen(next && !readOnly)}>
-        <Popover.Trigger id={id} type="button" className="control select-trigger" data-slot="date-trigger" data-field={name} data-value={value}
-          disabled={disabled} aria-labelledby={`${id}-label ${id}-value`} {...described(id, { hint, error }, undefined, invalid || undefined)} aria-readonly={readOnly || undefined}>
-          <span id={`${id}-value`} className="select-value" data-placeholder={shown ? undefined : ""}>{shown ?? placeholder ?? text(l, "pickDate")}</span>
+      <Popover.Root open={open} onOpenChange={(next) => setOpen(next && !readOnly)}>
+        <Popover.Trigger
+          id={id}
+          type="button"
+          className="control select-trigger"
+          data-slot="date-trigger"
+          data-field={name}
+          data-value={value}
+          disabled={disabled}
+          aria-labelledby={`${id}-label ${id}-value`}
+          {...described(id, { hint, error }, undefined, invalid || undefined)}
+          aria-readonly={readOnly || undefined}
+        >
+          <span id={`${id}-value`} className="select-value" data-placeholder={shown ? undefined : ""}>
+            {shown ?? placeholder ?? text(l, "pickDate")}
+          </span>
           <Icon name="calendar" size={18} />
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content className="popover date-panel" data-slot="popover-content" dir={l === "ar" ? "rtl" : "ltr"} lang={l}
-            aria-label={label} sideOffset={8} align="start" collisionPadding={12} data-lenis-prevent
-            onOpenAutoFocus={event => event.preventDefault()}>
-            <DayPicker mode="single" autoFocus showOutsideDays selected={selected} defaultMonth={selected}
-              locale={calendars[l]} dir={l === "ar" ? "rtl" : "ltr"} components={{ Chevron }}
-              onSelect={day => choose(day ? toISO(day) : "")} />
-            {value && <Button variant="text" size="small" className="date-clear" onClick={() => choose("")}>{text(l, "clearDate")}</Button>}
+          <Popover.Content
+            className="popover date-panel"
+            data-slot="popover-content"
+            dir={l === "ar" ? "rtl" : "ltr"}
+            lang={l}
+            aria-label={label}
+            sideOffset={8}
+            align="start"
+            collisionPadding={12}
+            data-lenis-prevent
+            onOpenAutoFocus={(event) => event.preventDefault()}
+          >
+            <DayPicker
+              mode="single"
+              autoFocus
+              showOutsideDays
+              selected={selected}
+              defaultMonth={selected}
+              locale={calendars[l]}
+              dir={l === "ar" ? "rtl" : "ltr"}
+              components={{ Chevron }}
+              onSelect={(day) => choose(day ? toISO(day) : "")}
+            />
+            {value && (
+              <Button variant="text" size="small" className="date-clear" onClick={() => choose("")}>
+                {text(l, "clearDate")}
+              </Button>
+            )}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>

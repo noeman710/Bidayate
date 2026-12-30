@@ -464,7 +464,7 @@ const lists: Record<number, Record<Locale, Checklist>> = {
   },
   14: {
     en: {
-      scope: "This business setup list is awaiting client confirmation and is not presented as a current public service.",
+      scope: "Use this list to gather your thoughts before discussing the setup of an agency or company. The steps that apply depend on your activity and legal form.",
       roles: {
         founder: role("Project founder",
           group("Project overview",
@@ -472,11 +472,11 @@ const lists: Record<number, Record<Locale, Checklist>> = {
             "Note what you have prepared so far."),
           group("Questions to discuss",
             "Write the first administrative question you want to clarify.",
-            "Keep this list for internal review until the offering is confirmed.")),
+            "Note the questions to put to a notary, accountant or lawyer.")),
       },
     },
     ar: {
-      scope: "قائمة تأسيس الأعمال هذه بانتظار تأكيد العميل ولا تُعرض كخدمة عامة حالية.",
+      scope: "استعمل هذه القائمة لترتيب أفكارك قبل مناقشة تأسيس وكالة أو شركة. تختلف الخطوات حسب نشاطك والشكل القانوني.",
       roles: {
         founder: role("صاحب المشروع",
           group("نظرة على المشروع",
@@ -484,11 +484,11 @@ const lists: Record<number, Record<Locale, Checklist>> = {
             "دوّن ما حضّرته حتى الآن."),
           group("أسئلة للمناقشة",
             "اكتب أول سؤال إداري تريد توضيحه.",
-            "احتفظ بهذه القائمة للمراجعة الداخلية إلى حين تأكيد العرض.")),
+            "دوّن الأسئلة التي ستطرحها على موثق أو محاسب أو محامٍ.")),
       },
     },
     fr: {
-      scope: "Cette liste de création d’entreprise attend la confirmation du client et n’est pas présentée comme un service public actuel.",
+      scope: "Utilisez cette liste pour préparer un échange sur l’implantation d’une agence ou d’une société. Les étapes dépendent de votre activité et de la forme juridique.",
       roles: {
         founder: role("Porteur du projet",
           group("Aperçu du projet",
@@ -496,11 +496,11 @@ const lists: Record<number, Record<Locale, Checklist>> = {
             "Notez ce que vous avez déjà préparé."),
           group("Questions à discuter",
             "Écrivez la première question administrative à clarifier.",
-            "Conservez cette liste pour un examen interne jusqu’à confirmation de l’offre.")),
+            "Notez les questions à poser à un notaire, un comptable ou un avocat.")),
       },
     },
     es: {
-      scope: "Esta lista de creación de empresas está pendiente de confirmación del cliente y no se presenta como un servicio público actual.",
+      scope: "Usa esta lista para preparar una conversación sobre la apertura de una agencia o empresa. Los pasos dependen de tu actividad y de la forma jurídica.",
       roles: {
         founder: role("Titular del proyecto",
           group("Resumen del proyecto",
@@ -508,7 +508,7 @@ const lists: Record<number, Record<Locale, Checklist>> = {
             "Anota lo que has preparado hasta ahora."),
           group("Preguntas para comentar",
             "Escribe la primera pregunta administrativa que quieres aclarar.",
-            "Guarda esta lista para revisión interna hasta que se confirme la oferta.")),
+            "Anota las preguntas para un notario, un contable o un abogado.")),
       },
     },
   },

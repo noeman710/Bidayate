@@ -7,9 +7,13 @@ const columns = [0, 1, 2] as const;
 export function SitemapDirectory({ label, groups }: { label: string; groups: SitemapSection[] }) {
   return (
     <ResponsiveGrid as="nav" className="sitemap-directory" aria-label={label}>
-      {columns.map(column => (
+      {columns.map((column) => (
         <div key={column} className="sitemap-column">
-          {groups.filter(group => group.column === column).map(group => <SitemapGroup key={group.id} group={group} />)}
+          {groups
+            .filter((group) => group.column === column)
+            .map((group) => (
+              <SitemapGroup key={group.id} group={group} />
+            ))}
         </div>
       ))}
     </ResponsiveGrid>

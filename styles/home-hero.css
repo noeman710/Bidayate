@@ -84,7 +84,7 @@
 
 /* At rest above the hero, the header shares the edges of the photograph. */
 @property --at-hero { syntax: "<number>"; inherits: true; initial-value: 0; }
-body:has(.home-hero-track) .site-header { --at-hero: 1; --logo: 124px; transition: --at-hero var(--t-image) var(--ease-menu); }
+body:has(.home-hero-track) .site-header { --at-hero: 1; --logo: 124px; transition: --at-hero var(--t-image) var(--ease-menu), inset-block-start var(--t-image) var(--ease-menu); }
 body:has(.home-hero-track) .site-header[data-scrolled] { --at-hero: 0; }
 body:has(.home-hero-track) .site-header .mast { inline-size: calc(var(--container) + var(--at-hero) * (100% - 2 * var(--hero-inset) - var(--container))); }
 body:has(.home-hero-track) .site-header:not([data-scrolled]) .mast .skip { inset-inline-start: var(--hero-inset); }

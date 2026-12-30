@@ -1,5 +1,5 @@
 import { locales, type Locale } from "@/content/routes";
-import type { Post } from "@/lib/demo-types";
+import type { Post } from "@/lib/backend/types";
 
 type Draft = {
   slug: string;

@@ -1,8 +1,7 @@
 /* Shared controls for the public site and the staff workspace. */
 :root {
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
-  --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px; --s-30: 120px;
-  --touch: 44px;
+  --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px;   --touch: 44px;
   --side: 1; --origin: left;
   --tint: #e3f0fc;
   --line: #8291a5;
@@ -140,17 +139,6 @@
   44% { translate: -170% 0; animation-timing-function: cubic-bezier(.16, .8, .3, 1); }
   100% { translate: 0 0; }
 }
-.inverse .action-circle .glyph { transform: scaleX(var(--side)) rotate(-45deg); }
-/* Fill grows from the centre of the arrow circle; the radius reaches the farthest corner. */
-.action.inverse.with-arrow .action-surface::before {
-  --reach: calc(var(--rim) + var(--disc) / 2);
-  --at: calc(100% - var(--reach));
-  content: ""; position: absolute; inset: 0; z-index: -1;
-  background: var(--fill);
-  clip-path: circle(0 at var(--at) 50%);
-  transition: clip-path var(--t-expand) var(--ease-state);
-}
-[dir=rtl] .action.inverse.with-arrow .action-surface::before { --at: var(--reach); }
 .action.btn:is(:disabled, [aria-disabled=true]):not([aria-busy=true]) { pointer-events: none; opacity: .64; }
 .action[aria-busy=true] { cursor: progress; }
 .spinner { animation: spin 900ms linear infinite; }
@@ -158,22 +146,13 @@
 
 .action:focus-visible:not([aria-busy=true]) .action-surface { background: var(--fill); color: var(--fill-face); }
 .action:focus-visible .action-circle svg { animation: arrow-flight var(--t-flight); }
-.action.inverse.with-arrow:focus-visible .action-surface { background: var(--base); }
-.action.inverse.with-arrow:focus-visible .action-surface::before { clip-path: circle(150% at var(--at) 50%); }
 @media (hover: hover) and (pointer: fine) {
   .action:hover:not([aria-busy=true]) .action-surface { background: var(--fill); color: var(--fill-face); }
   .action:hover .action-circle svg { animation: arrow-flight var(--t-flight); }
-  .action.inverse.with-arrow:hover .action-surface { background: var(--base); }
-  .action.inverse.with-arrow:hover .action-surface::before { clip-path: circle(150% at var(--at) 50%); }
 }
 .action:active:not([aria-busy=true]) .action-surface { scale: .98; transition-duration: var(--swap), var(--swap), var(--t-press); }
 @media (prefers-reduced-motion: reduce) {
   .action:active .action-surface { scale: none !important; }
-  .action.inverse.with-arrow .action-surface::before { display: none; }
-  .action.inverse.with-arrow:focus-visible .action-surface { background: var(--fill); }
-}
-@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
-  .action.inverse.with-arrow:hover .action-surface { background: var(--fill); }
 }
 
 /* Text links sit flush with their text; the hover surface extends around them. */

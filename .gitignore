@@ -3,11 +3,9 @@ node_modules/
 next-env.d.ts
 *.tsbuildinfo
 .env*
+!.env.example
 test-results/
 playwright-report/
 .demo*/
 .bidayate*/
-bidayate-kit/
-Bidayate-*
 .DS_Store
-.reanimate/

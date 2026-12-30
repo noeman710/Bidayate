@@ -38,12 +38,36 @@ type Props = Guidance & {
 
 /** Fixed slot so choosing an option never shifts its label. */
 export function OptionCheck({ children }: { children?: ReactNode }) {
-  return <span className="option-check" aria-hidden="true">{children}</span>;
+  return (
+    <span className="option-check" aria-hidden="true">
+      {children}
+    </span>
+  );
 }
 export const tick = <Icon name="tick" size={18} />;
 
 /** Shared styled select. Narrow screens present the same options in a bottom sheet. */
-export function Select({ l, name, label, options, value, defaultValue = "", onChange, placeholder, empty, submit, required, disabled, readOnly, invalid, describedBy, hint, error, marker, field }: Props) {
+export function Select({
+  l,
+  name,
+  label,
+  options,
+  value,
+  defaultValue = "",
+  onChange,
+  placeholder,
+  empty,
+  submit,
+  required,
+  disabled,
+  readOnly,
+  invalid,
+  describedBy,
+  hint,
+  error,
+  marker,
+  field,
+}: Props) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const [own, setOwn] = useFormValue(defaultValue, root);
@@ -54,7 +78,10 @@ export function Select({ l, name, label, options, value, defaultValue = "", onCh
   const sheet = useMedia("(max-width: 767px)");
   const dir = l === "ar" ? "rtl" : "ltr";
   const current = value ?? own;
-  const items: [string, string][] = [...(empty ? [[EMPTY, empty] as [string, string]] : []), ...Object.entries(options)];
+  const items: [string, string][] = [
+    ...(empty ? [[EMPTY, empty] as [string, string]] : []),
+    ...Object.entries(options),
+  ];
   const chosen = current || (empty ? EMPTY : "");
   const shown = current ? options[current] : empty;
   const toggle = (next: boolean) => setOpen(next && !readOnly);
@@ -66,19 +93,32 @@ export function Select({ l, name, label, options, value, defaultValue = "", onCh
   };
 
   const trigger = {
-    id, className: "control select-trigger", "data-slot": "select-trigger", "data-field": name, "data-value": current,
-    "aria-labelledby": `${id}-label ${id}-value`, "aria-required": required || undefined,
-    ...described(id, { hint, error }, describedBy, invalid || undefined), "aria-readonly": readOnly || undefined,
+    id,
+    className: "control select-trigger",
+    "data-slot": "select-trigger",
+    "data-field": name,
+    "data-value": current,
+    "aria-labelledby": `${id}-label ${id}-value`,
+    "aria-required": required || undefined,
+    ...described(id, { hint, error }, describedBy, invalid || undefined),
+    "aria-readonly": readOnly || undefined,
     onKeyDown: () => setInput("keyboard"),
   };
-  const face = <>
-    <span id={`${id}-value`} className="select-value" data-placeholder={shown ? undefined : ""}>{shown ?? placeholder}</span>
-    <Icon name="down" size={18} />
-  </>;
+  const face = (
+    <>
+      <span id={`${id}-value`} className="select-value" data-placeholder={shown ? undefined : ""}>
+        {shown ?? placeholder}
+      </span>
+      <Icon name="down" size={18} />
+    </>
+  );
   const tracking = {
-    "data-lenis-prevent": true, "data-input": input,
+    "data-lenis-prevent": true,
+    "data-input": input,
     onKeyDown: () => setInput("keyboard"),
-    onPointerMove: (event: { movementX: number; movementY: number }) => { if (event.movementX || event.movementY) setInput("pointer"); },
+    onPointerMove: (event: { movementX: number; movementY: number }) => {
+      if (event.movementX || event.movementY) setInput("pointer");
+    },
   };
 
   function move(event: KeyboardEvent<HTMLDivElement>) {
@@ -91,33 +131,79 @@ export function Select({ l, name, label, options, value, defaultValue = "", onCh
   }
 
   return (
-    <FormField ref={root} id={id} l={l} label={label} hint={hint} error={error} marker={marker} field={field}
-      className="select-field" disabled={disabled} readOnly={readOnly} invalid={invalid}>
+    <FormField
+      ref={root}
+      id={id}
+      l={l}
+      label={label}
+      hint={hint}
+      error={error}
+      marker={marker}
+      field={field}
+      className="select-field"
+      disabled={disabled}
+      readOnly={readOnly}
+      invalid={invalid}
+    >
       {submit && <HiddenInput name={name} value={current} />}
       {sheet ? (
         <Dialog.Root open={open} onOpenChange={toggle}>
-          <Dialog.Trigger {...trigger} type="button" role="combobox" aria-haspopup="dialog" disabled={disabled}
+          <Dialog.Trigger
+            {...trigger}
+            type="button"
+            role="combobox"
+            aria-haspopup="dialog"
+            disabled={disabled}
             onPointerDown={() => setInput("pointer")}
-            onKeyDown={event => { setInput("keyboard"); if (event.key === "ArrowDown" || event.key === "ArrowUp") { event.preventDefault(); toggle(true); } }}>
+            onKeyDown={(event) => {
+              setInput("keyboard");
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                toggle(true);
+              }
+            }}
+          >
             {face}
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="veil" />
-            <Dialog.Content className="select-sheet" data-slot="sheet-content" dir={dir} aria-describedby={undefined} {...tracking}
-              onOpenAutoFocus={event => {
+            <Dialog.Content
+              className="select-sheet"
+              data-slot="sheet-content"
+              dir={dir}
+              aria-describedby={undefined}
+              {...tracking}
+              onOpenAutoFocus={(event) => {
                 event.preventDefault();
-                const row = list.current?.querySelector<HTMLElement>("[aria-selected=true]") ?? list.current?.querySelector<HTMLElement>("[role=option]");
+                const row =
+                  list.current?.querySelector<HTMLElement>("[aria-selected=true]") ??
+                  list.current?.querySelector<HTMLElement>("[role=option]");
                 row?.focus();
-              }}>
+              }}
+            >
               <div className="sheet-head">
                 <Dialog.Title>{label}</Dialog.Title>
-                <Dialog.Close asChild><IconButton icon="cross" label={text(l, "close")} size="small" /></Dialog.Close>
+                <Dialog.Close asChild>
+                  <IconButton icon="cross" label={text(l, "close")} size="small" />
+                </Dialog.Close>
               </div>
               <div ref={list} className="select-list" role="listbox" aria-label={label} onKeyDown={move}>
                 {items.map(([key, option]) => (
-                  <button key={key} type="button" role="option" className="option" data-slot="select-item" tabIndex={-1}
-                    aria-selected={key === chosen} data-state={key === chosen ? "checked" : "unchecked"} data-option={key === EMPTY ? "" : key}
-                    onClick={() => { commit(key); setOpen(false); }}>
+                  <button
+                    key={key}
+                    type="button"
+                    role="option"
+                    className="option"
+                    data-slot="select-item"
+                    tabIndex={-1}
+                    aria-selected={key === chosen}
+                    data-state={key === chosen ? "checked" : "unchecked"}
+                    data-option={key === EMPTY ? "" : key}
+                    onClick={() => {
+                      commit(key);
+                      setOpen(false);
+                    }}
+                  >
                     <span className="option-label">{option}</span>
                     <OptionCheck>{key === chosen && tick}</OptionCheck>
                   </button>
@@ -127,26 +213,60 @@ export function Select({ l, name, label, options, value, defaultValue = "", onCh
           </Dialog.Portal>
         </Dialog.Root>
       ) : (
-        <Primitive.Root value={chosen} open={open} onOpenChange={toggle} dir={dir} disabled={disabled} onValueChange={commit}>
-          <Primitive.Trigger {...trigger}
-            onPointerDown={event => { setInput("pointer"); event.preventDefault(); }}
-            onClick={event => { event.currentTarget.focus(); toggle(true); }}>
+        <Primitive.Root
+          value={chosen}
+          open={open}
+          onOpenChange={toggle}
+          dir={dir}
+          disabled={disabled}
+          onValueChange={commit}
+        >
+          <Primitive.Trigger
+            {...trigger}
+            onPointerDown={(event) => {
+              setInput("pointer");
+              event.preventDefault();
+            }}
+            onClick={(event) => {
+              event.currentTarget.focus();
+              toggle(true);
+            }}
+          >
             {face}
           </Primitive.Trigger>
           <Primitive.Portal>
-            <Primitive.Content className="popover select-panel" data-slot="select-content" position="popper" sideOffset={8} align="start"
-              collisionPadding={clearance} {...tracking}>
+            <Primitive.Content
+              className="popover select-panel"
+              data-slot="select-content"
+              position="popper"
+              sideOffset={8}
+              align="start"
+              collisionPadding={clearance}
+              {...tracking}
+            >
               <Primitive.Viewport className="select-list">
                 {items.map(([key, option]) => (
-                  <Primitive.Item key={key} value={key} className="option" data-slot="select-item" data-option={key === EMPTY ? "" : key}
-                    onPointerDown={() => { pressed.current = key; }}
-                    onPointerUp={event => {
+                  <Primitive.Item
+                    key={key}
+                    value={key}
+                    className="option"
+                    data-slot="select-item"
+                    data-option={key === EMPTY ? "" : key}
+                    onPointerDown={() => {
+                      pressed.current = key;
+                    }}
+                    onPointerUp={(event) => {
                       // Commit only when press and release happen on the same row.
                       if (pressed.current !== key) event.preventDefault();
                       pressed.current = null;
-                    }}>
-                    <span className="option-label"><Primitive.ItemText>{option}</Primitive.ItemText></span>
-                    <OptionCheck><Primitive.ItemIndicator>{tick}</Primitive.ItemIndicator></OptionCheck>
+                    }}
+                  >
+                    <span className="option-label">
+                      <Primitive.ItemText>{option}</Primitive.ItemText>
+                    </span>
+                    <OptionCheck>
+                      <Primitive.ItemIndicator>{tick}</Primitive.ItemIndicator>
+                    </OptionCheck>
                   </Primitive.Item>
                 ))}
               </Primitive.Viewport>

@@ -1,6 +1,5 @@
 /* Public sitemap directory */
 .sitemap-directory { --group-gap: var(--s-16); align-items: start; row-gap: var(--group-gap); }
-.public > .page-hero + .sitemap-directory { margin-block-start: var(--s-20); }
 .sitemap-column { grid-column: span var(--span-third); display: flex; flex-direction: column; gap: var(--group-gap); }
 .sitemap-group { padding-inline-end: var(--s-8); }
 .sitemap-group h2 { font-size: max(26px, var(--sub)); line-height: 1.2; margin-block-end: var(--s-4); }
@@ -35,7 +34,6 @@
 
 @media (max-width: 1023px) {
   .sitemap-directory { --group-gap: var(--s-12); }
-  .public > .page-hero + .sitemap-directory { margin-block-start: var(--s-16); }
   /* Groups flow straight into the grid, in the same order. */
   .sitemap-column { display: contents; }
   .sitemap-group { grid-column: 1 / -1; }
@@ -48,7 +46,6 @@
 }
 @media (max-width: 767px) {
   .sitemap-directory { --group-gap: var(--s-10); }
-  .public > .page-hero + .sitemap-directory { margin-block-start: var(--s-12); }
   .sitemap-group { padding-inline-end: 0; }
   .sitemap-group h2 { margin-block-end: var(--s-2); }
   .text-link[data-variant=directory] { min-block-size: var(--s-12); }

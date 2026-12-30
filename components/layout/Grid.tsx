@@ -17,7 +17,17 @@ export function ResponsiveGrid({ as: Element = "div", className, ...props }: Pro
 }
 
 /** A page section. `aside` places its introduction beside its content. */
-export function SectionWrapper({ as: Element = "section", className, layout, ...props }: Props & { layout?: "grid" | "aside" }) {
+export function SectionWrapper({
+  as: Element = "section",
+  className,
+  layout,
+  ...props
+}: Props & { layout?: "grid" | "aside" }) {
   const Node = Element as "section";
-  return <Node {...props} className={join("section", layout && "grid-12", layout === "aside" && "aside-layout", className)} />;
+  return (
+    <Node
+      {...props}
+      className={join("section", layout && "grid-12", layout === "aside" && "aside-layout", className)}
+    />
+  );
 }

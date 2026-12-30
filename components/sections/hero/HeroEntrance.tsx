@@ -30,17 +30,33 @@ export function HeroEntrance() {
     mm.add(media.motion, () => {
       if (played) return;
       const clear = { clearProps: "transform" };
-      const timeline = gsap.timeline({ onComplete: () => { played = true; } });
-      timeline.fromTo(hero.querySelector(".home-hero-stage"), { scale: 1.035 },
-        { scale: 1, duration: seconds("hero"), ease: ease.enter, ...clear }, 0);
-      timeline.fromTo(hero.querySelectorAll(".home-hero-content :is(h1, p)"), { y: 6 },
-        { y: 0, duration: seconds("expand"), stagger: intent.stagger / 1000, ease: ease.enter, ...clear }, 0);
-      return () => { if (window.matchMedia(media.reduced).matches) played = true; };
+      const timeline = gsap.timeline({
+        onComplete: () => {
+          played = true;
+        },
+      });
+      timeline.fromTo(
+        hero.querySelector(".home-hero-stage"),
+        { scale: 1.035 },
+        { scale: 1, duration: seconds("hero"), ease: ease.enter, ...clear },
+        0,
+      );
+      timeline.fromTo(
+        hero.querySelectorAll(".home-hero-content :is(h1, p)"),
+        { y: 6 },
+        { y: 0, duration: seconds("expand"), stagger: intent.stagger / 1000, ease: ease.enter, ...clear },
+        0,
+      );
+      return () => {
+        if (window.matchMedia(media.reduced).matches) played = true;
+      };
     });
     return () => {
       mm.revert();
       // Strict Mode remounts synchronously; a real unmount ends the entrance.
-      queueMicrotask(() => { if (!document.querySelector(".home-hero")) played = true; });
+      queueMicrotask(() => {
+        if (!document.querySelector(".home-hero")) played = true;
+      });
     };
   });
   return <span ref={marker} hidden />;

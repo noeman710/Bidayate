@@ -2,10 +2,11 @@ import { expect, test, type Locator } from "@playwright/test";
 import { href, locales, prefix, sitemapRoute, title } from "../content/routes";
 import { text } from "../messages/site";
 
-const shift = (target: Locator) => target.evaluate(el => {
-  const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
-  return { x: m.e, y: m.f };
-});
+const shift = (target: Locator) =>
+  target.evaluate((el) => {
+    const m = new DOMMatrixReadOnly(getComputedStyle(el).transform);
+    return { x: m.e, y: m.f };
+  });
 
 for (const l of locales) {
   test(`${l}: sitemap is server-rendered and every link resolves`, async ({ page, request }) => {
@@ -21,7 +22,9 @@ for (const l of locales) {
     await expect(page.locator(".closing .action")).toHaveAttribute("href", href(l, 28));
     await expect(page.locator(".closing .action")).toContainText(title(l, 28));
 
-    const urls = await page.locator(".sitemap-group ul a").evaluateAll(all => all.map(a => a.getAttribute("href")!));
+    const urls = await page
+      .locator(".sitemap-group ul a")
+      .evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
     expect(urls.length).toBeGreaterThan(20);
     expect(new Set(urls).size).toBe(urls.length);
     const xml = await (await request.get("/sitemap.xml")).text();
@@ -38,9 +41,16 @@ for (const l of locales) {
 
 test("sitemap columns follow the viewport and the header stays in view", async ({ page }) => {
   await page.goto("/sitemap/");
-  for (const [width, count] of [[1440, 3], [1024, 3], [820, 2], [390, 1]]) {
+  for (const [width, count] of [
+    [1440, 3],
+    [1024, 3],
+    [820, 2],
+    [390, 1],
+  ]) {
     await page.setViewportSize({ width, height: 800 });
-    const lefts = await page.locator(".sitemap-group").evaluateAll(all => all.map(g => Math.round(g.getBoundingClientRect().left)));
+    const lefts = await page
+      .locator(".sitemap-group")
+      .evaluateAll((all) => all.map((g) => Math.round(g.getBoundingClientRect().left)));
     expect(new Set(lefts).size, `${width}px`).toBe(count);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   }
@@ -50,12 +60,17 @@ test("sitemap columns follow the viewport and the header stays in view", async (
   await expect(page.locator(".mast")).toBeInViewport();
 });
 
-for (const [path, x] of [["/sitemap/", 4], ["/ar/sitemap/", -4]] as const) {
+for (const [path, x] of [
+  ["/sitemap/", 4],
+  ["/ar/sitemap/", -4],
+] as const) {
   test(`${path}: links respond to hover and keyboard`, async ({ page }) => {
     await page.goto(path);
     const link = page.locator(".sitemap-group a").nth(1);
     const arrow = link.locator(".glyph");
     await expect(arrow).toHaveCSS("opacity", "0");
+    // Hovering a link near the fold scrolls the page, so centre it before measuring.
+    await link.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
     const before = await link.boundingBox();
     await link.hover();
     await expect(arrow).toHaveCSS("opacity", "1");
@@ -97,8 +112,10 @@ test("missing addresses return a localized, unindexed 404", async ({ request }) 
 for (const l of ["en", "ar"] as const) {
   test(`${l}: 404 layout and recovery actions`, async ({ page }) => {
     const errors: string[] = [];
-    page.on("pageerror", e => errors.push(e.message));
-    page.on("console", m => { if (m.type() === "error" && !m.text().includes("status of 404")) errors.push(m.text()); });
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error" && !m.text().includes("status of 404")) errors.push(m.text());
+    });
     const missing = `${prefix(l)}/destinations/atlantis/`;
     await page.goto(missing);
     await expect(page).toHaveURL(missing);
@@ -111,7 +128,9 @@ for (const l of ["en", "ar"] as const) {
     expect(Math.abs(copy.width - photo.width)).toBeLessThan(1);
     expect(photo.y + photo.height).toBeLessThanOrEqual(960);
     expect(copy.x < photo.x).toBe(l === "en");
-    const digits = await page.locator(".error-digit").evaluateAll(all => all.map(d => d.getBoundingClientRect().left));
+    const digits = await page
+      .locator(".error-digit")
+      .evaluateAll((all) => all.map((d) => d.getBoundingClientRect().left));
     expect(digits).toEqual([...digits].sort((a, b) => a - b));
 
     await page.getByRole("link", { name: text(l, "lostSitemap") }).click();
@@ -140,13 +159,14 @@ test("404 digits and photograph follow the pointer and settle back", async ({ pa
 test("404 stays still with reduced motion and stacks on mobile", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/no-such-page/");
-  expect(await page.locator(".not-found").evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+  expect(await page.locator(".not-found").evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(0);
   await page.locator(".error-image").hover({ position: { x: 10, y: 10 } });
   await expect(page.locator(".error-image-layer")).toHaveCSS("transform", "none");
 
   await page.setViewportSize({ width: 360, height: 740 });
-  const order = await page.locator(".error-number, .not-found h1, .not-found-copy > p, .error-actions, .error-image")
-    .evaluateAll(all => all.map(el => el.getBoundingClientRect().top));
+  const order = await page
+    .locator(".error-number, .not-found h1, .not-found-copy > p, .error-actions, .error-image")
+    .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().top));
   expect(order).toEqual([...order].sort((a, b) => a - b));
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });

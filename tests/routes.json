@@ -1,0 +1,310 @@
+{
+  "locales": [
+    "en",
+    "ar",
+    "fr",
+    "es"
+  ],
+  "defaultLocale": "en",
+  "publicRoutes": [
+    {
+      "id": 1,
+      "name": "Home",
+      "path": "/",
+      "example": "/",
+      "template": "home",
+      "parent": null,
+      "behavior": "Implement the nine sections from guide 02. The five intent links open pages 6, 7, 8, 4 and 5 respectively. Both all-service actions open 2."
+    },
+    {
+      "id": 2,
+      "name": "Services",
+      "path": "/services/",
+      "example": "/services/",
+      "template": "directory",
+      "parent": "Home",
+      "behavior": "Compare three linked category pages with all eleven direct child links grouped 5, 3 and 3. Include a help-me-choose route to consultation and a direct question route to Contact."
+    },
+    {
+      "id": 3,
+      "name": "Immigration and visas",
+      "path": "/services/visas/",
+      "example": "/services/visas/",
+      "template": "category",
+      "parent": "Services",
+      "behavior": "Compare family, study, work, entrepreneur and residence purposes. Link each to the appropriate detail. Offer Spain, a checklist and help for undecided users."
+    },
+    {
+      "id": 4,
+      "name": "Administrative assistance",
+      "path": "/services/administration/",
+      "example": "/services/administration/",
+      "template": "category",
+      "parent": "Services",
+      "behavior": "Organize by stage. Preparing documents, looking for an appointment and already submitted link to pages 11 through 13."
+    },
+    {
+      "id": 5,
+      "name": "Business and digital services",
+      "path": "/services/business/",
+      "example": "/services/business/",
+      "template": "category",
+      "parent": "Services",
+      "behavior": "Local startup, paperwork workflows and digital tools link to 14 through 16. A separate option for moving to Spain links to 9."
+    },
+    {
+      "id": 6,
+      "name": "Family reunification",
+      "path": "/services/family-reunification/",
+      "example": "/services/family-reunification/",
+      "template": "service",
+      "parent": "Immigration and visas",
+      "behavior": "Switch between applicant and helping a relative. Show preparation by person, a shareable family checklist and a link for notices. Carry role, Spain and family into consultation."
+    },
+    {
+      "id": 7,
+      "name": "Student visa",
+      "path": "/services/student-visa/",
+      "example": "/services/student-visa/",
+      "template": "service",
+      "parent": "Immigration and visas",
+      "behavior": "Switch between exploring courses and already admitted. Link student and sponsor lists, translation guidance, an article and appointment help. Carry admission stage."
+    },
+    {
+      "id": 8,
+      "name": "Work visa",
+      "path": "/services/work-visa/",
+      "example": "/services/work-visa/",
+      "template": "service",
+      "parent": "Immigration and visas",
+      "behavior": "Distinguish exploring work, having an offer and holding authorization. Split employee and employer tasks. Link submitted cases to follow-up. No job promises."
+    },
+    {
+      "id": 9,
+      "name": "Entrepreneur visa",
+      "path": "/services/entrepreneur-visa/",
+      "example": "/services/entrepreneur-visa/",
+      "template": "service",
+      "parent": "Immigration and visas",
+      "behavior": "Separate a project in Spain from local setup. Link a project checklist, preparation guidance and local business creation. Carry the Spain route only when selected."
+    },
+    {
+      "id": 10,
+      "name": "Residence permits",
+      "path": "/services/residence-permits/",
+      "example": "/services/residence-permits/",
+      "template": "service",
+      "parent": "Immigration and visas",
+      "behavior": "Explain the choices in plain language. Route relatives and workers to their own pages. Link a guide, checklist and residence consultation. No eligibility verdict."
+    },
+    {
+      "id": 11,
+      "name": "Document preparation",
+      "path": "/services/documents/",
+      "example": "/services/documents/",
+      "template": "service",
+      "parent": "Administrative assistance",
+      "behavior": "Offer checklist selection, form review and questions about translations. Route by stage to appointment assistance or follow-up. Do not request uploads."
+    },
+    {
+      "id": 12,
+      "name": "Appointment assistance",
+      "path": "/services/appointments/",
+      "example": "/services/appointments/",
+      "template": "service",
+      "parent": "Administrative assistance",
+      "behavior": "Choose procedure and location. Explain official channels and what to ask if no appointment is available. No internal booking, slot finder or promises."
+    },
+    {
+      "id": 13,
+      "name": "Application follow-up",
+      "path": "/services/follow-up/",
+      "example": "/services/follow-up/",
+      "template": "service",
+      "parent": "Administrative assistance",
+      "behavior": "Separate waiting, receiving a notice and needing further documents. Help prepare questions about a deadline. Existing clients can contact the office. No case tracking."
+    },
+    {
+      "id": 14,
+      "name": "Business creation",
+      "path": "/services/business-creation/",
+      "example": "/services/business-creation/",
+      "template": "service",
+      "parent": "Business and digital services",
+      "behavior": "Show local setup stages, questions and a checklist. Skip visa questions. Offer a clear route to Spain entrepreneur support for people moving abroad."
+    },
+    {
+      "id": 15,
+      "name": "Administrative digitalization",
+      "path": "/services/digitalization/",
+      "example": "/services/digitalization/",
+      "template": "service",
+      "parent": "Business and digital services",
+      "behavior": "Show paper organization and online forms with one practical example. Link a preparation list and digital tools. Keep the request local."
+    },
+    {
+      "id": 16,
+      "name": "Digital solutions",
+      "path": "/services/digital-solutions/",
+      "example": "/services/digital-solutions/",
+      "template": "service",
+      "parent": "Business and digital services",
+      "behavior": "Show examples of inquiry and record management. Ask about goals and current tools. Prefill a local digital consultation."
+    },
+    {
+      "id": 17,
+      "name": "Destinations",
+      "path": "/destinations/",
+      "example": "/destinations/",
+      "template": "directory",
+      "parent": "Home",
+      "behavior": "Spain is the only launch destination. Give it a strong feature, purposes and a route to Contact for other countries. No empty country tiles."
+    },
+    {
+      "id": 18,
+      "name": "Spain",
+      "path": "/destinations/spain/",
+      "example": "/destinations/spain/",
+      "template": "destination",
+      "parent": "Destinations",
+      "behavior": "Link the five immigration purposes, appointment support, checklists, relevant guides and consultation with Spain selected."
+    },
+    {
+      "id": 19,
+      "name": "Resources",
+      "path": "/resources/",
+      "example": "/resources/",
+      "template": "directory",
+      "parent": "Home",
+      "behavior": "Use an editorial overview with a featured guide, a topic, recent posts, a family checklist and questions. Link Blog, Checklists and FAQ separately. Include further service help."
+    },
+    {
+      "id": 20,
+      "name": "Blog",
+      "path": "/blog/",
+      "example": "/blog/",
+      "template": "list",
+      "parent": "Resources",
+      "behavior": "Show featured and recent articles, topic filter, search and useful empty results. Provide functioning pagination when needed. Preserve filters on back."
+    },
+    {
+      "id": 21,
+      "name": "Blog category",
+      "path": "/blog/category/{topic}/",
+      "example": "/blog/category/family/",
+      "template": "list",
+      "parent": "Blog",
+      "behavior": "Use a shareable topic heading, matching posts, related services and return to all topics. Seed family, study and business topics."
+    },
+    {
+      "id": 22,
+      "name": "Article",
+      "path": "/blog/{article}/",
+      "example": "/blog/preparing-for-a-family-consultation/",
+      "template": "reader",
+      "parent": "Blog category",
+      "behavior": "Show a readable column, editorial attribution, reviewed date if verified, linked contents, public copy link, related article, checklist, matching service and contextual consultation. Use trusted sources only."
+    },
+    {
+      "id": 23,
+      "name": "Document checklists",
+      "path": "/checklists/",
+      "example": "/checklists/",
+      "template": "list",
+      "parent": "Resources",
+      "behavior": "Filter by purpose and role. Show who each list helps. Seed family, student, work, project, residence and local business preparation lists."
+    },
+    {
+      "id": 24,
+      "name": "Checklist details",
+      "path": "/checklists/{topic}/",
+      "example": "/checklists/family-reunification/",
+      "template": "checklist",
+      "parent": "Document checklists",
+      "behavior": "Display scope, role selector and grouped tasks with optional progress. Copy only the localized public URL. Include a relevant service and prefilled consultation. Never imply completion means legal eligibility."
+    },
+    {
+      "id": 25,
+      "name": "Frequently asked questions",
+      "path": "/faq/",
+      "example": "/faq/",
+      "template": "faq",
+      "parent": "Resources",
+      "behavior": "Provide searchable topic accordions, a selected-answer URL, useful empty state and Contact. Home question links open the right answer. Questions include what to prepare, appointment expectations and next steps."
+    },
+    {
+      "id": 26,
+      "name": "About us",
+      "path": "/about/",
+      "example": "/about/",
+      "template": "office",
+      "parent": "Home",
+      "behavior": "Introduce the Laayoune office, role of the team, scope of guidance and how to reach them. Use real facts only."
+    },
+    {
+      "id": 27,
+      "name": "Contact",
+      "path": "/contact/",
+      "example": "/contact/",
+      "template": "contact",
+      "parent": "Home",
+      "behavior": "Offer WhatsApp, call, email, hours, address, directions, consultation and FAQ. When details are unverified give a clear demo state instead of invented live data. No duplicate intake form."
+    },
+    {
+      "id": 28,
+      "name": "Consultation form",
+      "path": "/consultation/",
+      "example": "/consultation/",
+      "template": "form",
+      "parent": "Home",
+      "behavior": "One focused four step form using the state rules below. Allow entry from any public page. A generic header action should not inherit unrelated old choices."
+    },
+    {
+      "id": 29,
+      "name": "Consultation confirmation",
+      "path": "/consultation/confirmation/",
+      "example": "/consultation/confirmation/",
+      "template": "receipt",
+      "parent": "Consultation form",
+      "behavior": "After success show receipt, office review and follow-up by phone or email. No appointment has been booked. Link preparation, FAQ, Contact for corrections and Home. A direct visit without success must not assert submission."
+    },
+    {
+      "id": 30,
+      "name": "Privacy policy",
+      "path": "/privacy/",
+      "example": "/privacy/",
+      "template": "reader",
+      "parent": "Home",
+      "behavior": "Readable draft covering collection, purpose, access, retention questions and contact. Return to an in-progress form with answers intact. Mark outstanding text for client review."
+    },
+    {
+      "id": 31,
+      "name": "Terms of service",
+      "path": "/terms/",
+      "example": "/terms/",
+      "template": "reader",
+      "parent": "Home",
+      "behavior": "Readable draft explaining consulting scope, client responsibilities and authority decisions. Do not invent binding promises."
+    },
+    {
+      "id": 32,
+      "name": "Page not found",
+      "path": "/404/",
+      "example": "/404/",
+      "template": "recovery",
+      "parent": "Home",
+      "behavior": "Create a design preview here plus a genuine not-found response for nonexistent paths and unknown content slugs. Link Home, Services, Destinations, Blog, checklists, FAQ and Contact. Preserve language."
+    }
+  ],
+  "staffRoutes": [
+    "/admin/login/",
+    "/admin/forgot-password/",
+    "/admin/reset-password/",
+    "/admin/submissions/",
+    "/admin/submissions/{id}/",
+    "/admin/blog/",
+    "/admin/blog/new/",
+    "/admin/blog/{id}/edit/",
+    "/admin/admins/"
+  ]
+}

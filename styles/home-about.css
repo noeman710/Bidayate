@@ -1,0 +1,59 @@
+/* Home introduction. At rest it is a plain statement between two rows of photographs. */
+.story-stage { display: grid; gap: var(--s-10); }
+.story-copy { display: flex; flex-direction: column; align-items: center; gap: var(--s-6); text-align: center; }
+.story-copy h2 { font-size: var(--sub); color: var(--link); max-inline-size: 30ch; }
+.story-text { max-inline-size: 25em; color: var(--ink); font-size: clamp(28px, 4vw, 76px); line-height: 1.16; letter-spacing: var(--tracking); text-wrap: balance; }
+[dir=rtl] .story-text { line-height: 1.55; }
+.story-photos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--grid-gap); }
+.story-photo { position: relative; overflow: clip; aspect-ratio: 4 / 3; border-radius: var(--radius-inner); background: var(--mist); }
+.story-photo img { object-fit: cover; }
+.about-story .about-values { margin-block-start: var(--s-16); }
+
+/* The statement holds while the page scrolls, where the browser can follow the scroll and the screen is tall enough. */
+@media (min-width: 1024px) { .story-photos { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 700px), (prefers-reduced-motion: no-preference) and (min-height: 620px) and (max-width: 1023px) {
+    .story-track { --lit: 78%; block-size: 260svh; view-timeline: --story block; }
+    .story-stage { position: sticky; inset-block-start: 0; block-size: 100svh; padding-block-start: var(--bar); align-items: center; }
+    .story-stage > * { grid-area: 1 / 1; }
+    .story-photos { display: block; position: relative; block-size: 100%; }
+    .story-photo { position: absolute; inline-size: var(--w); }
+    .story-copy { position: relative; inline-size: 72%; margin-inline: auto; }
+    .story-text { max-inline-size: none; text-wrap: pretty; font-size: min(3.7vw, 5.6svh); }
+    /* Navy rises through each word like water, with the button crest as its surface. */
+    .story-text { --surface: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 125' preserveAspectRatio='none'%3E%3Cpath transform='matrix(0 -1 1 0 0 125)' d='M-5 0L46.5 0C49.5 4.2 50.8 8.3 51.3 12.5C51.8 16.7 50.7 20.8 49.5 25C48.4 29.2 47.1 33.3 44.6 37.5C42.1 41.7 38.2 45.8 34.6 50C31 54.2 25.2 58.3 22.9 62.5C20.7 66.7 19.7 70.8 21.4 75C23 79.2 28.9 83.3 33.1 87.5C37.3 91.7 43.5 95.8 46.5 100C49.5 104.2 50.8 108.3 51.3 112.5C51.8 116.7 50.7 120.8 49.5 125C48.4 129.2 47.1 133.3 44.6 137.5C42.1 141.7 38.2 145.8 34.6 150C31 154.2 25.2 158.3 22.9 162.5C20.7 166.7 19.7 170.8 21.4 175C23 179.2 28.9 183.3 33.1 187.5C37.3 191.7 43.5 195.8 46.5 200L-5 200Z'/%3E%3C/svg%3E"); }
+    .story-text span { --crest: .8em; --swell: 1.25em; position: relative; display: inline-block; color: color-mix(in srgb, var(--ink) 16%, var(--paper)); }
+    .story-text span::before {
+      --rise: calc(var(--wave) * (100% + .56 * var(--crest)) - .64 * var(--crest) + 2px);
+      --mask: var(--surface) left calc(var(--wave) * 2 * var(--swell)) bottom calc(var(--wave) * (100% + 1.56 * var(--crest)) - .64 * var(--crest)) / calc(2 * var(--swell)) var(--crest) repeat-x, linear-gradient(#000, #000) left bottom / 100% max(0px, var(--rise)) no-repeat;
+      content: attr(data-word); content: attr(data-word) / ""; position: absolute; inset: 0 -.06em; padding-inline: .06em; color: var(--ink); white-space: nowrap;
+      -webkit-mask: var(--mask); mask: var(--mask);
+      animation: story-fill linear both; animation-timeline: --story;
+      animation-range: contain calc(var(--from) * var(--lit)) contain calc(var(--to) * var(--lit) + 10%);
+    }
+    .story-photo {
+      animation: story-photo linear both; animation-timeline: --story;
+      animation-range: contain calc(var(--at) * var(--lit)) contain calc(var(--at) * var(--lit) + 14%);
+    }
+    .story-photo:nth-child(1) { --w: 12%; inset-block-start: 7%; inset-inline-end: 1%; aspect-ratio: 4 / 5; }
+    .story-photo:nth-child(2) { --w: 11%; inset-block-start: 38%; inset-inline-start: 0; aspect-ratio: 4 / 5; }
+    .story-photo:nth-child(3) { --w: 10.5%; inset-block-start: 5%; inset-inline-start: 2.5%; }
+    .story-photo:nth-child(4) { --w: 10%; inset-block-start: 45%; inset-inline-end: 0; aspect-ratio: 1; }
+    .story-photo:nth-child(5) { --w: 12%; inset-block-end: 6%; inset-inline-start: 1%; }
+    .story-photo:nth-child(6) { --w: 11%; inset-block-end: 5%; inset-inline-end: 2%; aspect-ratio: 4 / 3; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 620px) and (max-width: 1023px) {
+    /* Photographs gather above and below the statement. */
+    .story-stage { --h: 11svh; }
+    .story-copy { inline-size: 100%; gap: var(--s-4); }
+    .story-text { font-size: min(6.2vw, 3svh); }
+    .story-photo:nth-child(n) { --w: 30%; aspect-ratio: auto; block-size: var(--h); inset-block: 3% auto; }
+    .story-photo:nth-child(n + 4) { inset-block: auto 3%; }
+    .story-photo:nth-child(3n + 1) { inset-inline: 0 auto; }
+    .story-photo:nth-child(3n + 2) { inset-inline: 35% auto; }
+    .story-photo:nth-child(3n) { inset-inline: 70% auto; }
+  }
+  @media (max-width: 1023px) and (max-height: 700px) { .story-track .story-stage { --h: 9svh; } .story-stage .story-copy { gap: var(--s-2); } }
+}
+@keyframes story-fill { to { --wave: 1; } }
+@keyframes story-photo { from { opacity: 0; transform: translateY(var(--s-12)) scale(.8); } }

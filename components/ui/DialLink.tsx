@@ -11,8 +11,19 @@ type Props = ComponentProps<typeof Link> & { l: Locale; intent?: Intent; onSelec
 /** A link on the service dial. With `onSelect` a click selects the item instead of opening it. */
 export function DialLink({ l, intent, onSelect, className = "", ...props }: Props) {
   return (
-    <Link {...props} className={`dial-link ${className}`} draggable={false}
-      onClick={event => { if (onSelect) { event.preventDefault(); onSelect(); } }}
-      onNavigate={() => { if (intent) startConsultation(l, intent); }} />
+    <Link
+      {...props}
+      className={`dial-link ${className}`}
+      draggable={false}
+      onClick={(event) => {
+        if (onSelect) {
+          event.preventDefault();
+          onSelect();
+        }
+      }}
+      onNavigate={() => {
+        if (intent) startConsultation(l, intent);
+      }}
+    />
   );
 }

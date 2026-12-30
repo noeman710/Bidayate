@@ -1,0 +1,96 @@
+/* Setup and legal support. With motion the whole page turns navy around it (PageTone sets data-tone on the body).
+   Without, the section keeps its own navy band. --tone runs from 0 on white to 1 on navy. */
+@property --tone { syntax: "<number>"; inherits: true; initial-value: 1; }
+.tone {
+  --tone: 1;
+  --fg: color-mix(in srgb, var(--paper) calc(var(--tone) * 100%), var(--ink));
+  --quiet: color-mix(in srgb, var(--fg) 80%, var(--ink));
+  --link: var(--fg);
+  position: relative; isolation: isolate; padding-block: var(--section); color: var(--fg);
+}
+.tone::before { content: ""; position: absolute; z-index: -1; inset-block: 0; inset-inline: calc(50% - 50vw); background: var(--ink); }
+.tone p { color: var(--quiet); }
+.setup-head { align-items: end; row-gap: var(--s-6); margin-block-end: var(--s-16); }
+.setup h2 { font-size: clamp(44px, 7vw, 120px); line-height: 1; max-inline-size: 13ch; }
+.setup h2:lang(ar) { line-height: var(--leading); }
+.setup-intro { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-6); }
+.setup-intro p { max-inline-size: 44ch; }
+.setup-note { max-inline-size: 64ch; margin-block-start: var(--s-10); font-size: var(--small); }
+
+.setup-steps { display: grid; gap: var(--s-12); }
+.setup-step { display: grid; gap: var(--s-6) var(--grid-gap); align-items: center; }
+.setup-photo { position: relative; overflow: clip; aspect-ratio: 4 / 3; border-radius: var(--r-card); }
+.setup-photo img { object-fit: cover; }
+.setup-copy h3 { font-size: clamp(34px, 5vw, 88px); line-height: 1.02; letter-spacing: var(--tracking); }
+.setup-copy h3:lang(ar) { line-height: var(--leading); }
+.setup-copy p { margin-block-start: var(--s-5); max-inline-size: 36ch; font-size: clamp(17px, 1.5vw, 22px); }
+.setup-rail { display: none; }
+@media (min-width: 768px) { .setup-step { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .setup-head > h2 { grid-column: 1 / span 8; }
+  .setup-intro { grid-column: 9 / span 4; }
+}
+
+/* The page tone */
+body[data-tone] { transition: background-color var(--t-tone) var(--ease-state); }
+body[data-tone=dark] { background-color: var(--ink); }
+body[data-tone] .tone { padding-block: 0; transition: --tone var(--t-tone) var(--ease-state); }
+body[data-tone] .tone::before { display: none; }
+body[data-tone=light] .tone { --tone: 0; }
+body[data-tone] .public > :not(.tone, .home-hero-track) { transition: opacity var(--t-tone) var(--ease-state); }
+body[data-tone=dark] .public > :not(.tone, .home-hero-track) { opacity: 0; }
+/* The white button needs its navy face while the page is still white. */
+body[data-tone=light] .tone .action.inverse { --base: var(--ink); --face: var(--paper); }
+body[data-tone=light] .tone .action.inverse .action-circle { background: var(--paper); color: var(--ink); }
+
+/* One step per screen: the photograph wipes upward to the next while the words change place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+    .setup-track { block-size: calc(100svh + var(--steps) * 62svh); view-timeline: --setup block; }
+    .setup-stage { position: sticky; inset-block-start: 0; block-size: 100svh; padding-block: calc(var(--bar) + var(--s-4)) var(--s-6); }
+    .setup-steps { position: relative; display: block; block-size: 100%; }
+    .setup-step { position: absolute; inset: 0; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); align-items: start; }
+    .setup-photo { aspect-ratio: auto; block-size: 100%; }
+    .setup-copy { min-block-size: 15.5em; }
+    .setup-step:not(:first-child) .setup-photo {
+      animation: setup-wipe linear both; animation-timeline: --setup;
+      animation-range: contain calc((var(--i) - .3) / var(--steps) * 100%) contain calc((var(--i) + .12) / var(--steps) * 100%);
+    }
+    .setup-step:not(:first-child) .setup-photo img {
+      animation: setup-settle linear both; animation-timeline: --setup;
+      animation-range: contain calc((var(--i) - .3) / var(--steps) * 100%) contain calc((var(--i) + .4) / var(--steps) * 100%);
+    }
+    .setup-step:not(:first-child) .setup-copy {
+      animation: setup-in linear both; animation-timeline: --setup;
+      animation-range: contain calc((var(--i) - .06) / var(--steps) * 100%) contain calc((var(--i) + .14) / var(--steps) * 100%);
+    }
+    .setup-step:not(:last-child) .setup-copy > * {
+      animation: setup-out linear both; animation-timeline: --setup;
+      animation-range: contain calc((var(--i) + .74) / var(--steps) * 100%) contain calc((var(--i) + .92) / var(--steps) * 100%);
+    }
+    .setup-rail { position: absolute; inset-block-end: var(--s-6); inset-inline: 0; display: flex; gap: var(--s-2); }
+    .setup-rail span { position: relative; flex: 1; block-size: 2px; background: color-mix(in srgb, var(--fg) 24%, transparent); }
+    .setup-rail span::after {
+      content: ""; position: absolute; inset: 0; background: var(--fg); transform-origin: var(--origin);
+      animation: setup-fill linear both; animation-timeline: --setup;
+      animation-range: contain calc(var(--i) / var(--steps) * 100%) contain calc((var(--i) + 1) / var(--steps) * 100%);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 1024px) {
+    .setup-step { grid-template: minmax(0, 1fr) / repeat(12, minmax(0, 1fr)); align-items: center; }
+    .setup-photo { grid-column: 1 / span 6; }
+    .setup-copy { grid-column: 8 / span 5; min-block-size: 0; }
+    .setup-rail { inset-inline: calc((100% + var(--grid-gap)) / 12 * 7) 0; }
+  }
+}
+@keyframes setup-wipe { from { clip-path: inset(100% 0 0 round var(--r-card)); } to { clip-path: inset(0 round var(--r-card)); } }
+@keyframes setup-settle { from { transform: scale(1.25); } }
+@keyframes setup-in { from { opacity: 0; transform: translateY(var(--s-16)); } }
+@keyframes setup-out { to { opacity: 0; transform: translateY(calc(-1 * var(--s-12))); } }
+@keyframes setup-fill { from { transform: scaleX(0); } }
+
+@media print {
+  body[data-tone] { background: none; }
+  body[data-tone] .tone { --tone: 0; }
+  body[data-tone] .public > * { opacity: 1 !important; }
+}

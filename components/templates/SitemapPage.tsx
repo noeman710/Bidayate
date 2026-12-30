@@ -1,5 +1,5 @@
 import { sitemapRoute, title, type Locale } from "@/content/routes";
-import type { Post } from "@/lib/demo-types";
+import type { Post } from "@/lib/backend/types";
 import { sitemapDirectory } from "@/lib/sitemap";
 import { text } from "@/messages/site";
 import { PageHero } from "../sections/PageHero";

@@ -13,5 +13,5 @@ export const sitemapCopy = {
   lostLead: ["The page you’re looking for is unavailable. Let’s get you back on track.", "الصفحة التي تبحث عنها غير متاحة. لنعد بك إلى المسار الصحيح.", "La page que vous cherchez n’est pas disponible. Remettons-nous sur la bonne voie.", "La página que buscas no está disponible. Te ayudamos a retomar el camino."],
   lostHome: ["Back to home", "العودة إلى الرئيسية", "Retour à l’accueil", "Volver al inicio"],
   lostSitemap: ["Explore sitemap", "تصفح خريطة الموقع", "Consulter le plan du site", "Consultar el mapa del sitio"],
-  lostAlt: ["Winding road through coastal hills beside the sea", "طريق متعرج عبر تلال ساحلية بجانب البحر", "Route sinueuse à travers des collines côtières au bord de la mer", "Carretera sinuosa entre colinas costeras junto al mar"],
+  lostAlt: ["Road curving across a desert plain toward mountains", "طريق ينعطف عبر سهل صحراوي نحو الجبال", "Route traversant une plaine désertique vers des montagnes", "Carretera que cruza una llanura desértica hacia las montañas"],
 } satisfies Record<string, Text>;

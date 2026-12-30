@@ -102,7 +102,6 @@
 .dial-controls [data-dial-step="-1"] { --nudge: -3px; }
 .dial-controls [data-dial-step="1"] { --nudge: 3px; }
 .dial-controls .action:focus-visible .glyph { translate: 0 var(--nudge); }
-.dial-controls .action:active .action-surface { scale: .94; }
 
 /* Explore */
 .dial-explore {

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fillContact, choose, control, hasValue, switchLanguage } from "./helpers";
 import { href, locales, prefix } from "../content/routes";
 import { registry } from "../content/registry";
-import manifest from "../bidayate-kit/routes.json";
+import manifest from "./routes.json";
 
 const next = (page: Page) => page.locator('main form button[type="submit"]').click();
 
@@ -12,7 +12,7 @@ for (const locale of locales) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(home);
     for (const { route: id } of registry) {
-      const link = page.locator(`.service-photo[href="${href(locale, id)}"]`);
+      const link = page.locator(`.service-row[href="${href(locale, id)}"]`);
       await link.click();
       await expect(page).toHaveURL(href(locale, id));
       await page.goBack();
@@ -64,7 +64,7 @@ test("header menus transfer focus; family role reaches both consultation actions
   await next(page);
   await page.locator("[name=destination]").fill("canad");
   await page.locator('[data-option="ca"]').click();
-  await choose(control(page, "visa"), "no");
+  await choose(control(page, "timing"), "quarter");
   await next(page);
   await hasValue(control(page, "stage"), "admitted");
 });
@@ -79,7 +79,7 @@ test("Arabic touch drawer, local business, footer navigation and language contin
     await page.locator('#drawer-2 a[href="/ar/services/digitalization/"]').tap();
     await expect(page).toHaveURL("/ar/services/digitalization/");
     await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked");
-    await page.goto("/ar/services/business-creation/");
+    await page.goto("/ar/services/business/");
     await expect(page.locator("main h1")).toHaveText("هذه الصفحة غير مدرجة حالياً");
     await page.goto("/ar/services/digitalization/");
     await page.locator(".closing .action").tap();
@@ -93,7 +93,7 @@ test("Arabic touch drawer, local business, footer navigation and language contin
     await hasValue(control(page, "category"), "digital");
     await hasValue(control(page, "stage"), "paper");
     await page.goto("/ar/");
-    await page.locator(".service-photo[data-service='travel']").tap();
+    await page.locator(".service-row[data-service='travel']").tap();
     await expect(page).toHaveURL("/ar/services/visas/");
     await page.locator('footer a[href="/ar/blog/"]').tap();
     await expect(page).toHaveURL("/ar/blog/");
@@ -119,13 +119,13 @@ test("stable sticky header, overflow menu and reduced motion at a 200% equivalen
   await page.locator(".mast .language").focus();
   await expect(page.locator(".crumb-menu")).toHaveCount(0);
   await page.evaluate(() => scrollTo(0, 200));
-  expect(await page.locator(".site-header").boundingBox()).toMatchObject({ y: 0, height: 72 });
+  await expect.poll(() => page.locator(".site-header").boundingBox()).toMatchObject({ y: 6, height: 72 });
   await page.locator(".mobile-menu").click();
   await page.keyboard.press("Escape");
   await expect(page.locator(".mobile-menu")).toBeFocused();
   await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked");
   await page.goto("/fr/");
-  const link = page.locator(".service-photo[data-service='travel']");
+  const link = page.locator(".service-row[data-service='travel']");
   await link.focus();
   const cta = page.locator(".home-hero .action");
   await cta.focus();
@@ -140,14 +140,14 @@ test("every public template has a single closing action, footer, heading and res
   test.setTimeout(240000);
   const errors = new Set<string>();
   const links = new Set<string>();
-  page.on("pageerror", e => errors.add(e.message));
-  const missing = new Set(locales.map(l => href(l, 32)));
-  page.on("console", m => {
+  page.on("pageerror", (e) => errors.add(e.message));
+  const missing = new Set(locales.map((l) => href(l, 32)));
+  page.on("console", (m) => {
     if (m.type() !== "error") return;
     if (m.text().includes("status of 404") && missing.has(new URL(m.location().url, page.url()).pathname)) return;
     errors.add(m.text().slice(0, 240));
   });
-  page.on("response", r => {
+  page.on("response", (r) => {
     if (r.status() === 404 && r.request().isNavigationRequest() && missing.has(new URL(r.url()).pathname)) return;
     if (r.status() >= 400) errors.add(`${r.status()}: ${r.url()}`);
   });
@@ -160,20 +160,21 @@ test("every public template has a single closing action, footer, heading and res
       await page.locator("[data-closing]").first().waitFor({ timeout: 6000 });
       const state = await page.evaluate(async () => {
         await document.fonts.ready;
-        const counts = ["h1", "footer", "[data-closing]", ".site-header", ".page-hero", ".crumb"]
-          .map(selector => document.querySelectorAll(selector).length);
+        const counts = ["h1", "footer", "[data-closing]", ".site-header", ".page-hero", ".crumb"].map(
+          (selector) => document.querySelectorAll(selector).length,
+        );
         const anchors = [...document.links];
-        const fragments = anchors.filter(a => a.getAttribute("href")?.startsWith("#"));
+        const fragments = anchors.filter((a) => a.getAttribute("href")?.startsWith("#"));
         return {
           counts,
-          broken: fragments.filter(a => !document.getElementById(a.hash.slice(1))).map(a => a.hash),
-          links: anchors.filter(a => !fragments.includes(a)).map(a => a.pathname),
+          broken: fragments.filter((a) => !document.getElementById(a.hash.slice(1))).map((a) => a.hash),
+          links: anchors.filter((a) => !fragments.includes(a)).map((a) => a.pathname),
         };
       });
       const inner = Number(route.id !== 1 && route.id !== 32);
       expect.soft(state.counts, path).toEqual([1, 1, 1, 1, inner, inner]);
       expect.soft(state.broken, path).toEqual([]);
-      state.links.forEach(url => links.add(url));
+      state.links.forEach((url) => links.add(url));
       for (const width of [1920, 1440, 1366, 1280, 1024, 768, 430, 390, 375, 360]) {
         await page.setViewportSize({ width, height: 900 });
         const issues = await page.evaluate(() => {
@@ -184,21 +185,28 @@ test("every public template has a single closing action, footer, heading and res
           const hero = document.querySelector(".home-hero")?.getBoundingClientRect();
           const page = hero ? document.querySelector("footer")!.getBoundingClientRect() : mast;
           const rtl = document.documentElement.dir === "rtl";
-          const start = (r: DOMRect) => rtl ? r.right : r.left;
-          const end = (r: DOMRect) => rtl ? r.left : r.right;
-          const near = (a: number, b: number, what: string) => { if (Math.abs(a - b) > 1) found.push(`${what} off by ${Math.round(a - b)}`); };
+          const start = (r: DOMRect) => (rtl ? r.right : r.left);
+          const end = (r: DOMRect) => (rtl ? r.left : r.right);
+          const near = (a: number, b: number, what: string) => {
+            if (Math.abs(a - b) > 1) found.push(`${what} off by ${Math.round(a - b)}`);
+          };
           const logo = document.querySelector(".mast .logo")!.getBoundingClientRect();
-          if (hero) { near(mast.left, hero.left, "header"); near(mast.right, hero.right, "header"); }
-          near(start(logo) + (hero ? (rtl ? -1 : 1) * logo.width * 32 / 674 : 0), start(mast), "logo");
+          if (hero) {
+            near(mast.left, hero.left, "header");
+            near(mast.right, hero.right, "header");
+          }
+          near(start(logo) + (hero ? ((rtl ? -1 : 1) * logo.width * 32) / 674 : 0), start(mast), "logo");
           near(end(document.querySelector(".mast .actions")!.getBoundingClientRect()), end(mast), "header actions");
           for (const node of document.querySelectorAll("footer, main > :not(.home-hero-track, .dial-track)")) {
             const r = node.getBoundingClientRect();
-            near(r.left, page.left, node.className); near(r.right, page.right, node.className);
+            near(r.left, page.left, node.className);
+            near(r.right, page.right, node.className);
           }
-          for (const node of document.querySelectorAll(".crumb, .page-hero h1")) near(start(node.getBoundingClientRect()), start(mast), node.tagName);
+          for (const node of document.querySelectorAll(".crumb, .page-hero h1"))
+            near(start(node.getBoundingClientRect()), start(mast), node.tagName);
           return found;
         });
-        issues.forEach(issue => errors.add(`${path} ${width}px ${issue}`));
+        issues.forEach((issue) => errors.add(`${path} ${width}px ${issue}`));
       }
     }
     const unknown = await page.request.get(prefix(locale) + "/missing-public-page/");
