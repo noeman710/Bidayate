@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { Combobox } from "@/components/ui/Combobox";
 import type { Guidance } from "@/components/ui/Field";
-import { countries } from "@/content/destinations";
+import { countryAliases } from "@/content/destinations";
 import type { Locale } from "@/content/routes";
 import { flowText } from "@/messages/flows";
 import { formText } from "@/messages/forms";
@@ -18,7 +18,7 @@ type Props = Omit<Guidance, "l"> & {
 };
 
 export function CountrySelect({ locale, caption, ...props }: Props) {
-  const english = useMemo(() => countries("en"), []);
+  const english = useMemo(() => countryAliases(), []);
   return (
     <Combobox {...props} l={locale} label={caption} aliases={english} pinFirst
       placeholder={formText(locale, "selectDestination")} searchPlaceholder={formText(locale, "searchCountry")}

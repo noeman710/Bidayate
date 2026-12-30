@@ -5,7 +5,8 @@ import { useEffect } from "react";
 import { href, type Locale } from "@/content/routes";
 import { pageTitle as title } from "@/content/registry";
 import { forgetDestination } from "../ui/Actions";
-import { footerGroups, legalLinks, officeLinks } from "@/content/site";
+import { photoSrc } from "@/content/photos";
+import { footerGroups, legalLinks } from "@/content/site";
 import { glideTo, jumpTo } from "@/lib/scroll";
 import { media, seconds } from "@/lib/motion";
 import { text } from "@/messages/site";
@@ -16,9 +17,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PageContainer } from "./Grid";
 import { Icon } from "../ui/Icon";
 
-const contactIcons = { contactOffice: "email", hours: "clock", directions: "location" } as const;
-
-const places = ["france", "spain", "united-arab-emirates"];
+const places = ["france", "spain", "united-kingdom"];
 
 function toTop() {
   document.getElementById("main")?.focus({ preventScroll: true });
@@ -57,7 +56,7 @@ export function Footer({ l, page, year }: { l: Locale; page: number; year: numbe
                 <p>{text(l, "signature")}</p>
               </div>
               <div className="foot-places" aria-hidden="true">
-                {places.map(name => <span key={name}><Image src={`/photos/destinations/${name}.jpg`} alt="" fill sizes="160px" /></span>)}
+                {places.map(name => <span key={name}><Image src={photoSrc(name)} alt="" fill sizes="160px" /></span>)}
               </div>
             </div>
             <div className="foot-columns">
@@ -75,19 +74,22 @@ export function Footer({ l, page, year }: { l: Locale; page: number; year: numbe
               <p className="foot-address">{text(l, "address")}</p>
             </div>
             <ul className="foot-contact" aria-label={text(l, "visit")}>
-              {officeLinks.map(key => (
-                <li key={key}>
-                  <AnimatedTextLink href={href(l, 27) + (key === "contactOffice" ? "" : `#${key}`)} leading={<Icon name={contactIcons[key]} size={18} />}>
-                    {text(l, key)}
-                  </AnimatedTextLink>
-                </li>
-              ))}
+              <li>
+                <AnimatedTextLink href={href(l, 28)} leading={<Icon name="send" size={18} />}>
+                  {title(l, 28)}
+                </AnimatedTextLink>
+              </li>
+              <li>
+                <AnimatedTextLink href={href(l, 25)} leading={<Icon name="question" size={18} />}>
+                  {title(l, 25)}
+                </AnimatedTextLink>
+              </li>
             </ul>
           </div>
         </div>
       )}
       <div className="foot-utility">
-        <small><bdi>© {year} Bidayate</bdi></small>
+        <small><bdi>© {year} Bidayate. {text(l, "rights")}</bdi></small>
         <div>{legalLinks.map(link)}<LanguageSwitcher l={l} place="footer" /><IconButton icon="upward" label={text(l, "backToTop")} onClick={toTop} /></div>
       </div>
     </PageContainer>

@@ -18,6 +18,9 @@ import {AnimatedTextLink} from '../ui/AnimatedTextLink'
 import {Decision} from './Decisions'
 
 export function Service({l,id,posts,stage}:{l:Locale;id:number;posts:Post[];stage?:string}){
+ if(isHidden(id))return <>
+ <PageHero l={l} id={id} heading={text(l,'unavailableTitle')} lead={text(l,'unavailableLead')}><div className="actions"><SharedConsult l={l} showArrow/><AnimatedTextLink className="jump" variant="emphasis" href={href(l,2)}>{title(l,2)}</AnimatedTextLink></div></PageHero>
+ </>
  const category=categoryByRoute(id)
  const heading=category?translate(l,category.heading):title(l,id)
  const intro=category&&translate(l,category.description)
@@ -26,7 +29,7 @@ export function Service({l,id,posts,stage}:{l:Locale;id:number;posts:Post[];stag
  const entry=<div className="actions"><SharedConsult l={l} intent={intent} showArrow/><AnimatedTextLink className="jump" variant="emphasis" href={href(l,other)}>{title(l,other)}</AnimatedTextLink></div>
  if(groups[id])return <>
  <PageHero l={l} id={id} heading={heading} lead={intro??text(l,id===4?'adminIntro':'businessIntro')}>{entry}</PageHero>
- {category?<Offers l={l} id={category.id}/>:<IndexSection l={l} heading={text(l,'popular')} ids={groups[id]}/>}
+ {category?<Offers l={l} id={category.id}/>:<IndexSection l={l} heading={text(l,id===4?'start':'popular')} ids={groups[id]}/>}
  {category?.travels&&<DestinationsSection l={l}/>}
  <HowItWorksSection l={l} intent={intent}/>
  {category?<BlogPreviewSection l={l} posts={posts.filter(p=>groups[id].includes(p.service))} chosen="blogTitle"/>:<Related l={l} ids={[...related[id],27]}/>}

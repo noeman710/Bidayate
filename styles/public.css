@@ -235,3 +235,7 @@ main.public:focus { outline: none; }
 
 .share { display: grid; gap: var(--s-4); justify-items: start; }
 .share-fallback { inline-size: 100%; }
+
+#menu-17 .mega-links { gap: var(--s-1); }
+#menu-17 .mega-links .text-link { font-size: clamp(23px, 1.95vw, 30px); }
+#drawer-17 .overview { margin-block-start: var(--s-3); }

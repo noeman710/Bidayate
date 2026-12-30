@@ -17,23 +17,23 @@ const copy = {
   faqSearchLabel: ["Search questions", "البحث في الأسئلة", "Rechercher une question", "Buscar preguntas"],
 
   // Text placeholders
-  namePlaceholder: ["e.g. Salma El Amrani", "مثال: سلمى العمراني", "Ex. : Salma El Amrani", "Ej.: Salma El Amrani"],
-  emailPlaceholder: ["salma@example.com", "salma@example.com", "salma@example.com", "salma@example.com"],
-  phonePlaceholder: ["+212 6XX XXX XXX", "+212 6XX XXX XXX", "+212 6XX XXX XXX", "+212 6XX XXX XXX"],
+  namePlaceholder: ["Enter your full name", "أدخل اسمك الكامل", "Saisissez votre nom complet", "Escribe tu nombre completo"],
+  emailPlaceholder: ["name@example.com", "name@example.com", "name@example.com", "name@example.com"],
+  phonePlaceholder: ["Enter your phone number", "أدخل رقم هاتفك", "Saisissez votre numéro de téléphone", "Introduce tu número de teléfono"],
   locationPlaceholder: ["e.g. Laayoune", "مثال: العيون", "Ex. : Laâyoune", "Ej.: El Aaiún"],
   toolsPlaceholder: ["e.g. Spreadsheets and email", "مثال: جداول البيانات والبريد الإلكتروني", "Ex. : tableurs et e-mail", "Ej.: hojas de cálculo y correo"],
-  blogSearch: ["Search articles…", "ابحث عن مقال…", "Rechercher un article…", "Buscar artículos…"],
-  faqSearch: ["Search questions…", "ابحث عن سؤال…", "Rechercher une question…", "Buscar preguntas…"],
+  blogSearch: ["Search articles", "ابحث في المقالات", "Rechercher des articles", "Buscar artículos"],
+  faqSearch: ["Search questions", "ابحث في الأسئلة", "Rechercher une question", "Buscar preguntas"],
 
   // Select placeholders
-  selectLanguage: ["Select your preferred language", "اختر لغتك المفضلة", "Choisissez votre langue", "Elige tu idioma preferido"],
+  selectLanguage: ["Choose a language", "اختر لغة", "Choisissez une langue", "Elige un idioma"],
   selectCategory: ["Select the service you need", "اختر الخدمة التي تحتاجها", "Choisissez le service souhaité", "Elige el servicio que necesitas"],
   selectVisaType: ["Select a visa type", "اختر نوع التأشيرة", "Choisissez un type de visa", "Elige un tipo de visado"],
-  selectDestination: ["Select your destination", "اختر وجهتك", "Choisissez votre destination", "Elige tu destino"],
+  selectDestination: ["Choose a country", "اختر بلداً", "Choisissez un pays", "Elige un país"],
   searchCountry: ["Search for a country…", "ابحث عن دولة", "Rechercher un pays…", "Busca un país…"],
   selectVisa: ["Select yes, no or not sure", "اختر نعم أو لا أو لا أعرف", "Choisissez oui, non ou je ne sais pas", "Elige sí, no o no lo sé"],
   selectGoal: ["Select your reason for living there", "اختر سبب إقامتك هناك", "Choisissez le motif de votre séjour", "Elige el motivo de tu residencia"],
-  selectProfile: ["Select your current situation", "اختر وضعك الحالي", "Choisissez votre situation actuelle", "Elige tu situación actual"],
+  selectProfile: ["Choose your status", "اختر وضعك", "Choisissez votre situation", "Elige tu situación"],
   selectProfileHelper: ["Select their current situation", "اختر وضعه الحالي", "Choisissez sa situation actuelle", "Elige su situación actual"],
   selectAssistance: ["Select the type of assistance", "اختر نوع المساعدة", "Choisissez le type d’assistance", "Elige el tipo de asistencia"],
   selectStage: ["Select the stage you’re at", "اختر المرحلة التي وصلت إليها", "Choisissez l’étape où vous en êtes", "Elige la etapa en la que estás"],
@@ -72,15 +72,15 @@ const copy = {
   toolsHint: ["Name the tools only. Never share passwords.", "اذكر أسماء الأدوات فقط ولا تشارك كلمات المرور أبدًا.", "Indiquez seulement le nom des outils, jamais de mot de passe.", "Indica solo el nombre de las herramientas. Nunca compartas contraseñas."],
 
   // Step introductions that depend on earlier answers
-  stepContact: ["How can the office reach you?", "كيف يمكن للمكتب التواصل معك؟", "Comment le bureau peut-il vous joindre ?", "¿Cómo podemos contactar contigo?"],
-  stepProject: ["Tell us about your plans. You can change any selection.", "أخبرنا عن خططك. يمكنك تغيير أي اختيار.", "Parlez-nous de votre projet. Vous pouvez modifier chaque choix.", "Cuéntanos tus planes. Puedes cambiar cualquier opción."],
-  stepProfileHelper: ["Tell us a little about the person you’re helping.", "أخبرنا قليلًا عن الشخص الذي تساعده.", "Parlez-nous un peu de la personne que vous aidez.", "Cuéntanos un poco sobre la persona a la que ayudas."],
-  stepProfileSelf: ["Tell us a little about your current situation.", "أخبرنا قليلًا عن وضعك الحالي.", "Parlez-nous un peu de votre situation actuelle.", "Cuéntanos un poco sobre tu situación actual."],
+  stepContact: ["Share your contact details and preferred language so we can get in touch about your request.", "شارك بيانات التواصل واللغة المفضلة حتى نتمكن من التواصل معك بشأن طلبك.", "Indiquez vos coordonnées et la langue souhaitée pour que nous puissions vous recontacter au sujet de votre demande.", "Comparte tus datos de contacto y el idioma preferido para que podamos ponernos en contacto sobre tu solicitud."],
+  stepProject: ["Choose your destination and the type of assistance you need. If you are unsure, select the option that best describes your situation.", "اختر وجهتك ونوع المساعدة التي تحتاجها. إذا لم تكن متأكداً، فاختر الخيار الأقرب لوضعك.", "Choisissez votre destination et le type d’aide dont vous avez besoin. En cas d’hésitation, sélectionnez l’option la plus proche de votre situation.", "Elige tu destino y el tipo de ayuda que necesitas. Si tienes dudas, selecciona la opción que mejor describa tu situación."],
+  stepProfileHelper: ["This helps us understand which information may be relevant to the person you’re helping.", "يساعدنا هذا على فهم المعلومات التي قد تكون ذات صلة بالشخص الذي تساعده.", "Cela nous aide à comprendre quelles informations peuvent concerner la personne que vous aidez.", "Esto nos ayuda a entender qué información puede ser relevante para la persona a la que ayudas."],
+  stepProfileSelf: ["This helps us understand which information may be relevant to your request.", "يساعدنا هذا على فهم المعلومات التي قد تكون ذات صلة بطلبك.", "Cela nous aide à comprendre quelles informations peuvent concerner votre demande.", "Esto nos ayuda a entender qué información puede ser relevante para tu solicitud."],
   stepProfileDigital: ["Tell us about your situation and the task you need help with.", "أخبرنا عن وضعك والمهمة التي تحتاج فيها إلى المساعدة.", "Parlez-nous de votre situation et de la tâche à accomplir.", "Cuéntanos tu situación y la tarea en la que necesitas ayuda."],
 
   // Long answers by context
-  notesPlaceholder: ["Tell us about your situation…", "أخبرنا المزيد عن وضعك", "Parlez-nous de votre situation…", "Cuéntanos más sobre tu situación…"],
-  notesHint: ["Share anything that could help us understand your request.", "شاركنا أي معلومة قد تساعدنا على فهم طلبك.", "Partagez tout ce qui peut nous aider à comprendre votre demande.", "Comparte cualquier cosa que nos ayude a entender tu solicitud."],
+  notesPlaceholder: ["Tell us about your situation or any questions you would like to discuss.", "أخبرنا عن وضعك أو أي أسئلة تود مناقشتها.", "Parlez-nous de votre situation ou des questions que vous souhaitez aborder.", "Cuéntanos tu situación o las preguntas que quieras comentar."],
+  notesHint: ["Please avoid sharing sensitive personal or financial details here.", "تجنّب مشاركة تفاصيل شخصية أو مالية حساسة هنا.", "Évitez d’indiquer ici des informations personnelles ou financières sensibles.", "Evita compartir aquí datos personales o financieros sensibles."],
   notesStudyPlaceholder: ["e.g. I’ve applied to a master’s program starting in September…", "مثال: تقدمت بطلب لماجستير يبدأ في سبتمبر…", "Ex. : j’ai postulé à un master qui commence en septembre…", "Ej.: he solicitado plaza en un máster que empieza en septiembre…"],
   notesStudyHint: ["Tell us about the study plans, such as the course and when it starts.", "أخبرنا عن خطط الدراسة، مثل التخصص وموعد البدء.", "Parlez-nous du projet d’études : la formation et sa date de début.", "Cuéntanos los planes de estudio, como el programa y cuándo empieza."],
   notesWorkPlaceholder: ["e.g. I have a job offer that starts in March…", "مثال: لدي عرض عمل يبدأ في مارس…", "Ex. : j’ai une offre d’emploi qui débute en mars…", "Ej.: tengo una oferta de trabajo que empieza en marzo…"],
@@ -106,10 +106,10 @@ const copy = {
 
   // Validation
   needRole: ["Tell us who this form is for to continue.", "حدد لمن هذا النموذج للمتابعة.", "Indiquez pour qui est ce formulaire pour continuer.", "Indica para quién es este formulario para continuar."],
-  needName: ["Enter your full name to continue.", "أدخل اسمك الكامل للمتابعة.", "Saisissez votre nom complet pour continuer.", "Escribe tu nombre completo para continuar."],
-  needEmail: ["Enter your email address to continue.", "أدخل بريدك الإلكتروني للمتابعة.", "Saisissez votre adresse e-mail pour continuer.", "Introduce tu correo electrónico para continuar."],
-  needPhone: ["Enter your phone number to continue.", "أدخل رقم هاتفك للمتابعة.", "Saisissez votre numéro de téléphone pour continuer.", "Introduce tu número de teléfono para continuar."],
-  needLanguage: ["Select your preferred language to continue.", "اختر لغتك المفضلة للمتابعة.", "Choisissez votre langue pour continuer.", "Elige tu idioma preferido para continuar."],
+  needName: ["Enter your full name.", "أدخل اسمك الكامل.", "Saisissez votre nom complet.", "Escribe tu nombre completo."],
+  needEmail: ["Enter your email address.", "أدخل بريدك الإلكتروني.", "Saisissez votre adresse e-mail.", "Introduce tu correo electrónico."],
+  needPhone: ["Enter your phone number.", "أدخل رقم هاتفك.", "Saisissez votre numéro de téléphone.", "Introduce tu número de teléfono."],
+  needLanguage: ["Choose your preferred language.", "اختر لغتك المفضلة.", "Choisissez votre langue préférée.", "Elige tu idioma preferido."],
   needCategory: ["Select the service you need to continue.", "اختر الخدمة التي تحتاجها للمتابعة.", "Choisissez le service souhaité pour continuer.", "Elige el servicio que necesitas para continuar."],
   needVisaType: ["Select a visa type to continue.", "اختر نوع التأشيرة للمتابعة.", "Choisissez un type de visa pour continuer.", "Elige un tipo de visado para continuar."],
   needDestination: ["Select your destination to continue.", "اختر وجهتك للمتابعة.", "Choisissez votre destination pour continuer.", "Elige tu destino para continuar."],
@@ -119,7 +119,7 @@ const copy = {
   needAssistance: ["Select the type of assistance to continue.", "اختر نوع المساعدة للمتابعة.", "Choisissez le type d’assistance pour continuer.", "Elige el tipo de asistencia para continuar."],
   needRelative: ["Select the relationship to continue.", "اختر صلة القرابة للمتابعة.", "Choisissez le lien de parenté pour continuer.", "Elige el parentesco para continuar."],
   needStage: ["Select the answer that best fits your situation to continue.", "اختر الإجابة الأنسب لوضعك للمتابعة.", "Choisissez la réponse la plus adaptée pour continuer.", "Elige la respuesta que mejor encaje para continuar."],
-  needConsent: ["Check this box to agree before sending your request.", "حدد هذا المربع للموافقة قبل إرسال طلبك.", "Cochez cette case pour donner votre accord avant l’envoi.", "Marca esta casilla para aceptar antes de enviar tu solicitud."],
+  needConsent: ["Please read the Privacy Policy and confirm your consent.", "يرجى قراءة سياسة الخصوصية وتأكيد موافقتك.", "Veuillez lire la Politique de confidentialité et confirmer votre accord.", "Lee la Política de privacidad y confirma tu consentimiento."],
   tooLong: ["Shorten this answer to {max} characters or fewer.", "اختصر هذه الإجابة إلى {max} حرفًا أو أقل.", "Raccourcissez cette réponse à {max} caractères maximum.", "Acorta esta respuesta a {max} caracteres como máximo."],
 } satisfies Record<string, Text>;
 

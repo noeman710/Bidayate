@@ -60,7 +60,7 @@ export default async function Inbox({ searchParams }: { searchParams: Query }) {
   return (
     <Workspace role={role} area="inbox" notice={(await searchParams).notice}>
       <Filters values={filters} />
-      <Records labels={[ui.name, ui.purpose, ui.language, ui.date, ui.status]} rows={rows} />
+      {rows.length ? <Records labels={[ui.name, ui.purpose, ui.language, ui.date, ui.status]} rows={rows} /> : <div className="staff-empty"><h2>{filters ? ui.noRecords : ui.emptyInbox}</h2>{!filters && <p>{ui.emptyInboxLead}</p>}</div>}
       <p>{ui.time}</p>
     </Workspace>
   );

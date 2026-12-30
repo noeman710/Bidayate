@@ -82,7 +82,9 @@ test("validates the current step, preserves admission on retry and clears the dr
   await expect(field(page, "consent")).toBeFocused();
   await field(page, "notes").fill("Demo admission question");
   await field(page, "consent").check();
-  await page.getByRole("checkbox", { name: intake.en.simulate }).check();
+  await page.route("**/api/consultation/", async route => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false }) });
+  }, { times: 1 });
   const responses: number[] = [];
   const ids: string[] = [];
   page.on("response", response => {
@@ -103,7 +105,7 @@ test("validates the current step, preserves admission on retry and clears the dr
   expect(await saved(page)).toBeNull();
   await page.reload();
   await expect(page.locator("main h1")).toHaveText(intake.en.received);
-  for (const path of ["/checklists/", "/faq/", "/contact/", "/"]) {
+  for (const path of ["/", "/resources/"]) {
     await expect(page.locator(`main section a[href="${path}"]`).first()).toBeVisible();
   }
 });

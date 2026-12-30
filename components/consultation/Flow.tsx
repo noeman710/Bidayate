@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Checkbox, Steps } from "@/components/ui/Choice";
+import { Steps } from "@/components/ui/Choice";
 import { Notice } from "@/components/ui/Notice";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
-import { href, slugOf, title, type Locale } from "@/content/routes";
+import { href, title, type Locale } from "@/content/routes";
 import { PageHero } from "@/components/sections/PageHero";
 import { AnimatedTextLink } from "@/components/ui/AnimatedTextLink";
 import { duration } from "@/lib/motion";
@@ -92,7 +92,6 @@ function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Dr
   const [current, setCurrent] = useState(entry);
   const { step, fields, id } = current;
   const [errors, setErrors] = useState<Errors>({});
-  const [simulate, setSimulate] = useState(false);
   const [status, setStatus] = useState<"ready" | "sending" | "failed">("ready");
   const [motion, setMotion] = useState<"forward" | "back">();
   const pending = useRef<AbortController | null>(null);
@@ -162,12 +161,11 @@ function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Dr
     const controller = new AbortController();
     pending.current = controller;
     setStatus("sending");
-    setSimulate(false);
     try {
       const response = await fetch("/api/consultation/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, fields: project(fields), simulateFailure: simulate }),
+        body: JSON.stringify({ id, fields: project(fields) }),
         signal: controller.signal,
       });
       if (!response.ok || !(await response.json()).ok) throw new Error();
@@ -196,9 +194,6 @@ function RequestForm({ locale, lists, entry, reset, moved }: Props & { entry: Dr
         <p>{stepIntro(locale, step, fields)}</p>
         <fieldset className={styles.body} disabled={busy}>
         <Fields locale={locale} fields={fields} errors={errors} update={update} check={check} edit={go} step={step} />
-        {step === 3 && (
-          <Checkbox className={styles.simulate} checked={simulate} onChange={setSimulate}>{text.simulate}</Checkbox>
-        )}
         </fieldset>
         {status === "failed" && (
           <Notice tone="error" className={styles.alert}>
@@ -253,12 +248,14 @@ export function Receipt({ locale, lists }: Props) {
         {success && <p>{text.after}</p>}
       {success !== null && (
         <div className="actions" data-closing="receipt">
-          <Button showArrow href={typeof receipt === "number" ? href(locale, 24, slugOf(receipt)) : href(locale, success ? 23 : 28)}>
-            {success ? text.prepare : title(locale, 28)}
+          <Button showArrow href={href(locale, success ? 1 : 28)}>
+            {success ? copy(locale, "lostHome") : title(locale, 28)}
           </Button>
-          <Button variant="secondary" href={href(locale, success ? 25 : 1)}>
-            {title(locale, success ? 25 : 1)}
-          </Button>
+          {success && (
+            <Button variant="secondary" href={href(locale, 19)}>
+              {text.prepare}
+            </Button>
+          )}
         </div>
       )}
       {success && (

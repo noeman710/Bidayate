@@ -1,10 +1,11 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { cardLead, cardPhoto } from "@/content/pages";
-import { categoryByRoute, pageTitle } from "@/content/registry";
+import { photoFocus, photoSrc } from "@/content/photos";
+import { categoryByRoute, isHidden, pageTitle } from "@/content/registry";
 import { href, translate, type Locale } from "@/content/routes";
 import { service } from "@/content/services";
-import { contacts, text } from "@/messages/site";
+import { text } from "@/messages/site";
 import { ResponsiveGrid, SectionWrapper } from "../../layout/Grid";
 import { TileLink } from "../../ui/Actions";
 import { AnimatedTextLink } from "../../ui/AnimatedTextLink";
@@ -38,7 +39,7 @@ export function Tiles({ l, items, tall = false }: { l: Locale; items: Tile[]; ta
       {items.map(item => (
         <li key={item.href}>
           <TileLink l={l} href={item.href} className="tile">
-            <span className="tile-media"><Image src={`/photos/${item.image}.jpg`} alt={item.alt ?? ""} fill sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 640px" /></span>
+            <span className="tile-media"><Image src={photoSrc(item.image)} alt={item.alt ?? ""} fill sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 640px" style={{ objectPosition: photoFocus(item.image) }} /></span>
             <span className="tile-copy">
               <span className="tile-name" role="heading" aria-level={3}>{item.name}</span>
               {item.detail && <span className="tile-detail">{item.detail}</span>}
@@ -62,12 +63,12 @@ export function TileSection({ l, heading, items, id = "tiles-title", tall }: { l
 }
 
 export const Related = ({ l, ids }: { l: Locale; ids: readonly number[] }) =>
-  <TileSection l={l} id="related-title" heading={text(l, "related")} items={[...new Set(ids)].map(id => tileFor(l, id))} />;
+  <TileSection l={l} id="related-title" heading={text(l, "related")} items={[...new Set(ids)].filter(id => !isHidden(id)).map(id => tileFor(l, id))} />;
 
 /** The Home directory applied to other pages. */
 export function IndexSection({ l, heading, lead, ids, destination }: { l: Locale; heading: string; lead?: string; ids: readonly number[]; destination?: string }) {
   const items = ids.map(id => ({
-    id: String(id), name: pageTitle(l, id), image: `/photos/${cardPhoto(id)}.jpg`, focus: "50% 35%", href: href(l, id),
+    id: String(id), name: pageTitle(l, id), image: photoSrc(cardPhoto(id)), focus: photoFocus(cardPhoto(id)), href: href(l, id),
     carry: destination && `${id}:${destination}`,
   }));
   return (
@@ -136,19 +137,17 @@ export function ContactSection({ l, children }: { l: Locale; children: ReactNode
       <div className="contact-office" data-theme="dark">
         <span className="badge-icon"><Icon name="location" size={28} /></span>
         <div className="copy">
-          <p>{text(l, "visit")}</p>
+          <p>{text(l, "contactOfficeTitle")}</p>
           <h2 id="contact-title">{text(l, "address")}</h2>
-          <p id="contact-status">{text(l, "pending")}</p>
+          <p id="contact-status">{text(l, "contactHelp")}</p>
           {children}
         </div>
       </div>
-      <ul className="contact-cards" aria-describedby="contact-status">
-        {contacts.map(([key, icon]) => (
-          <li key={key} id={key}>
-            <span className="badge-icon"><Icon name={icon} size={26} /></span>
-            <div><h3>{text(l, key)}</h3><p>{text(l, "pending")}</p></div>
-          </li>
-        ))}
+      <ul className="contact-cards">
+        <li>
+          <span className="badge-icon"><Icon name="document" size={26} /></span>
+          <div><h3>{text(l, "contactNeedTitle")}</h3><p>{text(l, "contactHelp")}</p></div>
+        </li>
       </ul>
     </SectionWrapper>
   );

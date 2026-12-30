@@ -9,6 +9,7 @@ import {Consult} from '../ui/Actions'
 import {Button} from '../ui/Button'
 import {HowItWorksSection} from './process/HowItWorksSection'
 import {HomeHero} from './hero/HomeHero'
+import {HomeServices} from "./HomeServices"
 import {AnimatedTextLink} from '../ui/AnimatedTextLink'
 import {BlogPreviewSection} from './blog/BlogPreviewSection'
 import {FaqSection} from './FaqSection'
@@ -22,7 +23,7 @@ const jump=(l:Locale,id:number)=><AnimatedTextLink className="jump" variant="emp
 export function Home({l,posts}:Local&{posts:Post[]}){
  return <>
  <HomeHero l={l}/>
- <ServiceDialSection l={l}/>
+ <HomeServices l={l}/>
  <DestinationsSection l={l}/>
  <HowItWorksSection l={l}/>
  <AboutSection l={l}/>
@@ -37,8 +38,8 @@ export function Overview({l,id,posts}:Local&{id:number;posts:Post[]}){
  const intent={destination:place.id}
  const guides=posts.filter(p=>place.services.includes(p.service)).sort((x,y)=>Number(place.articles.includes(y.slug))-Number(place.articles.includes(x.slug)))
  return <>
- <PageHero {...base} lead={text(l,place.lead)}><div className="actions"><Consult l={l} intent={intent} showArrow/>{jump(l,23)}</div></PageHero>
- <IndexSection l={l} heading={text(l,'popular')} lead={text(l,'destinationsWorldwide')} ids={place.services} destination={place.id}/>
+ <PageHero {...base} heading={text(l,'spain')} lead={text(l,place.lead)}><div className="actions"><Consult l={l} intent={intent} showArrow/>{jump(l,23)}</div></PageHero>
+ <IndexSection l={l} heading={text(l,'spainSection')} lead={text(l,'spainBody')} ids={place.services} destination={place.id}/>
  <HowItWorksSection l={l} intent={intent}/>
  <BlogPreviewSection l={l} posts={guides} chosen="blogTitle"/>
  <Related l={l} ids={related[id]??[]}/>
@@ -48,17 +49,19 @@ export function Overview({l,id,posts}:Local&{id:number;posts:Post[]}){
  const more=legacyServices.filter(item=>item.published).map(item=>item.route)
  switch(id){
  case 2:return <>
- <PageHero {...base} lead={text(l,'servicesIntro')}>
- <div className="actions"><Consult l={l} intent={{purpose:'unsure'}} label="choose" showArrow/>{jump(l,27)}</div>
+ <PageHero {...base} heading={text(l,'servicesTitle')} lead={text(l,'servicesLead')}>
+ <div className="actions"><Consult l={l} intent={{purpose:'unsure'}} showArrow/>{jump(l,27)}</div>
  </PageHero>
  <CategoryShowcase l={l}/>
  <TileSection l={l} heading={text(l,'moreServices')} items={more.map(n=>tileFor(l,n))}/>
  <HowItWorksSection l={l}/>
- <AboutSection l={l}/>
+ <Invite heading={text(l,'unsureService')} lead={text(l,'unsureServiceLead')}>
+ <Consult l={l} showArrow/>
+ </Invite>
  <FaqSection l={l} keys={['services','prepare','unsure','helper']}/>
  </>
  case 17:return <>
- <PageHero {...base} heading={text(l,'destinationsTitle')} lead={text(l,'destinationsLead')}><div className="actions"><Consult l={l} showArrow/>{jump(l,3)}</div></PageHero>
+ <PageHero {...base} heading={text(l,'exploreDestinations')} lead={text(l,'destinationsLead')}><div className="actions"><Consult l={l} showArrow/>{jump(l,3)}</div></PageHero>
  <DestinationsSection l={l} index/>
  {destinations.slice(0,1).map(item=><Spotlight key={item.id} heading={title(l,item.route)} lead={text(l,item.lead)} image={item.preview}>
  <div className="actions"><Button href={href(l,item.route)} showArrow>{text(l,item.action)}</Button></div></Spotlight>)}
@@ -70,7 +73,7 @@ export function Overview({l,id,posts}:Local&{id:number;posts:Post[]}){
  <FaqSection l={l} keys={['services','prepare','approval','language']}/>
  </>
  case 19:return <>
- <PageHero {...base} lead={text(l,'guideLead')}><div className="actions"><Button href={href(l,20)} showArrow>{text(l,'menuResourcesAction')}</Button>{jump(l,23)}</div></PageHero>
+ <PageHero {...base} heading={text(l,'resourcesTitle')} lead={text(l,'guideLead')}><div className="actions"><Button href={href(l,20)} showArrow>{text(l,'menuResourcesAction')}</Button>{jump(l,23)}</div></PageHero>
  <TileSection l={l} tall heading={text(l,'guides')} items={groups[19].map(n=>tileFor(l,n))}/>
  <BlogPreviewSection l={l} posts={posts.filter(p=>!isHidden(p.service))}/>
  <Invite heading={text(l,'prepare')} lead={text(l,'a1')}>
@@ -80,14 +83,14 @@ export function Overview({l,id,posts}:Local&{id:number;posts:Post[]}){
  <FaqSection l={l} keys={['services','prepare','next','unsure']}/>
  </>
  case 26:return <>
- <PageHero {...base} lead={text(l,'office')}><div className="actions"><Consult l={l} showArrow/>{jump(l,27)}</div></PageHero>
- <AboutSection l={l} own={{heading:text(l,'priorities'),lead:text(l,'approach'),action:<AnimatedTextLink className="jump" variant="emphasis" href={href(l,2)}>{text(l,'explore')}</AnimatedTextLink>}}/>
+ <PageHero {...base} heading={text(l,'aboutTitle')} lead={text(l,'aboutLead')}><div className="actions"><Consult l={l} showArrow/>{jump(l,27)}</div></PageHero>
+ <AboutSection l={l} own={{heading:text(l,'aboutWho'),lead:text(l,'aboutWhoText'),action:<AnimatedTextLink className="jump" variant="emphasis" href={href(l,2)}>{text(l,'explore')}</AnimatedTextLink>}}/>
  <ServiceDialSection l={l}/>
  <HowItWorksSection l={l}/>
  <FaqSection l={l} keys={['services','approval','next','language']}/>
  </>
  case 27:return <>
- <PageHero {...base} lead={text(l,'demo')}><div className="actions"><Consult l={l} showArrow/>{jump(l,25)}</div></PageHero>
+ <PageHero {...base} heading={text(l,'contactTitle')} lead={text(l,'contactLead')}><div className="actions"><Consult l={l} showArrow/>{jump(l,25)}</div></PageHero>
  <ContactSection l={l}><Consult l={l} inverse showArrow/></ContactSection>
  <HowItWorksSection l={l}/>
  <FaqSection l={l} keys={['next','appointment','helper','language']}/>

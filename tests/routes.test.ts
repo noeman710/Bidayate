@@ -10,8 +10,9 @@ import {change,groups as fields,initialFields,project,validate} from '@/lib/inta
 
 for(const l of locales){
  test(`${l} registry, metadata and content`,()=>{
+  const published=seedPosts.map(post=>({...post,published:true}))
   for(const route of manifest.publicRoutes){
-   const page=resolve((prefix(l)+route.example).split('/').filter(Boolean),seedPosts)
+   const page=resolve((prefix(l)+route.example).split('/').filter(Boolean),published)
    assert.equal(page.id,route.id)
    assert.equal(page.l,l)
    assert.ok(page.heading&&page.description)

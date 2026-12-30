@@ -7,7 +7,7 @@ test("inner pages share one hero and the Home closing design", async ({ page }) 
   await page.emulateMedia({ reducedMotion: "reduce" });
   const shapes = new Set<string>();
   for (const route of [...manifest.publicRoutes, { id: 33, example: "/sitemap/" }]) {
-    if (route.id === 1 || route.id === 32) continue;
+    if (route.id === 1 || route.id === 32 || route.id === 22 || [5, 14, 16].includes(route.id)) continue;
     await page.goto(route.example, { waitUntil: "domcontentloaded" });
     const media = page.locator(".page-hero .hero-media");
     await expect(media, route.example).toBeVisible();

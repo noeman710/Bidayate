@@ -89,7 +89,7 @@ export function choices(locale: Locale, key: string, purpose?: string): Options 
       if (!service(purpose)) return;
       const options = stages(locale, Number(purpose));
       // The Morocco branch is a separate purpose (14), never a visa stage.
-      return purpose === "9" ? { spain: options.spain } : options;
+      return options;
     }
     case "role":
     case "profile":

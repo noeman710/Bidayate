@@ -19,7 +19,7 @@ for (const l of locales) {
     await expect(page.locator(".crumb [aria-current]")).toHaveText(title(l, sitemapRoute));
     await expect(page.locator(`.foot-columns a[href="${path}"]`)).toHaveAttribute("aria-current", "page");
     await expect(page.locator(".closing .action")).toHaveAttribute("href", href(l, 28));
-    await expect(page.locator(".closing .action")).toContainText(text(l, "processStart"));
+    await expect(page.locator(".closing .action")).toContainText(title(l, 28));
 
     const urls = await page.locator(".sitemap-group ul a").evaluateAll(all => all.map(a => a.getAttribute("href")!));
     expect(urls.length).toBeGreaterThan(20);

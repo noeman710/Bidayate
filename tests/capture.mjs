@@ -128,7 +128,7 @@ async function recordings() {
     await page.mouse.down(); await pause(400);
     await page.mouse.move(b.x - 100, b.y, { steps: 12 });
     await page.mouse.up(); await pause();
-    await glide(page.locator("a.hero-card")); await pause();
+    await glide(page.locator(".service-photo[data-service=travel]")); await pause();
     await glide(page.locator(".mast .primary")); await pause();
     await glide(cta); await pause(400);
     await cta.click();

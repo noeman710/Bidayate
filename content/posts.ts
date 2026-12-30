@@ -1,11 +1,12 @@
 import { locales, topicIds, type Locale } from "@/content/routes";
+import { draftPosts } from "@/content/drafts";
 import type { Post } from "@/lib/demo-types";
 
 type Article = {
   slug: string;
   topic: "family" | "study" | "business" | "work" | "residence";
-  cover: "household" | "study" | "business" | "work" | "neighborhood" | "letters";
-  /** Demo publication date. */
+  cover: "family-preparation" | "student-preparation" | "business" | "work" | "residency" | "digital-documents";
+  /** Unpublished fixture date. Drafts are not shown publicly. */
   publishedAt: string;
   copy: Record<Locale, {
     title: string;
@@ -15,26 +16,26 @@ type Article = {
 };
 
 const sources: Record<Locale, string> = {
-  en: "Bidayate office, Laayoune. Demo consultation notes, not official instructions.",
-  ar: "مكتب بدايات بالعيون. ملاحظات تجريبية لتحضير الاستشارة وليست تعليمات رسمية.",
-  fr: "Cabinet Bidayate, Laâyoune. Notes de démonstration pour préparer un échange, sans valeur officielle.",
-  es: "Oficina de Bidayate en El Aaiún. Orientaciones de ejemplo para la consulta, no instrucciones oficiales.",
+  en: "Unpublished editorial fixture. Not official instructions.",
+  ar: "مسودة تحريرية غير منشورة. ليست تعليمات رسمية.",
+  fr: "Fiche éditoriale non publiée. Ce ne sont pas des consignes officielles.",
+  es: "Ficha editorial no publicada. No son instrucciones oficiales.",
 };
 
 const covers: Record<Article["cover"], Record<Locale, string>> = {
-  household: { en: "A father writing while his daughter watches", ar: "أب يكتب وابنته تتابعه", fr: "Un père écrit sous le regard de sa fille", es: "Un padre escribe mientras su hija lo observa" },
-  letters: { en: "Old letters tied with string beside a pen", ar: "رسائل قديمة مربوطة بخيط بجانب قلم", fr: "D’anciennes lettres ficelées près d’un stylo", es: "Cartas antiguas atadas con cordel junto a una pluma" },
-  study: { en: "Student life", ar: "الحياة الطلابية", fr: "Vie étudiante", es: "Vida estudiantil" },
-  business: { en: "Local business", ar: "مقاولة محلية", fr: "Entreprise locale", es: "Negocio local" },
-  work: { en: "A day at work", ar: "يوم في العمل", fr: "Une journée de travail", es: "Una jornada laboral" },
-  neighborhood: { en: "Apartment buildings along a city avenue", ar: "عمارات سكنية على امتداد شارع في المدينة", fr: "Des immeubles d’habitation le long d’une avenue", es: "Edificios de viviendas a lo largo de una avenida" },
+  "family-preparation": { en: "Family members planning together at a table", ar: "أفراد أسرة يخططون معاً حول طاولة", fr: "Des proches planifient ensemble autour d’une table", es: "Familiares planificando juntos en una mesa" },
+  "student-preparation": { en: "University applicant working at a library table", ar: "متقدمة للدراسة الجامعية تعمل على طاولة في المكتبة", fr: "Une candidate universitaire travaille à une table de bibliothèque", es: "Una solicitante universitaria trabaja en una mesa de biblioteca" },
+  business: { en: "Professional walking outside a modern office building", ar: "مهني يسير أمام مبنى مكاتب حديث", fr: "Professionnel marchant devant un immeuble de bureaux moderne", es: "Profesional caminando frente a un edificio de oficinas moderno" },
+  work: { en: "Professional walking outside a modern office building", ar: "مهني يسير أمام مبنى مكاتب حديث", fr: "Professionnel marchant devant un immeuble de bureaux moderne", es: "Profesional caminando frente a un edificio de oficinas moderno" },
+  residency: { en: "Couple standing together by the window of a new home", ar: "زوجان يقفان معاً عند نافذة منزل جديد", fr: "Couple debout ensemble près de la fenêtre d’un nouveau logement", es: "Pareja de pie junto a la ventana de un nuevo hogar" },
+  "digital-documents": { en: "Hands organizing papers and a folder beside a laptop and smartphone", ar: "يدان ترتبان أوراقاً وملفاً بجانب حاسوب محمول وهاتف", fr: "Des mains rangent des papiers et un dossier près d’un ordinateur et d’un téléphone", es: "Unas manos ordenan papeles y una carpeta junto a un portátil y un teléfono" },
 };
 
 const articles: Article[] = [
   {
     slug: "preparing-for-a-family-consultation",
     topic: "family",
-    cover: "household",
+    cover: "family-preparation",
     publishedAt: "2026-12-18T10:00:00.000Z",
     copy: {
       en: {
@@ -78,7 +79,7 @@ const articles: Article[] = [
   {
     slug: "from-course-search-to-admission",
     topic: "study",
-    cover: "study",
+    cover: "student-preparation",
     publishedAt: "2026-12-04T10:00:00.000Z",
     copy: {
       en: {
@@ -210,7 +211,7 @@ const articles: Article[] = [
   {
     slug: "a-timeline-for-your-residence-consultation",
     topic: "residence",
-    cover: "neighborhood",
+    cover: "residency",
     publishedAt: "2026-11-06T10:00:00.000Z",
     copy: {
       en: {
@@ -254,7 +255,7 @@ const articles: Article[] = [
   {
     slug: "comparing-family-records-across-languages",
     topic: "family",
-    cover: "letters",
+    cover: "digital-documents",
     publishedAt: "2026-10-23T10:00:00.000Z",
     copy: {
       en: {
@@ -314,7 +315,8 @@ export const seedPosts: Post[] = locales.flatMap((locale) =>
       seoTitle: title,
       description,
       publishedAt,
-      published: true,
+      published: false,
     };
   }),
+  ...draftPosts,
 );

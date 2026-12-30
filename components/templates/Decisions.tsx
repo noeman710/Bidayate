@@ -86,8 +86,9 @@ export function Tasks({l,id,list,initial,stage}:Base&{list:List;initial?:string;
  <div className="stack tasks-side">
  <div className="copy"><h2 id="tasks-title">{text(l,'yourList')}</h2><p>{text(l,'listLead')}</p></div>
  {Object.keys(list.roles).length>1&&<RadioGroup l={l} name="role" variant="tile" label={text(l,'role')} options={Object.fromEntries(Object.entries(list.roles).map(([k,v])=>[k,v.label]))} value={role} onChange={change}/>}
- <div className="row task-progress"><div className="meter-group"><Meter max={total} value={checked.size} label={text(l,'checklistProgress')} valueLabel={`${fmt.format(checked.size)} / ${fmt.format(total)}`}/><bdi aria-live="polite" dir="ltr">{fmt.format(checked.size)} / {fmt.format(total)}</bdi></div>
- <Button variant="text" onClick={()=>save(new Set())}>{text(l,'reset')}</Button></div>
+ <div className="row task-progress"><div className="meter-group"><Meter max={total} value={checked.size} label={text(l,'checklistProgress').replace('{completed}',fmt.format(checked.size)).replace('{total}',fmt.format(total))} valueLabel={text(l,'checklistProgress').replace('{completed}',fmt.format(checked.size)).replace('{total}',fmt.format(total))}/><bdi aria-live="polite">{text(l,'checklistProgress').replace('{completed}',fmt.format(checked.size)).replace('{total}',fmt.format(total))}</bdi></div>
+ <Button variant="text" onClick={()=>save(new Set())}>{text(l,'resetChecklist')}</Button></div>
+ {checked.size===total&&total>0&&<p>{text(l,'listDone')}</p>}
  <Share l={l}/><p className="help-note"><Icon name="info"/>{text(l,'review')}</p>
  <AnimatedTextLink href={href(l,id)}>{title(l,id)}</AnimatedTextLink>
  </div>

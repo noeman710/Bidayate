@@ -7,11 +7,11 @@ export const sitemapCopy = {
   sitemapArticles: ["Guides and articles", "أدلة ومقالات", "Guides et articles", "Guías y artículos"],
   sitemapLegal: ["Legal", "معلومات قانونية", "Informations légales", "Información legal"],
   sitemapQuestion: ["Need help finding the right service?", "هل تحتاج مساعدة في إيجاد الخدمة المناسبة؟", "Besoin d’aide pour trouver le bon service ?", "¿Necesitas ayuda para encontrar el servicio adecuado?"],
-  sitemapHelp: ["Tell us about your situation and our team will guide you through the next steps.", "أخبرنا عن وضعك وسيرشدك فريقنا في الخطوات المقبلة.", "Parlez-nous de votre situation et notre équipe vous guidera dans les prochaines étapes.", "Cuéntanos tu situación y nuestro equipo te guiará en los próximos pasos."],
+  sitemapHelp: ["Tell us about your situation so our team can discuss your next steps.", "أخبرنا عن وضعك ليتمكن فريقنا من مناقشة خطواتك المقبلة.", "Parlez-nous de votre situation pour que notre équipe puisse discuter de la suite.", "Cuéntanos tu situación para que nuestro equipo pueda comentar tus siguientes pasos."],
 
   lostTitle: ["A little off course", "خرجنا قليلاً عن المسار", "Un léger écart de route", "Un pequeño desvío"],
   lostLead: ["The page you’re looking for is unavailable. Let’s get you back on track.", "الصفحة التي تبحث عنها غير متاحة. لنعد بك إلى المسار الصحيح.", "La page que vous cherchez n’est pas disponible. Remettons-nous sur la bonne voie.", "La página que buscas no está disponible. Te ayudamos a retomar el camino."],
   lostHome: ["Back to home", "العودة إلى الرئيسية", "Retour à l’accueil", "Volver al inicio"],
-  lostSitemap: ["Explore sitemap", "استكشف خريطة الموقع", "Explorer le plan du site", "Explorar el mapa del sitio"],
-  lostAlt: ["Aerial view of a road winding through green coastal mountains above the sea", "منظر جوي لطريق متعرج بين جبال ساحلية خضراء فوق البحر", "Vue aérienne d’une route sinueuse dans des montagnes côtières verdoyantes au-dessus de la mer", "Vista aérea de una carretera sinuosa entre montañas costeras verdes sobre el mar"],
+  lostSitemap: ["Explore sitemap", "تصفح خريطة الموقع", "Consulter le plan du site", "Consultar el mapa del sitio"],
+  lostAlt: ["Winding road through coastal hills beside the sea", "طريق متعرج عبر تلال ساحلية بجانب البحر", "Route sinueuse à travers des collines côtières au bord de la mer", "Carretera sinuosa entre colinas costeras junto al mar"],
 } satisfies Record<string, Text>;

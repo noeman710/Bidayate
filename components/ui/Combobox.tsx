@@ -47,7 +47,7 @@ export function Combobox({ l, label, options, aliases, pinFirst, value, onChange
 
   const term = fold(query);
   const rank = (item: (typeof index)[number]) =>
-    item.local.startsWith(term) ? 0 : item.other.startsWith(term) ? 1 : item.local.includes(term) || item.other.includes(term) ? 2 : 3;
+    item.other.startsWith(term + " ") ? -1 : item.local.startsWith(term) ? 0 : item.other.startsWith(term) ? 1 : item.local.includes(term) || item.other.includes(term) ? 2 : 3;
   const matches = term ? index.filter(item => rank(item) < 3).sort((a, b) => rank(a) - rank(b)) : index;
   const current = matches[Math.min(active, matches.length - 1)];
 

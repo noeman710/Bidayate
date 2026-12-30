@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { photoSrc } from "@/content/photos";
 import { pageTitle, registry } from "@/content/registry";
 import { href, translate, type Locale } from "@/content/routes";
 import { text } from "@/messages/site";
@@ -17,14 +18,14 @@ export function CategoryShowcase({ l }: { l: Locale }) {
   const [open, setOpen] = useState<string>(registry[0].id);
   return (
     <SectionWrapper layout="grid" className="showcase" aria-labelledby="showcase-title">
-      <h2 id="showcase-title">{text(l, "popular")}</h2>
+      <h2 id="showcase-title">{text(l, "findSupport")}</h2>
       <AccordionRoot type="single" className="showcase-list faq" value={open} data-touched onValueChange={next => next && setOpen(next)}>
         {registry.map(category => {
           const name = translate(l, category.label);
           return (
             <AccordionItem key={category.id} value={category.id} title={name} plus glyph={24}>
               <div className="showcase-body" data-category={category.id}>
-                <div className="showcase-inline"><Image src={`/photos/${category.photo}.jpg`} alt="" fill sizes={sizes} /></div>
+                <div className="showcase-inline"><Image src={photoSrc(category.photo)} alt="" fill sizes={sizes} /></div>
                 <p>{translate(l, category.description)}</p>
                 <ul className="chips">
                   {category.links.map(id => <li key={id}><AnimatedTextLink className="chip" href={href(l, id)}>{pageTitle(l, id)}</AnimatedTextLink></li>)}
@@ -38,7 +39,7 @@ export function CategoryShowcase({ l }: { l: Locale }) {
       <div className="showcase-media" aria-hidden="true">
         {registry.map(category => (
           <div key={category.id} className="showcase-shot" data-shown={category.id === open || undefined}>
-            <Image src={`/photos/${category.photo}.jpg`} alt="" fill sizes={sizes} />
+            <Image src={photoSrc(category.photo)} alt="" fill sizes={sizes} />
           </div>
         ))}
       </div>

@@ -2,22 +2,21 @@ import type { Text } from "@/content/routes";
 
 /** Home "How it works" section. */
 export const processCopy = {
-  processTitle: ["How it works", "كيف نعمل", "Comment ça marche", "Cómo funciona"],
-  processLead: ["Take the next step with clear guidance from our team.", "اتخذ خطوتك المقبلة بإرشاد واضح من فريقنا.", "Passez à l’étape suivante avec les conseils clairs de notre équipe.", "Da el siguiente paso con la orientación clara de nuestro equipo."],
+  processTitle: ["How it works", "كيف نساعدك", "Comment ça marche", "Cómo funciona"],
+  processLead: ["A clear process from your first request to your next steps.", "مسار واضح من طلبك الأول إلى خطواتك المقبلة.", "Un parcours clair, de votre première demande jusqu’aux prochaines étapes.", "Un proceso claro desde tu primera solicitud hasta tus siguientes pasos."],
   processStart: ["Get started", "ابدأ الآن", "Commencer", "Empezar"],
   processProgress: ["Process steps", "مراحل العملية", "Étapes du processus", "Pasos del proceso"],
   processGoTo: ["Go to step", "انتقل إلى الخطوة", "Aller à l’étape", "Ir al paso"],
 
-  processRequest: ["Tell us about your plans", "حدثنا عن خططك", "Parlez-nous de vos projets", "Cuéntanos tus planes"],
-  processRequestText: ["Choose your destination, explain what you need and submit your request online.", "اختر وجهتك واشرح ما تحتاجه وأرسل طلبك عبر الإنترنت.", "Choisissez votre destination, expliquez votre besoin et envoyez votre demande en ligne.", "Elige tu destino, explica lo que necesitas y envía tu solicitud en línea."],
-  processRequestAlt: ["A woman wearing headphones types on her laptop", "امرأة ترتدي سماعات وتكتب على حاسوبها المحمول", "Une femme portant un casque écrit sur son ordinateur portable", "Una mujer con auriculares escribe en su portátil"],
+  processRequest: ["Tell us about your plans", "أخبرنا عن خططك", "Parlez-nous de vos projets", "Cuéntanos tus planes"],
+  processRequestText: ["Choose your destination and tell us what you need. Complete a short request so our team can understand your situation.", "اختر وجهتك وأخبرنا بما تحتاجه. أكمل طلباً قصيراً ليتمكن فريقنا من فهم وضعك.", "Choisissez votre destination et dites-nous ce dont vous avez besoin. Complétez une courte demande pour que notre équipe comprenne votre situation.", "Elige tu destino y cuéntanos qué necesitas. Completa una solicitud breve para que nuestro equipo pueda entender tu situación."],
+  processRequestAlt: ["Woman preparing her request on a laptop at home", "امرأة تحضّر طلبها على حاسوب محمول في المنزل", "Femme préparant sa demande sur un ordinateur portable chez elle", "Mujer preparando su solicitud en un portátil en casa"],
 
-  processReview: ["We review your situation", "نراجع وضعك", "Nous étudions votre situation", "Revisamos tu situación"],
-  processReviewText: ["Our team reviews your information and helps you understand the available options.", "يراجع فريقنا معلوماتك ويساعدك على فهم الخيارات المتاحة.", "Notre équipe étudie vos informations et vous aide à comprendre les options possibles.", "Nuestro equipo revisa tu información y te ayuda a entender las opciones disponibles."],
-  processReviewAlt: ["An advisor discusses documents with the same woman at a meeting table", "مستشارة تناقش وثائق مع المرأة نفسها على طاولة اجتماع", "Une conseillère discute de documents avec la même femme autour d’une table", "Una asesora comenta documentos con la misma mujer en una mesa de reuniones"],
+  processReview: ["We review your request", "نراجع طلبك", "Nous étudions votre demande", "Revisamos tu solicitud"],
+  processReviewText: ["Our team reviews the details you share and identifies the questions or information needed to guide you.", "يراجع فريقنا التفاصيل التي تشاركها ويحدد الأسئلة أو المعلومات اللازمة لإرشادك.", "Notre équipe examine les informations que vous partagez et repère les questions ou éléments nécessaires pour vous guider.", "Nuestro equipo revisa los datos que compartes e identifica las preguntas o la información necesarias para orientarte."],
+  processReviewAlt: ["Woman discussing information with an advisor", "امرأة تناقش المعلومات مع مستشار", "Femme discutant des informations avec un conseiller", "Mujer comentando información con un asesor"],
 
-  // Follow-up by phone or email is the confirmed channel in the project brief.
-  processPrepare: ["Get guidance on your next steps", "احصل على إرشاد لخطواتك المقبلة", "Soyez guidé pour la suite", "Recibe orientación para tus próximos pasos"],
-  processPrepareText: ["By phone or email, learn what to prepare and how to move forward with your application.", "عبر الهاتف أو البريد الإلكتروني، تعرّف على ما يجب تحضيره وكيف تمضي قدماً في طلبك.", "Par téléphone ou par courriel, découvrez quoi préparer et comment avancer dans votre demande.", "Por teléfono o correo electrónico, descubre qué preparar y cómo avanzar con tu solicitud."],
-  processPrepareAlt: ["The same woman reads through papers at a desk by the window", "المرأة نفسها تقرأ أوراقاً على مكتب قرب النافذة", "La même femme parcourt des documents à un bureau près de la fenêtre", "La misma mujer revisa unos papeles en un escritorio junto a la ventana"],
+  processPrepare: ["Take the next step", "اتخذ الخطوة التالية", "Passez à l’étape suivante", "Da el siguiente paso"],
+  processPrepareText: ["A team member contacts you to discuss your situation, what to prepare and the next steps.", "يتواصل معك أحد أعضاء الفريق لمناقشة وضعك وما ينبغي تحضيره والخطوات المقبلة.", "Un membre de l’équipe vous contacte pour discuter de votre situation, de ce qu’il faut préparer et des prochaines étapes.", "Una persona del equipo te contacta para hablar de tu situación, de lo que debes preparar y de los siguientes pasos."],
+  processPrepareAlt: ["Woman reviewing her next steps at a desk", "امرأة تراجع خطواتها المقبلة على مكتب", "Femme examinant les prochaines étapes à un bureau", "Mujer revisando sus siguientes pasos en un escritorio"],
 } satisfies Record<string, Text>;

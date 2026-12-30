@@ -33,7 +33,7 @@ main.public:has(> .not-found) + .foot { margin-block-start: var(--s-8); }
 
 .error-image { position: relative; overflow: hidden; isolation: isolate; border-radius: var(--r-card); background: var(--mist); }
 .error-image-layer { position: absolute; inset: 0; }
-.error-image img { object-fit: cover; object-position: 82% 50%; }
+.error-image img { object-fit: cover; object-position: 46% 52%; }
 /* Covers the 10px parallax travel on every side. */
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .error-image-layer { transform: scale(1.06); }
@@ -61,6 +61,6 @@ main.public:has(> .not-found) + .foot { margin-block-start: var(--s-8); }
   .not-found-copy { padding: 0; }
   .error-number { font-size: clamp(120px, 36vw, 180px); margin-block-end: var(--s-8); }
   .error-image { aspect-ratio: 4 / 3; }
-  .error-image img { object-position: 70% 50%; }
+  .error-image img { object-position: 46% 52%; }
   main.public:has(> .not-found) + .foot { margin-block-start: var(--s-12); }
 }

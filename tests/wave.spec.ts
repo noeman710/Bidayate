@@ -38,6 +38,8 @@ test("every sky hover surface shares the fill", async ({ page }) => {
     [".blog-all", " .action-surface"], [".faq button[aria-expanded=false]", " .accordion-plus"],
     [".closing-split .text-link", ""], [".foot .text-link", ""],
   ]) {
+    if (control === ".dial-controls .action") await page.goto("/about/");
+    if (control === ".blog-all") await page.goto("/");
     const target = page.locator(control).first();
     await target.hover();
     await expect.poll(() => wave(page.locator(control + surface).first()), { message: control }).toBe(1);

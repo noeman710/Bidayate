@@ -2,12 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
-import { menus, type Menu, type MenuPhoto } from "@/content/navigation";
+import { menus, type Menu, type MenuPhoto, type MenuItem } from "@/content/navigation";
+import { countries } from "@/content/destinations";
+import { photoSrc } from "@/content/photos";
 import { pageTitle } from "@/content/registry";
 import { href, type Locale } from "@/content/routes";
 import { duration, media } from "@/lib/motion";
 import { text } from "@/messages/site";
-import { Consult } from "../ui/Actions";
+import { Consult, startConsultation } from "../ui/Actions";
 import { AnimatedTextLink } from "../ui/AnimatedTextLink";
 import { Button } from "../ui/Button";
 import { PageContainer, ResponsiveGrid } from "./Grid";
@@ -18,7 +20,7 @@ const reduced = () => window.matchMedia(media.reduced).matches;
 function Layer({ photo, sizes, layer }: { photo: MenuPhoto; sizes: string; layer?: Ref<HTMLDivElement> }) {
   return (
     <div ref={layer} className="mega-layer" data-photo={photo.name} style={look(photo)}>
-      <Image src={`/photos/${photo.name}.jpg`} alt="" fill sizes={sizes} loading="eager" draggable={false} />
+      <Image src={photoSrc(photo.name)} alt="" fill sizes={sizes} loading="eager" draggable={false} />
     </div>
   );
 }
@@ -108,6 +110,18 @@ function Dissolve({ photos, target, instant }: { photos: MenuPhoto[]; target: st
   );
 }
 
+export function menuLink(l: Locale, item: MenuItem, done: () => void) {
+  const { countryId, route } = item;
+  return {
+    href: href(l, route),
+    children: countryId ? countries(l)[countryId] : pageTitle(l, route),
+    onNavigate: () => {
+      if (countryId && route === 28) startConsultation(l, { destination: countryId });
+      done();
+    },
+  };
+}
+
 function FeatureCopy({ l, menu, done }: { l: Locale; menu: Menu; done: () => void }) {
   const { title, caption, action } = menu.feature;
   return (
@@ -115,7 +129,7 @@ function FeatureCopy({ l, menu, done }: { l: Locale; menu: Menu; done: () => voi
       <p className="mega-title">{text(l, title)}</p>
       <p className="mega-caption">{text(l, caption)}</p>
       {action.route
-        ? <Button href={href(l, action.route)} variant="inverse" onNavigate={done}>{text(l, action.label!)}</Button>
+        ? <Button className={action.route === menu.id ? "mega-overview" : undefined} href={href(l, action.route)} variant="inverse" onNavigate={done}>{text(l, action.label!)}</Button>
         : <Consult l={l} inverse intent={action.intent} label={action.label} onChoose={done} />}
     </div>
   );
@@ -149,19 +163,17 @@ export function MegaPanel({ l, menu, phase, warm, path, done }: {
               <div className="mega-side">
                 <ul className="mega-links" onPointerLeave={() => setHovered("")}
                   onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(""); }}>
-                  {menu.items.map(({ route, photo }) => (
-                    <li key={route}>
-                      <AnimatedTextLink href={href(l, route)} aria-current={current(route)} onNavigate={done}
-                        onPointerEnter={e => { if (e.pointerType === "mouse") setHovered(photo.name); }}
-                        onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setFocused(photo.name); }}>
-                        {pageTitle(l, route)}
-                      </AnimatedTextLink>
+                  {menu.items.map(item => (
+                    <li key={item.countryId ?? item.route}>
+                      <AnimatedTextLink {...menuLink(l, item, done)} aria-current={item.route === 28 ? undefined : current(item.route)}
+                        onPointerEnter={e => { if (e.pointerType === "mouse") setHovered(item.photo.name); }}
+                        onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setFocused(item.photo.name); }} />
                     </li>
                   ))}
                 </ul>
-                <AnimatedTextLink className="mega-overview" href={href(l, menu.id)} aria-current={current(menu.id)} onNavigate={done}>
+                {menu.feature.action.route !== menu.id && <AnimatedTextLink className="mega-overview" href={href(l, menu.id)} aria-current={current(menu.id)} onNavigate={done}>
                   {text(l, menu.overview)}
-                </AnimatedTextLink>
+                </AnimatedTextLink>}
               </div>
               <div className="mega-feature">
                 {(warm || phase !== "closed") && <Dissolve photos={photos} target={hovered || focused || fallback} instant={phase === "closed"} />}

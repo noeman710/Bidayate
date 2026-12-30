@@ -1,4 +1,5 @@
 import { text, type Key } from "@/messages/site";
+import { photoFocus, photoSrc } from "./photos";
 import type { Locale } from "./routes";
 
 export type ProcessEntry = {
@@ -13,9 +14,9 @@ export type ProcessEntry = {
 };
 
 export const processEntries: ProcessEntry[] = [
-  { id: "request", number: 1, titleKey: "processRequest", descriptionKey: "processRequestText", image: "/photos/process/request.jpg", focus: "75% 15%", imageAlt: "processRequestAlt" },
-  { id: "review", number: 2, titleKey: "processReview", descriptionKey: "processReviewText", image: "/photos/process/review.jpg", focus: "55% 40%", imageAlt: "processReviewAlt" },
-  { id: "prepare", number: 3, titleKey: "processPrepare", descriptionKey: "processPrepareText", image: "/photos/process/prepare.jpg", focus: "42% 60%", imageAlt: "processPrepareAlt" },
+  { id: "request", number: 1, titleKey: "processRequest", descriptionKey: "processRequestText", image: photoSrc("process/request"), focus: photoFocus("process/request"), imageAlt: "processRequestAlt" },
+  { id: "review", number: 2, titleKey: "processReview", descriptionKey: "processReviewText", image: photoSrc("process/review"), focus: photoFocus("process/review"), imageAlt: "processReviewAlt" },
+  { id: "prepare", number: 3, titleKey: "processPrepare", descriptionKey: "processPrepareText", image: photoSrc("process/prepare"), focus: photoFocus("process/prepare"), imageAlt: "processPrepareAlt" },
 ];
 
 export function processFor(l: Locale) {

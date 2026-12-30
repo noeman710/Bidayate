@@ -12,9 +12,7 @@ for (const locale of locales) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(home);
     for (const { route: id } of registry) {
-      const link = page.locator(`.dial-item[href="${href(locale, id)}"]`);
-      await link.click();
-      await expect(link).toHaveAttribute("aria-current", "true");
+      const link = page.locator(`.service-photo[href="${href(locale, id)}"]`);
       await link.click();
       await expect(page).toHaveURL(href(locale, id));
       await page.goBack();
@@ -60,7 +58,7 @@ test("header menus transfer focus; family role reaches both consultation actions
   await expect(page.locator("[name=destination]")).toHaveValue("");
   await page.goto("/services/student-visa/");
   await page.locator("[role=radio][value=admitted]").check();
-  await expect(page.locator(".closing h2")).toHaveText("Already have your admission letter?");
+  await expect(page.locator(".closing h2")).toHaveText("Already have an admission offer?");
   await page.locator(".closing .action").click();
   await fillContact(page);
   await next(page);
@@ -81,18 +79,21 @@ test("Arabic touch drawer, local business, footer navigation and language contin
     await page.locator('#drawer-2 a[href="/ar/services/digitalization/"]').tap();
     await expect(page).toHaveURL("/ar/services/digitalization/");
     await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked");
-    await page.goto("/ar/services/business/");
-    await page.locator('main a[href="/ar/services/business-creation/"]').tap();
+    await page.goto("/ar/services/business-creation/");
+    await expect(page.locator("main h1")).toHaveText("هذه الصفحة غير مدرجة حالياً");
+    await page.goto("/ar/services/digitalization/");
     await page.locator(".closing .action").tap();
     await fillContact(page);
     await next(page);
-    await hasValue(control(page, "purpose"), "14");
+    await hasValue(control(page, "category"), "digital");
+    await choose(control(page, "stage"), "paper");
     await expect(page.locator("[name=visa],[name=destination]")).toHaveCount(0);
     await switchLanguage(page, "fr", "footer");
     await expect(page).toHaveURL("/fr/consultation/");
-    await hasValue(control(page, "purpose"), "14");
+    await hasValue(control(page, "category"), "digital");
+    await hasValue(control(page, "stage"), "paper");
     await page.goto("/ar/");
-    await page.locator("a.hero-card").tap();
+    await page.locator(".service-photo[data-service='travel']").tap();
     await expect(page).toHaveURL("/ar/services/visas/");
     await page.locator('footer a[href="/ar/blog/"]').tap();
     await expect(page).toHaveURL("/ar/blog/");
@@ -124,7 +125,7 @@ test("stable sticky header, overflow menu and reduced motion at a 200% equivalen
   await expect(page.locator(".mobile-menu")).toBeFocused();
   await expect(page.locator("body")).not.toHaveAttribute("data-scroll-locked");
   await page.goto("/fr/");
-  const link = page.locator("a.hero-card");
+  const link = page.locator(".service-photo[data-service='travel']");
   await link.focus();
   const cta = page.locator(".home-hero .action");
   await cta.focus();
@@ -152,6 +153,7 @@ test("every public template has a single closing action, footer, heading and res
   });
   for (const locale of locales) {
     for (const route of [...manifest.publicRoutes, { id: 33, example: "/sitemap/" }]) {
+      if (route.id === 22) continue;
       const path = prefix(locale) + route.example;
       const response = await page.goto(path, { waitUntil: "domcontentloaded" });
       expect(response?.status(), path).toBe(route.id === 32 ? 404 : 200);

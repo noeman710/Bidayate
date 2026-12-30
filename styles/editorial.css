@@ -7,14 +7,14 @@
 /* Photography */
 .photo { position: relative; border-radius: var(--radius-inner); overflow: hidden; background: var(--mist); block-size: 100%; }
 .photo img { object-fit: cover; }
-.photo-hero img { object-position: 74% 22%; }
-.photo-team img { object-position: 35% 32%; }
-.photo-family img { object-position: 55% 32%; }
-.photo-phone img { object-position: 35% 14%; }
-.photo-street img, .photo-spain img { object-position: 50% 70%; }
-.photo-traveler img { object-position: 45% 30%; }
-.photo-digital img { object-position: 65% 30%; }
-.photo-newhome img { object-position: 52% 50%; }
+.photo-hero img { object-position: 50% 40%; }
+.photo-team img { object-position: 50% 40%; }
+.photo-family img { object-position: 50% 40%; }
+.photo-phone img { object-position: 50% 40%; }
+.photo-street img, .photo-spain img { object-position: 50% 48%; }
+.photo-traveler img { object-position: 50% 42%; }
+.photo-digital img { object-position: 50% 40%; }
+.photo-newhome img { object-position: 50% 38%; }
 a.hero-card img { transition: scale var(--t-image) var(--ease-state); }
 a.hero-card:focus-visible img { scale: 1.025; }
 @media (hover: hover) and (pointer: fine) {
@@ -51,16 +51,16 @@ main.public .text-link:not([data-variant=row], [data-variant=directory]):focus-v
 .about-intro { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); margin-block-end: calc(-1 * var(--s-3)); }
 .about-intro p { max-inline-size: 54ch; }
 .about-section .photo { block-size: clamp(260px, 30vw, 460px); margin-block: var(--s-12); border-radius: var(--r-card); }
-.about-section .photo-office img { object-position: 50% 62%; }
+.about-section .photo-office img { object-position: 50% 40%; }
 .about-values { row-gap: var(--s-8); }
-.about-values li { grid-column: span var(--span-third); }
+.about-values li { grid-column: span var(--span-quarter); }
 .about-values h3 { font-size: var(--card-title); margin-block-end: var(--s-2); }
 .about-values p { max-inline-size: 36ch; font-size: var(--small); }
 @media (min-width: 1024px) {
   .about-head > h2 { grid-column: 1 / span 5; }
   .about-intro { grid-column: 7 / span 6; }
 }
-@media (min-width: 768px) and (max-width: 1023px) { .about-values { grid-template-columns: repeat(3, minmax(0, 1fr)); } .about-values li { grid-column: auto; } }
+@media (min-width: 768px) and (max-width: 1023px) { .about-values { grid-template-columns: repeat(2, minmax(0, 1fr)); } .about-values li { grid-column: auto; } }
 @media (max-width: 767px) { .about-intro { margin: 0; } .about-section .photo { margin-block: var(--s-8); border-radius: 24px; } }
 
 /* Reading */
@@ -142,7 +142,7 @@ main.public .text-link:not([data-variant=row], [data-variant=directory]):focus-v
 .closing-split .text-link { --selected: var(--sky); font-size: var(--small); font-weight: 500; }
 .closing-media { position: relative; align-self: stretch; aspect-ratio: 1.48; }
 .closing-media .photo { position: absolute; inset: 0; border-radius: var(--media-radius); }
-.closing-media .photo-team img { object-position: 38% 35%; }
+.closing-media .photo-team img { object-position: 50% 40%; }
 @media (min-width: 1024px) {
   .closing-split > :is(.closing-copy, .actions) { grid-column: 1 / span 7; }
   .closing-media { grid-column: 8 / span 5; grid-row: 1 / span 2; aspect-ratio: auto; }

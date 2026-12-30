@@ -19,46 +19,32 @@ for (const l of locales) {
     await expect(cta(page)).toHaveCount(1);
     await expect(cta(page)).toHaveText(title(l, 28));
     await expect(cta(page)).toHaveAttribute("href", href(l, 28));
-    await expect(hero.locator("a")).toHaveCount(2);
+    await expect(hero.locator("a")).toHaveCount(1);
     await expect(hero.locator("button, input, select")).toHaveCount(0);
     await expect(page.locator(".picker-trigger, .home-hero-cities, .home-hero-links, [data-grid-overlay]")).toHaveCount(0);
-    const cards = hero.locator(".hero-card");
-    await expect(cards).toHaveCount(2);
-    await expect(cards.first()).toHaveAttribute("href", href(l, 3));
-    await expect(cards.last()).not.toHaveCSS("cursor", "pointer");
+    await expect(hero.locator(".home-hero-stage img")).toHaveAttribute("src", /waterfront.webp/);
     expect(await page.locator(".site-header").evaluate(el => getComputedStyle(el, "::before").backgroundColor)).toBe("rgb(255, 255, 255)");
 
     for (const [width, height] of viewports) {
       await page.setViewportSize({ width, height });
       const mobile = width < 768;
       const at = `${width}x${height}`;
-      const [h, mast, next, heading, button, a, b] = await Promise.all(
-        [hero, page.locator(".mast"), page.locator("main > section:not(.dial-track)").first(), hero.locator("h1"), cta(page), cards.first(), cards.last()].map(box));
+      const [h, mast, next, heading, button] = await Promise.all(
+        [hero, page.locator(".mast"), page.locator("main > section:not(.dial-track)").first(), hero.locator("h1"), cta(page)].map(box));
       const inset = mobile ? 16 : width < 1024 ? 8 : 12;
       near(h.x, inset, at); near(h.width, width - 2 * inset, at); near(h.y, mast.height, at);
       await expect(hero).toHaveCSS("border-radius", mobile ? "24px" : "32px");
       near(heading.x + heading.width / 2, width / 2, at);
       near(button.x + button.width / 2, width / 2, at);
       expect(button.height, at).toBeGreaterThanOrEqual(mobile ? 52 : 56);
-      expect(a.y, at).toBeGreaterThan(button.y + button.height);
-      expect(b.y + b.height, at).toBeLessThan(h.y + h.height);
+      expect(button.y + button.height, at).toBeLessThan(h.y + h.height * 0.7);
       near(mast.x, h.x, at); near(mast.width, h.width, at);
       const logo = await box(page.locator(".mast .logo"));
       // The artwork starts 32/674 of the way into the logo file.
       const bleed = logo.width * 32 / 674;
       if (l === "ar") near(logo.x + logo.width - bleed, h.x + h.width, at); else near(logo.x + bleed, h.x, at);
-      if (width >= 1024) {
-        near(a.y, b.y, at); near(a.height, b.height, at); near(a.width, b.width, at);
-        const [left, right] = l === "ar" ? [b, a] : [a, b];
-        near(right.x - (left.x + left.width), 24, at);
-        near(left.x, next.x, at); near(right.x + right.width, next.x + next.width, at);
-        if (width >= 1280 && (l === "en" || height >= 900)) expect(h.y + h.height, at).toBeLessThanOrEqual(height);
-      } else {
-        near(a.x, b.x, at); near(a.width, b.width, at);
-        expect(b.y, at).toBeGreaterThan(a.y + a.height);
-      }
       if (width === 1920) near(next.x, 40);
-      if (width === 1440) { near(a.width, 672); near(next.x, 36); near(mast.height, 80); }
+      if (width === 1440) { near(next.x, 36); near(mast.height, 80); }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0);
       if (width >= 1280) {
         const fits = await page.evaluate(() => {
@@ -74,16 +60,18 @@ for (const l of locales) {
 
 test("C: hover moves only card artwork and the header stays put after scrolling", async ({ page }) => {
   await page.goto("/");
-  const card = page.locator("a.hero-card");
-  const copy = card.locator(".hero-card-copy");
+  const card = page.locator(".service-photo").first();
+  await card.scrollIntoViewIfNeeded();
+  await expect(page.locator(".service-gallery li").first()).toHaveCSS("opacity", "1");
+  await card.evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)));
+  const copy = card.locator(".service-photo-copy");
   const [before, words] = [await box(card), await box(copy)];
   await card.hover();
-  await expect(card.locator("img")).toHaveCSS("scale", "1.025");
+  await expect(card.locator("img")).toHaveCSS("scale", "1.045");
   expect(await box(card)).toEqual(before);
-  expect(await box(copy)).toEqual(words);
-  const still = page.locator(".hero-card").last();
-  await still.hover();
-  await expect(still.locator("img")).toHaveCSS("scale", "none");
+  const after = await box(copy);
+  near(after.x, words.x); near(after.y, words.y);
+  near(after.width, words.width); near(after.height, words.height);
   const header = await box(page.locator(".site-header"));
   const logo = await box(page.locator(".mast .logo"));
   await page.evaluate(() => scrollTo(0, 600));
@@ -109,7 +97,7 @@ test("B: one tab stop per control with an unclipped focus ring", async ({ page }
       return el.dataset.nav ?? el.dataset.card ?? el.className.split(" ")[0];
     }));
   }
-  expect(order).toEqual(["skip", "logo", "text-link", "2", "17", "19", "text-link", "text-link", "language", "btn", "btn", "visa"]);
+  expect(order).toEqual(["skip", "logo", "text-link", "2", "17", "19", "text-link", "text-link", "language", "btn", "btn", "text-link"]);
   await expect(page).toHaveURL("/");
 });
 

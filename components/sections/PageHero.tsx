@@ -3,6 +3,7 @@ import Image from "next/image";
 import { type Locale } from "@/content/routes";
 import { categoryByRoute, pageTitle } from "@/content/registry";
 import { heroPhoto } from "@/content/pages";
+import { photoFocus, photoSrc } from "@/content/photos";
 import { text } from "@/messages/site";
 import { Breadcrumb } from "../layout/Breadcrumb";
 import { ResponsiveGrid } from "../layout/Grid";
@@ -12,9 +13,10 @@ export function Photo({ name, alt = "", wide = false, priority = false, eager = 
 }) {
   return (
     <div className={`photo photo-${name}`}>
-      <Image src={`/photos/${name}.jpg`} fill
+      <Image src={photoSrc(name)} fill
         sizes={wide ? "(max-width: 2000px) 96vw, 1920px" : "(max-width: 1023px) 96vw, (max-width: 2000px) 50vw, 960px"}
-        preload={priority} loading={eager && !priority ? "eager" : undefined} alt={alt} />
+        preload={priority} loading={eager && !priority ? "eager" : undefined} alt={alt}
+        style={{ objectPosition: photoFocus(name) }} />
     </div>
   );
 }

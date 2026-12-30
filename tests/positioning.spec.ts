@@ -44,11 +44,11 @@ for (const l of locales) {
       const label = translate(l, category.label);
       const url = href(l, category.route);
       await expect(page.locator(`#menu-2 a[href="${url}"]`)).toHaveText(label);
-      await expect(page.locator(`.dial-item[href="${url}"]`)).toHaveCount(1);
+      await expect(page.locator(`.service-photo[href="${url}"]`)).toHaveCount(1);
       await expect(page.locator(`footer a[href="${url}"]`)).toHaveText(label);
     }
     await page.goto(href(l, 17));
-    await expect(page.locator("h1")).toHaveText(text(l, "destinationsTitle"));
+    await expect(page.locator("h1")).toHaveText(text(l, "exploreDestinations"));
     await page.goto(href(l, 3));
     await page.locator('[data-offer="transit"] a').click();
     await fillContact(page);

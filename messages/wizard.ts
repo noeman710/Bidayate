@@ -1,14 +1,14 @@
 import { translate, type Locale, type Text } from "@/content/routes";
 
 const copy = {
-  title0: ["Let’s get to know you", "لنتعرّف عليك", "Faisons connaissance", "Empecemos por conocerte"],
-  title1: ["What are you planning?", "ما هي خططك؟", "Quels sont vos projets ?", "¿Qué tienes en mente?"],
-  title2: ["Almost there", "اقتربنا من النهاية", "On y est presque", "Ya casi estamos"],
-  title3: ["Does everything look right?", "هل كل شيء صحيح؟", "Tout est correct ?", "¿Está todo bien?"],
-  rail0: ["How to reach you", "كيف نتواصل معك", "Comment vous joindre", "Cómo contactarte"],
-  rail1: ["What you need", "ما تحتاجه", "Votre besoin", "Lo que necesitas"],
-  rail2: ["A little context", "بعض التفاصيل", "Un peu de contexte", "Un poco de contexto"],
-  rail3: ["Check and send", "راجع وأرسل", "Vérifier et envoyer", "Revisar y enviar"],
+  title0: ["How can we contact you?", "كيف يمكننا التواصل معك؟", "Comment pouvons-nous vous joindre ?", "¿Cómo podemos contactarte?"],
+  title1: ["Tell us about your plans", "أخبرنا عن خططك", "Parlez-nous de vos projets", "Cuéntanos tus planes"],
+  title2: ["Tell us about your current situation", "أخبرنا عن وضعك الحالي", "Parlez-nous de votre situation actuelle", "Cuéntanos tu situación actual"],
+  title3: ["Review your request", "راجع طلبك", "Vérifiez votre demande", "Revisa tu solicitud"],
+  rail0: ["Contact details", "بيانات الاتصال", "Coordonnées", "Datos de contacto"],
+  rail1: ["Your project", "مشروعك وخططك", "Votre projet", "Tu proyecto"],
+  rail2: ["Your profile", "وضعك الحالي", "Votre situation", "Tu situación"],
+  rail3: ["Review and submit", "المراجعة والإرسال", "Vérifier et envoyer", "Revisar y enviar"],
 
   sumName: ["Name", "الاسم", "Nom", "Nombre"],
   sumRole: ["Form for", "النموذج مخصص", "Formulaire pour", "Formulario para"],

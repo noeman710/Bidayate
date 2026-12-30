@@ -1,10 +1,10 @@
 import {href,match,split,slugOf,topicIds,translate,locales,type Locale} from '@/content/routes'
-import {leads,origin} from '@/content/site'
+import {leads,origin,seoTitles} from '@/content/site'
 import {categoryByRoute,isHidden,pageTitle as title} from '@/content/registry'
 import {indexedRoutes} from '@/content/sitemap'
 import {service,serviceIds} from '@/content/services'
 import {listIds,checklist} from '@/content/lists'
-import {text} from '@/messages/site'
+import {text,type Key} from '@/messages/site'
 import type {Post} from './demo-types'
 
 export function resolve(segments:string[],all:Post[]){
@@ -15,12 +15,14 @@ export function resolve(segments:string[],all:Post[]){
  const post=id===22?posts.find(p=>p.slug===slug):undefined
  const list=id===24?listIds.find(n=>slugOf(n)===slug):undefined
  const topic=id===21&&Object.hasOwn(topicIds,slug)?topicIds[slug]:undefined
- if((id===22&&!post)||(id===24&&!list)||(id===21&&!topic))id=0
+ if((id===22&&!post)||(id===24&&(!list||isHidden(list)))||(id===21&&(!topic||isHidden(topic))))id=0
  const heading=post?.title??title(l,list||topic||id||32)
  const lead=leads[id]
  const category=categoryByRoute(id)
- const description=post?.description|| (list?checklist(l,list).scope:category?translate(l,category.description):serviceIds.includes(id)?service(l,id).lead:lead?text(l,lead):`${heading}. ${text(l,'lead')}`)
- return {l,id,slug,heading,post,posts,list,topic,description}
+ const seo=seoTitles[id]
+ const seoDesc=`seoDesc${id}` as Key
+ const description=post?.description|| (seo?text(l,seoDesc):list?checklist(l,list).scope:category?translate(l,category.description):serviceIds.includes(id)?service(l,id).lead:lead?text(l,lead):`${heading}. ${text(l,'lead')}`)
+ return {l,id,slug,heading,post,posts,list,topic,description,seoTitle:seo?text(l,seo):undefined}
 }
 export function alternatives(id:number,slug:string,all:Post[]){
  return Object.fromEntries(locales.filter(l=>id!==22||all.some(p=>p.published&&p.locale===l&&p.slug===slug)).map(l=>[l,origin+href(l,id,slug)]))

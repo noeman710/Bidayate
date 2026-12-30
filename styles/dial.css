@@ -83,7 +83,13 @@
 .service-dial[data-wrapped] .dial-item { white-space: normal; text-wrap: balance; }
 .service-dial[data-centered] .dial-item { left: 0; right: auto; text-align: center; }
 .service-dial[data-centered] .dial-title { transform-origin: 50% 60%; }
-.service-dial[data-centered] .dial-note { left: 0; right: 0; margin-inline: auto; text-wrap: balance; }
+.service-dial[data-centered] .dial-note {
+  inset-inline-start: auto; inset-inline-end: auto;
+  left: 50%; right: auto;
+  inline-size: var(--dial-note-col, auto); max-inline-size: var(--dial-note-col, none);
+  margin-left: calc(var(--dial-note-col, 0px) / -2); margin-right: 0;
+  text-align: center; text-wrap: balance;
+}
 .service-dial[data-centered] :is(.dial-guide, .dial-dot) { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .dial-item:not([aria-current]):hover { --lift: .7; }

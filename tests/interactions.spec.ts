@@ -195,7 +195,9 @@ test("D: a request survives Arabic, a change of purpose, Privacy, failure and do
   await next(page);
   await expect(control(page, "consent")).toBeFocused();
   await control(page, "consent").check();
-  await page.getByRole("checkbox", { name: ar.simulate }).check();
+  await page.route("**/api/consultation/", async route => {
+    await route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false }) });
+  }, { times: 1 });
   await next(page);
   await expect(page.locator('form [role="alert"]')).toContainText(ar.failed);
 
@@ -283,7 +285,7 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
   const task = page.locator('.tasks [role=checkbox]').first();
   await task.check();
   await expect(meter).toHaveAttribute("aria-valuenow", "1");
-  await expect(page.locator(".meter-group bdi")).toContainText("1 /");
+  await expect(page.locator(".meter-group bdi")).toContainText("1 of 6 items reviewed");
   await task.uncheck();
   await expect(meter).toHaveAttribute("aria-valuenow", "0");
   await task.check();
@@ -303,10 +305,11 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
   await share.click();
   await expect(page.getByLabel(text("en", "copyFailed"))).toHaveValue(clean);
 
-  await page.goto("/blog/");
+  await page.goto("/faq/");
   const search = page.locator("[name=q]");
   await search.fill("zzzzzz");
   await search.press("Enter");
+  await expect(page).toHaveURL(/[?&]q=zzzzzz/);
   await expect(page.locator("[data-results]")).toHaveText(text("en", "empty"));
   await expect(search).toBeFocused();
   await page.goBack();

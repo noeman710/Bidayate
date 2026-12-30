@@ -25,7 +25,7 @@ export default async function Blog({ searchParams }: { searchParams: Query }) {
   return (
     <Workspace area="blog" role={role} notice={(await searchParams).notice}
       action={<Button href={paths.create}><Icon name="plus" />{ui.newPost}</Button>}>
-      <Records labels={[postLabels.title, ui.language, postLabels.topic, ui.status]} rows={rows} />
+      {rows.length ? <Records labels={[postLabels.title, ui.language, postLabels.topic, ui.status]} rows={rows} /> : <div className="empty"><h2>{ui.emptyBlog}</h2><p>{ui.emptyBlogLead}</p></div>}
     </Workspace>
   );
 }

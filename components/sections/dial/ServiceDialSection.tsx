@@ -13,7 +13,7 @@ export function ServiceDialSection({ l }: { l: Locale }) {
   const labels = { dial: text(l, "dialLabel"), previous: text(l, "dialPrevious"), next: text(l, "dialNext"), explore: text(l, "dialExplore") };
   return (
     <SectionWrapper className="dial-track" aria-labelledby="dial-title" style={{ "--dial-steps": services.length - 1 } as CSSProperties}>
-      <h2 id="dial-title" className="sr-only">{text(l, "popular")}</h2>
+      <h2 id="dial-title" className="sr-only">{text(l, "dialLabel")}</h2>
       <ServiceDial l={l} services={services} labels={labels} />
     </SectionWrapper>
   );

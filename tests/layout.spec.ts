@@ -8,7 +8,7 @@ const screens = {
   family: href("en", 6),
   destinations: href("en", 17),
   resources: href("en", 19),
-  article: href("en", 22, "preparing-for-a-family-consultation"),
+  article: href("en", 24, "family-reunification"),
   consultation: href("en", 28),
   "arabic-home": href("ar", 1),
   "arabic-form": href("ar", 28),

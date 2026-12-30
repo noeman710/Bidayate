@@ -12,11 +12,11 @@ import {arriveHome,goHome,jumpTo} from '@/lib/scroll'
 import {text} from '@/messages/site'
 import {Icon} from '../ui/Icon'
 import {Consult} from '../ui/Actions'
-import {IconButton,Trigger} from '../ui/Button'
+import {Button,IconButton,Trigger} from '../ui/Button'
 import {AnimatedTextLink,SkipLink} from '../ui/AnimatedTextLink'
 import {PageContainer} from './Grid'
 import {LanguageSwitcher} from './LanguageSwitcher'
-import {MegaPanel,MenuStrip,type Phase} from './MegaMenu'
+import {MegaPanel,MenuStrip,menuLink,type Phase} from './MegaMenu'
 import {useNavigation,useOverlay} from './Overlays'
 
 /** Always opens the top of Home. `light` is the all-white logo for navy surfaces. */
@@ -183,7 +183,10 @@ function DrawerNavigation({l,done}:{l:Locale;done:()=>void}){
  return <li key={id} data-item={id}>
  <Trigger data-nav={id} aria-expanded={open} aria-controls={`drawer-${id}`} onClick={()=>expand(open?0:id)}><span>{title(l,id)}</span><Icon name={open?'minus':'plus'} size={22}/></Trigger>
  <div id={`drawer-${id}`} className="disclosure" data-state={open?'open':'closed'} inert={!open}>
- <div><div className="submenu-body">{menu.items.map(item=>link(item.route))}{link(id,text(l,menu.overview),'overview')}</div></div>
+ <div><div className="submenu-body">{menu.items.map(item=>item.countryId
+   ? <AnimatedTextLink key={item.countryId} variant="row" {...menuLink(l,item,done)} aria-current={item.route===28?undefined:current(path,l,item.route)}/>
+   : link(item.route))}
+   {id===17?<Button className="overview" href={href(l,id)} onNavigate={done} showArrow>{text(l,menu.overview)}</Button>:link(id,text(l,menu.overview),'overview')}</div></div>
  </div>
  </li>})}</ul></nav>
  <MenuStrip l={l} done={done}/>

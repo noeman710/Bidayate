@@ -2,22 +2,21 @@ import { expect, test, type Page } from "@playwright/test";
 import { fillContact, choose, control, hasValue, switchLanguage } from "./helpers";
 import { intake } from "../messages/intake";
 
-const article = "/blog/preparing-for-a-family-consultation/";
 const go = (page: Page, url: string) => page.locator(`main a[href="${url}"]`).first().click();
 const advance = (page: Page) => page.locator('main form button[type=submit]').click();
 
 test("header links navigate, shortcuts stay in place and Escape returns focus", async ({ page }) => {
-  await page.goto(article);
+  await page.goto("/faq/");
   await page.locator('.mast [data-nav="2"]').hover();
   await page.locator('.mast a[href="/services/"]').click();
   await expect(page).toHaveURL("/services/");
   await page.goBack();
-  await expect(page).toHaveURL(article);
+  await expect(page).toHaveURL("/faq/");
   for (const id of [17, 19, 2]) {
     const toggle = page.locator(`.mast [data-nav="${id}"]`);
     await toggle.press("Enter");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect(page).toHaveURL(article);
+    await expect(page).toHaveURL("/faq/");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Escape");
     await expect(toggle).toBeFocused();
@@ -106,18 +105,14 @@ test("family checklist keeps progress private and sends the helper choice to a s
   await expect(page.locator("dl").nth(1)).toContainText("Family reunification");
 });
 
-test("article search survives Back; student sponsor and local business links carry the correct fields", async ({ page }) => {
+test("blog empty state, student sponsor path and unpublished business page", async ({ page }) => {
   await page.goto("/blog/");
   await page.locator("[name=q]").fill("family");
   await choose(control(page, "topic"), "family");
   await expect(page).toHaveURL(/q=family&topic=family/);
-  await go(page, article);
-  await expect(page).toHaveURL(article);
+  await expect(page.locator(".empty")).toBeVisible();
   await page.goBack();
-  await expect(page).toHaveURL(/q=family&topic=family/);
-  await expect(page.locator("[name=q]")).toHaveValue("family");
-  await hasValue(control(page, "topic"), "family");
-  await page.goto("/blog/from-course-search-to-admission/");
+  await page.goto("/services/student-visa/");
   await page.locator('[role=radio][value="admitted"]').check();
   await page.locator('.decision a[href*="role=sponsor"]').click();
   await go(page, "/consultation/");
@@ -130,11 +125,7 @@ test("article search survives Back; student sponsor and local business links car
   await advance(page);
   await hasValue(control(page, "stage"), "admitted");
   await page.goto("/services/business-creation/");
-  await go(page, "/consultation/");
-  await fillContact(page);
-  await advance(page);
-  await hasValue(control(page, "purpose"), "14");
-  await expect(page.locator("[name=destination], [name=visa], [name=income]")).toHaveCount(0);
+  await expect(page.locator("main h1")).toHaveText("This page is not currently listed");
 });
 
 test("sticky process releases before About and reduced motion restores native scrolling", async ({ page }) => {

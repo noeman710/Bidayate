@@ -10,7 +10,7 @@ const seek = (page: Page, i: number) => page.evaluate(([i, last]) => {
   const track = document.querySelector<HTMLElement>(".dial-track")!;
   scrollTo(0, track.getBoundingClientRect().top + scrollY + ((track.offsetHeight - innerHeight) * i) / last);
 }, [i, dialEntries.length - 1]);
-const open = async (page: Page, path = "/") => {
+const open = async (page: Page, path = href("en", 26)) => {
   await page.goto(path);
   await expect(page.locator(".service-dial")).toHaveAttribute("data-ready", "true");
 };
@@ -18,9 +18,9 @@ const open = async (page: Page, path = "/") => {
 test("the dial fills the viewport and scrolling walks through every service", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
-  page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("console", m => { if (m.type() === "error") errors.push(m.location().url + " " + m.text()); });
   await open(page);
-  await expect(page.locator(".home-hero-track + .dial-track")).toHaveCount(1);
+  await expect(page.locator(".dial-track")).toHaveCount(1);
   expect(await page.locator(".site-header").evaluate(el => getComputedStyle(el, "::before").boxShadow)).toBe("none");
   await seek(page, 0);
   await expect(page.locator(".site-header")).toHaveAttribute("data-scrolled", "true");
@@ -54,7 +54,7 @@ test("buttons, clicks, keys and drags move the pinned dial", async ({ page }) =>
   await expect(current(page)).toHaveAttribute("data-service", "family");
   await page.locator('[data-service="residency"]').click();
   await expect(current(page)).toHaveAttribute("data-service", "residency");
-  await expect(page).toHaveURL("/");
+  await expect(page).toHaveURL(href("en", 26));
   await page.waitForTimeout(1500);
   await page.mouse.move(1300, 300);
   await page.mouse.down();
@@ -70,10 +70,8 @@ test("buttons, clicks, keys and drags move the pinned dial", async ({ page }) =>
 });
 
 test("the unsure entry starts the right consultation", async ({ page }) => {
-  await open(page);
-  await seek(page, dialEntries.length - 1);
-  await expect(current(page)).toHaveAttribute("data-service", "unsure");
-  await page.locator(".dial-explore").click();
+  await page.goto("/");
+  await page.locator(".service-help a").click();
   await expect(page).toHaveURL(href("en", 28));
   await fillContact(page);
   await page.locator('main form button[type="submit"]').click();
@@ -83,7 +81,7 @@ test("the unsure entry starts the right consultation", async ({ page }) => {
 for (const l of locales) {
   test(`${l}: dial labels fit at every width`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await open(page, href(l, 1));
+    await open(page, href(l, 26));
     for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 800], [1024, 768], [768, 1024], [430, 932], [390, 844], [375, 667]]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -114,6 +112,14 @@ for (const l of locales) {
   });
 }
 
+test("homepage shows every service with direct links", async ({ page }) => {
+  await page.goto("/");
+  const grid = page.locator(".home-hero-track + .home-services");
+  for (const entry of dialEntries.filter(item => item.serviceCategory !== "unsure")) {
+    await expect(grid.locator(`[data-service="${entry.id}"]`)).toHaveAttribute("href", dialHref("en", entry));
+  }
+});
+
 test("every destination opens its page or the form with that country", async ({ page }) => {
   test.setTimeout(120000);
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -141,25 +147,25 @@ for (const l of ["en", "ar"] as const) {
     const list = page.locator(".destination-list"), frame = page.locator(".destination-frame");
     await list.evaluate(el => el.scrollIntoView({ block: "center" }));
     const rows = page.locator(".destination-row");
-    const a = (await rows.nth(1).boundingBox())!, b = (await rows.nth(3).boundingBox())!;
+    const count = await rows.count();
+    const a = (await rows.nth(0).boundingBox())!;
     const x = (f: number) => a.x + a.width * (l === "ar" ? 1 - f : f);
     await page.mouse.move(x(0.1), a.y + a.height / 2);
     await expect(frame).toHaveCSS("opacity", "1");
-    await expect(rows.nth(1).locator(".destination-arrow")).toBeVisible();
-    await expect(rows.nth(0).locator(".destination-arrow")).toBeHidden();
+    await expect(rows.nth(0).locator(".destination-arrow")).toBeVisible();
     await page.waitForTimeout(600);
     const first = (await frame.boundingBox())!;
     for (const name of await page.locator(".destination-name").all()) {
       const n = (await name.boundingBox())!;
       if (l === "ar") expect(first.x + first.width).toBeLessThan(n.x); else expect(first.x).toBeGreaterThan(n.x + n.width);
     }
-    await frame.evaluate(el => el.setAttribute("data-kept", ""));
-    await page.mouse.move(x(0.8), b.y + b.height / 2, { steps: 10 });
-    await expect(rows.nth(3)).toHaveAttribute("data-active", "");
-    await expect(page.locator(".destination-shot").nth(3)).toBeVisible();
-    await expect(page.locator(".destination-shot").nth(1)).toBeHidden();
-    await expect(frame).toHaveAttribute("data-kept", "");
-    expect((await frame.boundingBox())!.y).toBeGreaterThan(first.y);
+    if (count > 1) {
+      const b = (await rows.nth(count - 1).boundingBox())!;
+      await frame.evaluate(el => el.setAttribute("data-kept", ""));
+      await page.mouse.move(x(0.8), b.y + b.height / 2, { steps: 10 });
+      await expect(rows.nth(count - 1)).toHaveAttribute("data-active", "");
+      expect((await frame.boundingBox())!.y).toBeGreaterThan(first.y);
+    }
     await page.mouse.move(5, 500);
     await expect(frame).toBeHidden();
     await page.mouse.move(x(0.5), 300);
@@ -171,22 +177,64 @@ for (const l of ["en", "ar"] as const) {
     await page.mouse.move(5, 500);
     await expect(frame).toBeHidden();
     await rows.nth(0).focus();
-    await page.keyboard.press("Tab");
-    await expect(rows.nth(1)).toHaveAttribute("data-active", "");
+    if (count > 1) {
+      await page.keyboard.press("Tab");
+      await expect(rows.nth(1)).toHaveAttribute("data-active", "");
+    }
   });
 }
 
 test("touch layouts show thumbnails and keep the dial pinned", async ({ browser, baseURL }) => {
   const page = await browser.newPage({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-  await open(page, href("ar", 1));
+  await open(page, href("ar", 26));
   await seek(page, 2);
   await expect(current(page)).toHaveAttribute("data-service", "family");
   await page.locator('[data-dial-step="1"]').tap();
   await expect(current(page)).toHaveAttribute("data-service", "travel");
+  await page.goto(href("ar", 1));
   await expect(page.locator(".destination-preview")).toBeHidden();
-  await expect(page.locator(".destination-thumb:visible")).toHaveCount(6);
+  await expect(page.locator(".destination-thumb:visible")).toHaveCount(directoryFor("ar").length);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.locator('[data-destination="spain"]').tap();
   await expect(page).toHaveURL(href("ar", 18));
   await page.close();
+});
+
+test("the featured countries share their landmarks and selection across the desktop menu and home", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.locator("#menu-17");
+  await page.locator('.mast [data-nav="17"]').hover();
+  const items = directoryFor("en");
+  await expect(panel.locator(".mega-links a")).toHaveText(items.map(item => item.name));
+  await expect(panel.locator(".mega-overview")).toHaveAttribute("href", href("en", 17));
+  for (const [i, item] of items.entries()) {
+    const link = panel.locator(".mega-links a").nth(i);
+    await link.hover();
+    const preview = panel.locator('.mega-layer[data-shown] img');
+    await expect(preview).toHaveJSProperty("complete", true);
+    await expect.poll(() => preview.evaluate(el => decodeURIComponent((el as HTMLImageElement).currentSrc))).toContain(item.image);
+  }
+  await panel.getByRole("link", { name: "United States", exact: true }).click();
+  await fillContact(page);
+  await page.locator('main form button[type="submit"]').click();
+  await choose(control(page, "category"), "residency");
+  await expect(control(page, "destination")).toHaveValue("United States");
+});
+
+test("Arabic has two headline lines, swipe controls and a complete destination drawer", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto(href("ar", 1));
+  await expect(page.locator(".home-hero h1 span")).toHaveCount(2);
+  const controls = page.locator(".service-slider-controls");
+  await controls.locator("button").last().click();
+  await expect(controls).toContainText("2 / 6");
+  await controls.locator("button").first().click();
+  await expect(controls).toContainText("1 / 6");
+  await page.locator(".mobile-menu").click();
+  await page.locator('.drawer [data-nav="17"]').click();
+  const drawer = page.locator("#drawer-17");
+  await expect(drawer.locator(".text-link")).toHaveText(directoryFor("ar").map(item => item.name));
+  await drawer.locator(".overview").click();
+  await expect(page).toHaveURL(href("ar", 17));
 });

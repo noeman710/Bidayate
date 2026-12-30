@@ -1,5 +1,6 @@
 import {notFound} from 'next/navigation'
 import type {Metadata} from 'next'
+import {photoSrc} from '@/content/photos'
 import {origin,covers} from '@/content/site'
 import {href,sitemapRoute} from '@/content/routes'
 import {text} from '@/messages/site'
@@ -23,12 +24,12 @@ type Props={params:Promise<{path?:string[]}>;searchParams:Promise<Record<string,
 export const dynamic='force-dynamic'
 export async function generateMetadata({params}:Props):Promise<Metadata>{
  const all=getPosts()
- const {l,id,post,slug,heading,description}=resolve((await params).path??[],all)
- const name=id===1?text(l,'homeTitle'):`${post?.seoTitle||heading} | Bidayate`
+ const {l,id,post,slug,heading,description,seoTitle}=resolve((await params).path??[],all)
+ const name=seoTitle||(id===1?text(l,'homeTitle'):`${post?.seoTitle||heading} | Bidayate`)
  const url=origin+href(l,id||32,slug)
  return {title:name,description,robots:{index:false,follow:false},
  alternates:id&&id!==32&&id!==29?{canonical:url,languages:alternatives(id,slug,all)}:undefined,
- openGraph:{title:name,description,url,locale:l,images:[`${origin}/photos/${post?.cover||covers[id]||'office'}.jpg`]}}
+ openGraph:{title:name,description,url,locale:l,images:[`${origin}${photoSrc(post?.cover||covers[id]||'office')}`]}}
 }
 export default async function Page({params,searchParams}:Props){
  const path=(await params).path??[]

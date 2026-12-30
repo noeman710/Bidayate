@@ -6,7 +6,7 @@ import { ResponsiveGrid, SectionWrapper } from "../layout/Grid";
 import { AnimatedTextLink } from "../ui/AnimatedTextLink";
 import { Photo } from "./PageHero";
 
-const values = [["valueListen", "valueListenText"], ["valueClear", "valueClearText"], ["valueHonest", "valueHonestText"]] as const;
+const values = [["valueListen", "valueListenText"], ["valueClear", "valueClearText"], ["valueOrganize", "valueOrganizeText"], ["valueHonest", "valueHonestText"]] as const;
 
 type Own = { heading: string; lead: string; action: ReactNode };
 
@@ -16,7 +16,7 @@ export function AboutSection({ l, own }: { l: Locale; own?: Own }) {
   return (
     <SectionWrapper className="about-section" aria-labelledby="about-title">
       <ResponsiveGrid className="about-head">
-        <h2 id="about-title">{own?.heading ?? text(l, "about")}</h2>
+        <h2 id="about-title">{own?.heading ?? text(l, "aboutPreview")}</h2>
         <div className="about-intro">
           <p>{own?.lead ?? text(l, "office")}</p>
           {own?.action ?? <AnimatedTextLink className="jump" variant="emphasis" href={href(l, 26)}>{text(l, team.enabled ? team.link : "learnMore")}</AnimatedTextLink>}

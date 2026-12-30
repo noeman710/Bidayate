@@ -4,6 +4,7 @@ import '@/styles/public.css'
 import '@/styles/editorial.css'
 import '@/styles/home-hero.css'
 import '@/styles/dial.css'
+import "@/styles/home-services.css"
 import '@/styles/destinations.css'
 import '@/styles/blog.css'
 import '@/styles/process.css'

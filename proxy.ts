@@ -15,4 +15,4 @@ export function proxy(request:NextRequest){
  target.pathname=`/${l}/404/`
  return NextResponse.rewrite(target,{status:404})
 }
-export const config={matcher:['/((?!api/|admin/|_next/|photos/|bidayate.svg|bidayate-light.svg|sitemap.xml|favicon.ico).*)']}
+export const config={matcher:['/((?!api/|admin/|_next/|photos/|images/|bidayate.svg|bidayate-light.svg|sitemap.xml|favicon.ico).*)']}

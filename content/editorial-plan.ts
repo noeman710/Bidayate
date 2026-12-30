@@ -12,11 +12,10 @@ export type PlannedTopic = {
 
 /** Future editorial topics. Nothing here is published; articles go through the blog. */
 export const editorialPlan: readonly PlannedTopic[] = [
-  { id: "visa-preparation", category: "visa", title: "How to prepare for a visa application", status: "planned" },
+  { id: "first-consultation", category: "visa", title: "How to prepare for your first visa consultation", status: "review" },
+  { id: "family-preparation", category: "visa", title: "Preparing to join a family member abroad", topic: "family", status: "review" },
+  { id: "study-documents", category: "visa", title: "What to organize before a student visa request", topic: "study", status: "review" },
+  { id: "digital-procedures", category: "digital", title: "A simpler way to organize your administrative documents", status: "review" },
   { id: "visa-categories", category: "visa", title: "Understanding different visa categories", status: "planned" },
-  { id: "study-documents", category: "visa", title: "Preparing documents for studying abroad", topic: "study", status: "planned" },
-  { id: "family-preparation", category: "visa", title: "Family reunification preparation", topic: "family", status: "planned" },
   { id: "residency-procedures", category: "residency", title: "Understanding residency procedures", topic: "residence", status: "planned" },
-  { id: "document-mistakes", category: "visa", title: "Common document preparation mistakes", status: "planned" },
-  { id: "digital-procedures", category: "digital", title: "Digital administrative procedures", status: "planned" },
 ];

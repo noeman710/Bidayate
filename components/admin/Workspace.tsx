@@ -5,7 +5,7 @@ import { signOut } from "@/app/admin/actions";
 import type { Staff } from "@/lib/demo-types";
 import { AnimatedTextLink } from "@/components/ui/AnimatedTextLink";
 import { Notice } from "@/components/ui/Notice";
-import { areas, messages, paths, roles, ui, type Notice as NoticeKey } from "./content";
+import { areas, leads, messages, paths, roles, ui, type Notice as NoticeKey } from "./content";
 import { SidebarSheet, Submit } from "./Dialogs";
 
 export function Brand() {
@@ -58,6 +58,7 @@ export function Workspace({ role, area, title, action, notice, children }: Props
           <div className="staff-heading">
             <SidebarSheet>{sidebar}</SidebarSheet>
             <h1 dir="auto">{title || areas[area]}</h1>
+            {!title && <p>{leads[area]}</p>}
           </div>
           {action}
         </header>

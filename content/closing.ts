@@ -48,7 +48,7 @@ const closing = (model: Omit<Closing, "variant" | "mediaId">): Closing =>
   ({ secondary: contact, ...model, variant: "split", mediaId: split.mediaId });
 
 export function closingFor(id: number, post?: Post, list?: number, topic?: number): Closing | null {
-  if (id === sitemapRoute) return closing({ titleKey: "sitemapQuestion", descriptionKey: "sitemapHelp", primary: { id: 28, label: "processStart" } });
+  if (id === sitemapRoute) return closing({ titleKey: "sitemapQuestion", descriptionKey: "sitemapHelp", primary: consult });
   if (id === 30 || id === 31) return closing({ titleKey: "talkQuestion", descriptionKey: "detail1", primary: { id: 28, label: "resume" }, resume: true });
   // The form, its receipt and missing pages carry their own next step.
   if (id >= 28) return null;

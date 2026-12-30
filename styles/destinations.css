@@ -57,3 +57,13 @@
   .destination-shot { position: absolute; inset: 0; }
 }
 @media (min-width: 1024px) and (max-width: 1279px) { .destination-preview { inline-size: 260px; } }
+
+.country-tools { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-block-end: var(--s-8); }
+.country-tools input { flex: 1 1 320px; min-inline-size: 0; }
+.country-directory ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); column-gap: var(--s-8); }
+.country-link {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+  block-size: 100%; padding-block: var(--s-4); border-block-start: 1px solid var(--line); color: var(--ink);
+}
+.country-link:is(:hover, :focus-visible) { color: var(--link); }
+.country-link .glyph { flex: none; transform: scaleX(var(--side)); }
