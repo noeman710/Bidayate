@@ -54,6 +54,8 @@ const copy={
   email:['Send an email','أرسل بريداً إلكترونياً','Envoyer un e-mail','Enviar un correo'],
   hours:['Opening hours','ساعات العمل','Horaires d’ouverture','Horario de apertura'],
   address:['Laayoune, Morocco','العيون، المغرب','Laâyoune, Maroc','El Aaiún, Marruecos'],
+  /** Shown under the city. The street keeps its official French name in Latin script. */
+  street:['Avenue de la Mecque, Building 186, 3rd floor, Apartment 11, next to CIH Bank','شارع مكة، عمارة 186، الطابق 3، شقة 11، بجانب بنك CIH','Avenue de la Mecque, Imm. 186, 3e étage, Apt 11, à côté de CIH Bank','Avenue de la Mecque, edificio 186, 3.ª planta, apartamento 11, junto a CIH Bank'],
   directions:['Get directions','احصل على الاتجاهات','Obtenir l’itinéraire','Cómo llegar'],
   menu:['Open menu','فتح القائمة','Ouvrir le menu','Abrir menú'],
   close:['Close menu','إغلاق القائمة','Fermer le menu','Cerrar menú'],

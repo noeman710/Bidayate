@@ -238,6 +238,7 @@ export function ContactSection({ l }: { l: Locale }) {
             <span className="sr-only">{text(l, "contactOfficeTitle")}: </span>
             {text(l, "address")}
           </h2>
+          <address className="contact-street">{text(l, "street")}</address>
           <p id="contact-status">{text(l, "contactHelp")}</p>
           <ul className="contact-ways">
             {contactWays.map((id) => (

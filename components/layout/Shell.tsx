@@ -80,6 +80,7 @@ export function Footer({ l, page, year }: { l: Locale; page: number; year: numbe
             <div className="foot-where">
               <h3 className="sr-only">{text(l, "visit")}</h3>
               <p className="foot-address">{text(l, "address")}</p>
+              <address className="foot-street">{text(l, "street")}</address>
             </div>
             <ul className="foot-contact" aria-label={text(l, "visit")}>
               <li>

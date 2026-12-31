@@ -457,7 +457,7 @@ export const panel = {
   },
   settings: {
     contact: "Contact details",
-    contactLead: "How clients reach the office. The website does not show these yet.",
+    contactLead: "How clients reach the office. The website shows the address only for now.",
     phone: "Phone",
     whatsapp: "WhatsApp",
     email: "Email address",

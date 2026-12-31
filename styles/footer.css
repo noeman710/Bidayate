@@ -31,6 +31,7 @@
 .foot-card { display: flex; justify-content: space-between; flex-direction: column; gap: var(--s-8); padding: var(--s-10); border-radius: var(--inner-r); background: var(--sky); --link: var(--ink); }
 .foot-address { color: var(--ink); font-size: clamp(32px, 3vw, 44px); font-weight: 500; line-height: 1.08; letter-spacing: var(--tracking); margin-block-start: var(--s-3); text-wrap: balance; }
 .foot-address:lang(ar) { line-height: 1.4; }
+.foot-street { max-inline-size: 34ch; margin-block-start: var(--s-3); color: var(--ink); font-style: normal; line-height: 1.5; text-wrap: pretty; }
 .foot-card .text-link { --selected: var(--paper); color: var(--ink); font-weight: 500; }
 
 .foot-utility, .foot-utility > div { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2) var(--s-8); }

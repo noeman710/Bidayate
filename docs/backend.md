@@ -226,7 +226,7 @@ How it behaves:
 | Settings        | `SettingsForm.tsx`                             | `content/site.ts`, `articlePanels` in `content/pages.ts`, `lib/config.ts` |
 
 - A new checklist has no `address`. Give it a slug (`slugFrom` in `lib/article-rules.ts`). The website finds checklists by service page, so `/checklists/:slug` must read the stored ones first.
-- Phone, WhatsApp, email, address and opening hours have fields in Settings, but the website has no place for them yet.
+- The office address is `street` and `address` in `messages/site.ts`, shown in the footer and on the Contact page. Phone, WhatsApp, email and opening hours have fields in Settings, but the website has no place for them yet.
 - When every screen is connected, delete `components/admin/preview.ts`.
 
 ## Sign-in, passwords and invitations
@@ -300,7 +300,7 @@ Any service works (an AI model, DeepL, Google). Call it from the server only, ke
 - [ ] Real backend, sign-in, backups and data retention. Check that `/admin/` cannot be opened without a password
 - [ ] Rate limiting and spam protection on `POST /api/consultation/`
 - [ ] Office notifications for new requests
-- [ ] Phone, WhatsApp, email, street address and opening hours. They were never supplied, so the site does not show them
+- [ ] Phone, WhatsApp, email and opening hours, if the office gets them. It has given its address only
 - [ ] Legal review of the privacy policy and terms (`messages/`), including nationality and country of residence, which the form asks for
 - [ ] Review of the Arabic, French and Spanish text and of the published articles
 - [ ] Confirm the Home hero picture: it is AI-generated (see [credits](credits.md))

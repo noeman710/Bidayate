@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import manifest from "./routes.json";
+import { href, locales, routeId } from "../content/routes";
 import { text } from "../messages/site";
 
 test("inner pages share one hero and the Home closing design", async ({ page }) => {
@@ -60,4 +61,12 @@ test("service index, shared choices and back to top", async ({ page }) => {
   await page.goto("/contact/");
   await page.getByRole("button", { name: text("en", "backToTop") }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("the office address is in the footer and on the Contact page in every language", async ({ page }) => {
+  for (const l of locales) {
+    await page.goto(href(l, routeId.contact));
+    await expect(page.locator(".contact-street")).toHaveText(text(l, "street"));
+    await expect(page.locator(".foot-street")).toHaveText(text(l, "street"));
+  }
 });

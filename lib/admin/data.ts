@@ -234,12 +234,12 @@ export const checklists = (): ChecklistItem[] =>
     };
   });
 
-/** Contact details stay empty until the office supplies them. */
+/** The office has given its address only. The other contact details stay empty. */
 export const settings = (): SettingsData => ({
   phone: "",
   whatsapp: "",
   email: "",
-  address: each(() => ""),
+  address: each((l) => `${text(l, "street")}, ${text(l, "address")}`),
   hours: each(() => ""),
   siteUrl: config.siteUrl,
   indexable: config.indexable,
