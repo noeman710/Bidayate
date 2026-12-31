@@ -23,6 +23,8 @@ npm run dev                  # http://localhost:3000, staff area at /admin/login
 | `npm run e2e` | Browser tests against the production build. Run `npm run build` and `npx playwright install chromium --only-shell` first |
 | `npm run routes` | Checks every public address on the running dev server |
 
+Settings and keys go in `.env.local`, which Git ignores. [Services and keys to set up](docs/backend.md#services-and-keys-to-set-up) lists the accounts the site needs before launch.
+
 ## Where things are
 
 | Folder | Contents |

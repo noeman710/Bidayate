@@ -15,9 +15,10 @@ For the developer who connects the real backend. The website and the staff panel
 7. [Sign-in, passwords and invitations](#sign-in-passwords-and-invitations)
 8. [Articles](#articles)
 9. [One language in, four languages out](#one-language-in-four-languages-out)
-10. [Environment](#environment)
-11. [Tests](#tests)
-12. [Before launch](#before-launch)
+10. [Services and keys to set up](#services-and-keys-to-set-up)
+11. [Environment](#environment)
+12. [Tests](#tests)
+13. [Before launch](#before-launch)
 
 ## What works and what is missing
 
@@ -284,6 +285,28 @@ Staff write in one language. The backend translates.
 
 For questions, checklists and settings, reuse `translateLines()` from `lib/translate.ts` after the save, so a failed translation never loses the text. Staff can open any translation from the article's last step and correct it; that sends `translate=off`. Publishing the original again with the switch on replaces the corrections.
 
+## Services and keys to set up
+
+The owner has no accounts or keys yet. Create these with the owner, in the company's name, so access stays with the office.
+
+| Service                          | Needed for                                       | State of the code                           | Variable                                 |
+| -------------------------------- | ------------------------------------------------ | ------------------------------------------- | ---------------------------------------- |
+| Database, for example PostgreSQL | Requests, articles, staff, sessions              | To write: `lib/backend/`                    | Your choice, for example `DATABASE_URL`  |
+| DeepL API, free or paid plan     | Translating articles                             | **Done**, only the key is missing           | `DEEPL_API_KEY`                          |
+| Email sending                    | Invitations, password resets, new request alerts | To write                                    | Your choice                              |
+| File storage                     | Cover photos of articles                         | To write, see [Cover photos](#cover-photos) | Your choice                              |
+| Hosting and domain               | Putting the site online                          | Any host that runs Node.js                  | `NEXT_PUBLIC_SITE_URL`, `SITE_INDEXABLE` |
+
+Where a key goes:
+
+- **On your computer:** in `.env.local`, copied from `.env.example`. Git ignores it. Restart the site after a change.
+- **Online:** in the environment settings of the host, never in a file.
+- **Never** in the code, in GitHub, in a message, or in a name that starts with `NEXT_PUBLIC_`: those reach the browser.
+
+To check DeepL once the key is there: open **New article** in the panel, write a short one, and publish it with "Translate into the other languages" on. The message says "Article published in every language", and the four languages are listed in the last step. This has only been tested with a stand-in for DeepL, so do it once with the real key. If it fails, the server log shows the status: 403 means a wrong key, 456 that the monthly limit is reached.
+
+`npm start` answers on `localhost` only. On a server or in a container, run `npx next start -H 0.0.0.0`.
+
 ## Environment
 
 | Variable               | Purpose                                                                          |
@@ -294,7 +317,7 @@ For questions, checklists and settings, reuse `translateLines()` from `lib/trans
 | `DEEPL_API_KEY`        | DeepL key for translating articles. Secret, server only                          |
 | `BIDAYATE_DEMO_DB`     | Path of the local sample database                                                |
 
-`SITE_INDEXABLE` is read when the site is built, so build again after changing it. Add your own variables (database, email, translation, storage) to `.env.example` without their values, and never start a secret's name with `NEXT_PUBLIC_`.
+`NEXT_PUBLIC_SITE_URL` and `SITE_INDEXABLE` are read when the site is built, so build again after changing them. Add your own variables (database, email, translation, storage) to `.env.example` without their values, and never start a secret's name with `NEXT_PUBLIC_`.
 
 ## Tests
 
