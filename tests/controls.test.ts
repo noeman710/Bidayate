@@ -34,7 +34,7 @@ const widgets = new Set([
 /** Reviewed integrations outside components/ui. See docs/credits.md. */
 const allowed: Record<string, string[]> = {
   "components/layout/Header.tsx": ["Link"],
-  "components/admin/Workspace.tsx": ["Link"],
+  "components/admin/screens/Photos.tsx": ["file"],
   "components/layout/Breadcrumb.tsx": ["Link"],
   "components/layout/LanguageSwitcher.tsx": ["Link"],
   "components/sections/hero/HomeHero.tsx": ["Link"],
@@ -63,10 +63,15 @@ function scan(file: string, source: string) {
         return v && ts.isStringLiteral(v) ? v.text : "";
       };
       if (tag === "select" || tag === "option") flag(node, `<${tag}> opens a native picker`);
-      if (["radio", "checkbox", "date", "range", "color", "file"].includes(literal("type")))
+      if (
+        ["radio", "checkbox", "date", "range", "color", "file"].includes(literal("type")) &&
+        !allowed[file]?.includes(literal("type"))
+      )
         flag(node, `native ${literal("type")} input`);
       if (!file.startsWith("components/ui/")) {
-        if (raw.has(tag) && !allowed[file]?.includes(tag)) flag(node, `raw <${tag}>`);
+        // The staff area links with next/link inside shadcn buttons.
+        const staffLink = tag === "Link" && /^(components|app)\/admin\//.test(file);
+        if (raw.has(tag) && !staffLink && !allowed[file]?.includes(tag)) flag(node, `raw <${tag}>`);
         if (/^[a-z]/.test(tag)) {
           if (widgets.has(literal("role"))) flag(node, `raw role=${literal("role")}`);
           if (attrs.has("onClick") || attrs.has("contentEditable")) flag(node, `interactive <${tag}>`);
@@ -80,9 +85,15 @@ function scan(file: string, source: string) {
   return found;
 }
 
+/** Copied from shadcn/ui, which builds on the same Radix parts. */
+const vendored = (file: string) => file.startsWith("components/shadcn/");
+
 test("controls are rendered only through shared adapters", () => {
   assert.deepEqual(
-    roots.flatMap(files).flatMap((file) => scan(file, fs.readFileSync(file, "utf8"))),
+    roots
+      .flatMap(files)
+      .filter((file) => !vendored(file))
+      .flatMap((file) => scan(file, fs.readFileSync(file, "utf8"))),
     [],
   );
 });

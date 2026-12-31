@@ -98,8 +98,26 @@ const aliases: Record<string, AssetId> = {
 
 const bySrc = new Map(Object.values(assets).map((item) => [item.src, item]));
 
-/** Resolve a content key, alias or public URL to the pack asset. */
-function photoAsset(key: string): PhotoAsset {
+/** Pictures staff upload as an article cover. The browser makes them smaller before they are sent. */
+export const coverUpload = {
+  types: ["image/jpeg", "image/png", "image/webp"],
+  /** The largest file staff can choose. */
+  maxMegabytes: 15,
+  /** Tried in order until the result is at most `maxStored` characters. A server action accepts 1 MB. */
+  attempts: [
+    { side: 1600, quality: 0.82 },
+    { side: 1600, quality: 0.65 },
+    { side: 1280, quality: 0.6 },
+    { side: 960, quality: 0.5 },
+  ],
+  maxStored: 640_000,
+} as const;
+/** Whether a cover is an uploaded picture instead of a photo key. */
+export const isUploaded = (key: string) => key.startsWith("data:image/");
+
+/** Resolve a content key, alias, public URL or uploaded picture. */
+function photoAsset(key: string): Pick<PhotoAsset, "src" | "focus"> {
+  if (isUploaded(key)) return { src: key, focus: "50% 50%" };
   if (key.startsWith("/images/bidayate/")) return bySrc.get(key) ?? assets.about;
   const id = aliases[key];
   return id ? assets[id] : assets.about;
@@ -107,3 +125,26 @@ function photoAsset(key: string): PhotoAsset {
 
 export const photoSrc = (key: string) => photoAsset(key).src;
 export const photoFocus = (key: string) => photoAsset(key).focus;
+
+/** Photo keys an article cover can have, besides an uploaded picture. */
+export const articleCovers = [
+  "hero",
+  "family",
+  "study",
+  "work",
+  "residency",
+  "spain",
+  "street",
+  "office",
+  "team",
+  "documents",
+  "phone",
+  "business",
+  "household",
+  "neighborhood",
+  "letters",
+  "visa-consultation",
+  "family-preparation",
+  "student-preparation",
+  "digital-documents",
+] as const;

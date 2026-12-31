@@ -1,3 +1,4 @@
+import { articleSections } from "@/lib/article-rules";
 import { Fragment } from "react";
 import { routeId, href, slugOf, topicIds, type Locale } from "@/content/routes";
 import { isHidden, pageTitle as title } from "@/content/registry";
@@ -51,10 +52,7 @@ const contents = (l: Locale, items: [string, string][]) => (
 );
 
 function Article({ l, posts, post: p }: { l: Locale; posts: Post[]; post: Post }) {
-  const sections = p.body
-    .trim()
-    .split(/\n\s*\n/)
-    .map((part) => part.split("\n"));
+  const sections = articleSections(p.body);
   const others = posts
     .filter((post) => post.id !== p.id && (!isHidden(post.service) || post.topic === p.topic))
     .sort((x, y) => Number(y.topic === p.topic) - Number(x.topic === p.topic));
@@ -83,14 +81,14 @@ function Article({ l, posts, post: p }: { l: Locale; posts: Post[]; post: Post }
       <SectionWrapper as="article" layout="aside" className="article">
         {contents(
           l,
-          sections.map(([heading], i) => [`part-${i}`, heading]),
+          sections.map(({ heading }, i) => [`part-${i}`, heading]),
         )}
         <div className="reader stack">
-          {sections.map(([heading, ...body], i) => (
+          {sections.map(({ heading, paragraph }, i) => (
             <Fragment key={i}>
               <h2 id={`part-${i}`}>{heading}</h2>
-              {body.map((paragraph, j) => (
-                <p key={j}>{paragraph}</p>
+              {paragraph.split("\n").map((line, j) => (
+                <p key={j}>{line}</p>
               ))}
             </Fragment>
           ))}

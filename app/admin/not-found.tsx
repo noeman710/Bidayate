@@ -1,11 +1,15 @@
-import { Button } from "@/components/ui/Button";
-import { paths, ui } from "@/components/admin/content";
+import Link from "next/link";
+import { Blank } from "@/components/admin/Blank";
+import { Button } from "@/components/shadcn/button";
+import { paths } from "@/content/staff";
+import { ui } from "@/messages/staff";
 
 export default function NotFound() {
   return (
-    <main className="staff-empty">
-      <h1>{ui.notFound}</h1>
-      <Button href={paths.inbox}>{ui.back}</Button>
-    </main>
+    <Blank title={ui.notFound}>
+      <Button asChild>
+        <Link href={paths.overview}>{ui.back}</Link>
+      </Button>
+    </Blank>
   );
 }

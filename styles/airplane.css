@@ -1,4 +1,4 @@
-/* The airplane on every page. White over the Home photograph; elsewhere it inverts whatever it crosses. The tow line matches the airplane. The flag and its stars keep their own colours. */
+/* The airplane on every page, on computers only. White over the Home photograph; elsewhere it inverts whatever it crosses. The tow line matches the airplane. The flag and its stars keep their own colours. */
 :is(.airplane, .plane-trail, .plane-cord) { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; color: var(--paper); }
 :is(.airplane, .plane-cord)[data-over=page] { mix-blend-mode: difference; }
 .airplane { --plane: 42px; inline-size: var(--plane); block-size: var(--plane); opacity: 0; will-change: transform; }
@@ -7,6 +7,7 @@
 .airplane svg { display: block; inline-size: 100%; block-size: 100%; fill: currentColor; }
 .plane-trail { color: var(--sky); }
 :is(.plane-trail, .plane-cord) { inline-size: 100%; block-size: 100%; }
-@media (max-width: 767px) { .airplane { --plane: 30px; } }
+/* Computers only, like `media.computer` in lib/motion.ts. */
+@media not ((min-width: 1024px) and (hover: hover) and (pointer: fine)) { :is(.airplane, .plane-trail, .plane-cord) { display: none; } }
 @media (prefers-reduced-motion: reduce) { :is(.airplane, .plane-trail, .plane-cord) { display: none; } }
 @media print { :is(.airplane, .plane-trail, .plane-cord) { display: none; } }

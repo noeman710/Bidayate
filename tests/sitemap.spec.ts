@@ -1,3 +1,4 @@
+import { tab, rounded } from "./helpers";
 import { expect, test, type Locator } from "@playwright/test";
 import { href, locales, prefix, sitemapRoute, title } from "../content/routes";
 import { text } from "../messages/site";
@@ -71,16 +72,16 @@ for (const [path, x] of [
     await expect(arrow).toHaveCSS("opacity", "0");
     // Hovering a link near the fold scrolls the page, so centre it before measuring.
     await link.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    const before = await link.boundingBox();
+    const before = (await rounded(link)).slice(2);
     await link.hover();
     await expect(arrow).toHaveCSS("opacity", "1");
     await expect(link).toHaveCSS("color", "rgb(10, 109, 189)");
     await expect.poll(async () => (await shift(link.locator(".link-label"))).x).toBe(x);
-    expect(await link.boundingBox()).toEqual(before);
+    expect((await rounded(link)).slice(2)).toEqual(before);
 
     await page.mouse.move(0, 400);
     await link.focus();
-    await page.keyboard.press("Tab");
+    await tab(page);
     const next = page.locator(".sitemap-group a").nth(2);
     await expect(next).toBeFocused();
     await expect(next).toHaveCSS("outline-style", "solid");

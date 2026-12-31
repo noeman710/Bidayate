@@ -3,7 +3,7 @@ import { flight } from "@/lib/motion";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { href, locales, title } from "../content/routes";
 import { text } from "../messages/site";
-import { switchLanguage } from "./helpers";
+import { switchLanguage, tab, rounded } from "./helpers";
 
 const box = async (target: Locator) => (await target.boundingBox())!;
 const cta = (page: Page) => page.locator(".home-hero .action");
@@ -62,7 +62,7 @@ for (const l of locales) {
       await expect(hero).toHaveCSS("border-radius", mobile ? "24px" : "32px");
       near(heading.x + heading.width / 2, width / 2, at);
       near(button.x + button.width / 2, width / 2, at);
-      expect(button.height, at).toBeGreaterThanOrEqual(mobile ? 52 : 56);
+      expect(Math.round(button.height), at).toBeGreaterThanOrEqual(mobile ? 52 : 56);
       expect(button.y + button.height, at).toBeLessThan(h.y + h.height * 0.7);
       near(mast.x, h.x, at);
       near(mast.width, h.width, at);
@@ -123,9 +123,9 @@ test("C: hover moves only card artwork and the header stays put after scrolling"
   await expect.poll(async () => (await box(page.locator(".mast .logo"))).x).toBe(36);
   expect((await box(page.locator(".mast .logo"))).y).toBe(logo.y - header.y + 6);
   await page.locator('.mast [data-nav="2"]').click();
-  await page.keyboard.press("Tab");
+  await tab(page);
   await page.keyboard.press("Escape");
-  await page.keyboard.press("Tab");
+  await tab(page);
   expect(await page.evaluate(() => scrollY)).toBe(600);
 });
 
@@ -133,7 +133,7 @@ test("B: one tab stop per control with an unclipped focus ring", async ({ page }
   await page.goto("/");
   const order: string[] = [];
   for (let i = 0; i < 12; i++) {
-    await page.keyboard.press("Tab");
+    await tab(page);
     order.push(
       await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
@@ -162,13 +162,13 @@ test("B: one tab stop per control with an unclipped focus ring", async ({ page }
 });
 
 for (const l of ["en", "ar"] as const) {
-  test(`B ${l}: CTA keeps its size through hover, press, cancel and activation`, async ({ page }) => {
+  test(`B ${l}: CTA keeps its size through hover, press, cancel and activation`, async ({ page, browserName }) => {
     await page.goto(href(l, 1));
     const button = cta(page);
     const surface = button.locator(".action-surface");
     const rest = await box(button);
-    expect(rest.height).toBe(56);
-    expect(await box(button.locator(".action-circle"))).toMatchObject({ width: 44, height: 44 });
+    expect(Math.round(rest.height)).toBe(56);
+    expect((await rounded(button.locator(".action-circle"))).slice(2)).toEqual([44, 44]);
     await expect(button.locator(".glyph")).toHaveCount(1);
     await button.hover();
     const arrow = button.locator(".glyph svg");
@@ -199,14 +199,16 @@ for (const l of ["en", "ar"] as const) {
     expect(await box(button)).toEqual(rest);
     await page.mouse.move(rest.x - 80, rest.y);
     await page.mouse.up();
-    await expect(surface).toHaveCSS("scale", "none");
+    // Firefox takes this for dragging the link and keeps it pressed until the drag ends.
+    if (browserName !== "firefox") await expect(surface).toHaveCSS("scale", "none");
     await expect(page).toHaveURL(href(l, 1));
     await button.click();
     await expect(page).toHaveURL(href(l, 28));
   });
 }
 
-test("B: a touch scroll that starts on the CTA does not activate it", async ({ browser, baseURL }) => {
+test("B: a touch scroll that starts on the CTA does not activate it", async ({ browserName, browser, baseURL }) => {
+  test.skip(browserName !== "chromium", "Needs Chromium's developer tools protocol");
   const page = await browser.newPage({
     baseURL,
     hasTouch: true,
@@ -334,7 +336,8 @@ for (const path of ["/", "/ar/"]) {
     };
     expect(await roll(200)).toBeGreaterThan(0.8);
     await expect(plane).toHaveAttribute("data-mode", "follow");
-    expect(await roll(-90)).toBeLessThan(-0.8);
+    // Engines pace wheel events differently, so this only asks for a clear climb.
+    expect(await roll(-90)).toBeLessThan(-0.5);
     await page.mouse.wheel(0, 1200);
     await page.waitForTimeout(1500);
     await expect(plane).toHaveCSS("mix-blend-mode", "difference");
@@ -368,6 +371,31 @@ for (const path of ["/", "/ar/"]) {
   });
 }
 
+test("the airplane stays off phones and tablets", async ({ browser, baseURL }) => {
+  for (const [width, height] of [
+    [390, 844],
+    [820, 1180],
+    [1180, 820],
+    [1366, 1024],
+  ]) {
+    const page = await browser.newPage({ baseURL, viewport: { width, height }, hasTouch: true, isMobile: true });
+    const flags: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/flags/")) flags.push(request.url());
+    });
+    for (const path of ["/", "/ar/consultation/"]) {
+      await page.goto(path, { waitUntil: "load" });
+      await page.waitForTimeout(400);
+      await expect(page.locator(".airplane"), `${path} ${width}`).toBeHidden();
+      await expect(page.locator(".airplane")).not.toHaveAttribute("data-ready");
+      await expect(page.locator(".plane-trail")).toBeHidden();
+    }
+    // Nothing is downloaded for it either.
+    expect(flags).toEqual([]);
+    await page.close();
+  }
+});
+
 test("the airplane is absent with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -396,7 +424,6 @@ for (const [width, height, path] of [
   [1440, 900, "/consultation/"],
   [1440, 900, "/ar/consultation/"],
   [1024, 768, "/consultation/"],
-  [390, 844, "/ar/consultation/"],
 ] as const) {
   test(`${path} at ${width}px: the airplane stays calm and out of the form`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -453,3 +480,44 @@ for (const [width, height, path] of [
     expect(fastest).toBeLessThan(flight.speed);
   });
 }
+
+test("the flag never folds onto the airplane, however it is chased", async ({ page }) => {
+  await page.goto("/about/");
+  await expect(page.locator(".airplane")).toHaveAttribute("data-ready", "true");
+  // Measures every piece of cloth as it is drawn.
+  await page.evaluate(() => {
+    const plane = document.querySelector(".airplane")!;
+    const layer = document.querySelector<HTMLCanvasElement>(".plane-trail")!;
+    const context = layer.getContext("2d")!;
+    const draw = context.drawImage.bind(context) as (...all: unknown[]) => void;
+    const seen = { gap: Infinity, pieces: 0 };
+    Object.assign(window, { seen });
+    context.drawImage = (...all: unknown[]) => {
+      const [x, y, w, h] = all.slice(5) as number[];
+      const { left, right, top, bottom } = plane.getBoundingClientRect();
+      const matrix = context.getTransform();
+      const density = layer.width / innerWidth;
+      for (const [cx, cy] of [
+        [x, y],
+        [x + w, y],
+        [x, y + h],
+        [x + w, y + h],
+        [x, y + h / 2],
+      ]) {
+        const spot = matrix.transformPoint({ x: cx, y: cy });
+        const gap = Math.hypot(spot.x / density - (left + right) / 2, spot.y / density - (top + bottom) / 2);
+        seen.gap = Math.min(seen.gap, gap);
+      }
+      seen.pieces++;
+      draw(...all);
+    };
+  });
+  for (let i = 0; i < 40; i++) {
+    await page.mouse.move(400 + ((i * 211) % 500), 250 + ((i * 137) % 350));
+    await page.mouse.wheel(0, i % 8 < 4 ? 220 : -220);
+    await page.waitForTimeout(120);
+  }
+  const seen = await page.evaluate(() => (window as unknown as { seen: { gap: number; pieces: number } }).seen);
+  expect(seen.pieces).toBeGreaterThan(100);
+  expect(seen.gap).toBeGreaterThan(flight.plane / 2);
+});

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillContact, choose, control, hasValue, switchLanguage } from "./helpers";
+import { fillContact, choose, control, hasValue, switchLanguage, tab } from "./helpers";
 import { href, locales, prefix } from "../content/routes";
 import { registry } from "../content/registry";
 import manifest from "./routes.json";
@@ -38,9 +38,9 @@ test("header menus transfer focus; family role reaches both consultation actions
   await services.click();
   await expect(language).toHaveAttribute("aria-expanded", "false");
   await expect(services).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("Tab");
+  await tab(page);
   await expect(page.locator("#menu-2 a").first()).toBeFocused();
-  await page.keyboard.press("Tab");
+  await tab(page);
   await expect(page.locator("#menu-2 a").nth(1)).toBeFocused();
   await expect(page).toHaveURL("/");
   await page.keyboard.press("Escape");

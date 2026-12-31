@@ -1,11 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import fs from "node:fs";
 import manifest from "./routes.json";
-import { paths, ui } from "../components/admin/content";
 import { href, languages, locales, prefix } from "../content/routes";
 import { intake } from "../messages/intake";
 import { text } from "../messages/site";
-import { fillContact, choose, control, hasValue } from "./helpers";
+import { fillContact, choose, control } from "./helpers";
 
 type Entry = { role: string; name: string; owner: string; evidence: string };
 const inventory: Record<string, Entry[]> = {};
@@ -259,63 +258,6 @@ test("menus, drawer and every consultation branch", async ({ page }) => {
   await page.locator('.drawer [data-nav="2"]').click();
   await page.locator(".drawer .language").click();
   await audit(page, "drawer");
-});
-
-test("staff screens, filters, calendar and dialogs", async ({ page }) => {
-  test.setTimeout(120000);
-  for (const path of [paths.forgot, paths.reset, paths.login]) {
-    await page.goto(path);
-    await audit(page);
-    await openAll(page);
-  }
-  await choose(control(page, "account"), "office");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.locator("tbody")).toBeVisible();
-  await audit(page);
-  await openAll(page);
-
-  const total = await page.locator("tbody tr").count();
-  await control(page, "date").click();
-  await audit(page, "calendar");
-  await page.locator(".rdp-day:not(.rdp-outside) button").first().click();
-  await expect(page.locator("input[name=date]")).toHaveValue(/^\d{4}-\d\d-01$/);
-  await choose(control(page, "status"), "unread");
-  await page.getByRole("button", { name: ui.filter }).click();
-  await expect(page.getByText(ui.noRecords)).toBeVisible();
-  await hasValue(control(page, "status"), "unread");
-  await expect(page.locator("input[name=date]")).toHaveValue(/-01$/);
-  await audit(page, "filtered");
-  await page.getByRole("button", { name: ui.clear }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(total);
-  await hasValue(control(page, "status"), "");
-  await hasValue(control(page, "date"), "");
-  await choose(control(page, "status"), "read");
-  await page.getByRole("button", { name: ui.clear }).click();
-  await hasValue(control(page, "status"), "");
-
-  for (const path of [
-    paths.submission("sample-1"),
-    paths.blog,
-    paths.create,
-    paths.admins,
-    "/admin/submissions/missing/",
-  ]) {
-    await page.goto(path);
-    await audit(page);
-    await openAll(page);
-  }
-  await page.goto(paths.admins);
-  await page.getByRole("button", { name: ui.invite }).click();
-  await audit(page, "dialog");
-  await choose(page.locator("[role=dialog] [data-field=role]"), "super");
-  await expect(page.locator("input[name=role]")).toHaveValue("super");
-  await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: ui.restore }).click();
-  await audit(page, "confirm");
-  await page.keyboard.press("Escape");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: ui.menu }).click();
-  await audit(page, "sheet");
 });
 
 test("radios, checkboxes and the mobile sheet respond to label, keyboard and touch", async ({

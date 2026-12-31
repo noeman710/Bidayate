@@ -3,7 +3,7 @@ import { countries, directoryFor } from "../content/destinations";
 import { dialEntries, dialHref } from "../content/dial";
 import { href, locales } from "../content/routes";
 import { text } from "../messages/site";
-import { choose, control, fillContact, hasValue } from "./helpers";
+import { choose, control, fillContact, hasValue, tab } from "./helpers";
 
 const current = (page: Page) => page.locator(".dial-item[aria-current]");
 const seek = (page: Page, i: number) =>
@@ -65,6 +65,8 @@ test("buttons, clicks, keys and drags move the pinned dial", async ({ page }) =>
   await next.click();
   await next.click();
   await expect(current(page)).toHaveAttribute("data-service", "travel");
+  // Safari does not focus a button that was clicked.
+  await next.focus();
   await page.keyboard.press("ArrowUp");
   await expect(current(page)).toHaveAttribute("data-service", "family");
   await page.locator('[data-service="residency"]').click();
@@ -216,7 +218,7 @@ for (const l of ["en", "ar"] as const) {
     await expect(frame).toBeHidden();
     await rows.nth(0).focus();
     if (count > 1) {
-      await page.keyboard.press("Tab");
+      await tab(page);
       await expect(rows.nth(1)).toHaveAttribute("data-active", "");
     }
   });

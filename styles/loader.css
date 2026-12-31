@@ -1,0 +1,27 @@
+/* Loading screen: water rises through the logo, with the button crest as its surface. */
+.loader {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center;
+  background: var(--paper); pointer-events: none;
+  /* Without scripts it still leaves. */
+  animation: loader-timeout var(--t-loaderOut) var(--ease-state) var(--t-loader-cap) forwards;
+}
+.loader[data-step=leave] { animation: loader-leave var(--t-loaderOut) var(--ease-state) forwards; }
+.loader-logo { --logo: clamp(176px, 22vw, 300px); position: relative; inline-size: var(--logo); }
+.loader-logo img { display: block; inline-size: 100%; block-size: auto; }
+.loader-logo > img { opacity: .14; }
+.loader-fill {
+  --crest: calc(var(--logo) * .13); --swell: calc(var(--logo) * .2); --wave: 0;
+  --rise: calc(var(--wave) * (100% + .56 * var(--crest)) - .64 * var(--crest) + 2px);
+  --mask: var(--crest-up) left calc(var(--wave) * 4 * var(--swell)) bottom calc(var(--wave) * (100% + 1.56 * var(--crest)) - .64 * var(--crest)) / calc(2 * var(--swell)) var(--crest) repeat-x, linear-gradient(#000, #000) left bottom / 100% max(0px, var(--rise)) no-repeat;
+  position: absolute; inset: 0;
+  -webkit-mask: var(--mask); mask: var(--mask);
+  /* Rises slowly while the page loads. Loader.tsx speeds it up as soon as the page is ready. */
+  animation: loader-fill var(--t-loader-cap) var(--ease-cubic) both;
+}
+.loader[data-step=leave] .loader-fill { -webkit-mask: none; mask: none; }
+/* From the foot of the letters to their top: the picture has empty space above and below. */
+@keyframes loader-fill { from { --wave: .14; } to { --wave: .9; } }
+@keyframes loader-leave { to { opacity: 0; visibility: hidden; } }
+@keyframes loader-timeout { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .loader { display: none; } }
+@media print { .loader { display: none; } }

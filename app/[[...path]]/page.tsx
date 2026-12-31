@@ -13,7 +13,7 @@ import { closingFor } from "@/content/closing";
 import { countryPhoto, destinationByRoute } from "@/content/destinations";
 import { listIds } from "@/content/lists";
 import { pageSections } from "@/content/page-sections";
-import { photoSrc } from "@/content/photos";
+import { isUploaded, photoSrc } from "@/content/photos";
 import { href, isServicePage, routeId } from "@/content/routes";
 import { brand, covers } from "@/content/site";
 import { backend } from "@/lib/backend";
@@ -40,7 +40,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     seoTitle || (id === routeId.home ? text(l, "homeTitle") : `${post?.seoTitle || heading} | ${brand}`),
   );
   const url = config.siteUrl + href(l, id || routeId.notFound, slug);
-  const cover = post?.cover || (country && countryPhoto(country.id)) || covers[id] || "office";
+  // Social networks need the address of a file.
+  const cover =
+    (post && !isUploaded(post.cover) && post.cover) || (country && countryPhoto(country.id)) || covers[id] || "office";
   const listed = id && id !== routeId.notFound && id !== routeId.confirmation;
   return {
     title,

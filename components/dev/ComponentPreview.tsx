@@ -6,7 +6,7 @@ import { choices } from "@/lib/intake";
 import { formText } from "@/messages/forms";
 import { intake } from "@/messages/intake";
 import { questions, text } from "@/messages/site";
-import { ui } from "../admin/content";
+import { ui } from "@/messages/staff";
 import { CountrySelect } from "../consultation/CountrySelect";
 import { Breadcrumb } from "../layout/Breadcrumb";
 import { LanguageSwitcher } from "../layout/LanguageSwitcher";

@@ -108,7 +108,13 @@ function attach() {
   ) => {
     const a = el.animate([{ ...from, offset: 0 }], { duration: length, delay, easing: ease, fill: "backwards" });
     running.set(a, owner);
-    a.onfinish = a.oncancel = () => running.delete(a);
+    // Firefox steadies the page by an element on screen. One that is still moving would drag the page along.
+    const box = (el as HTMLElement).style;
+    if (from.translate) box.overflowAnchor = "none";
+    a.onfinish = a.oncancel = () => {
+      running.delete(a);
+      box.removeProperty("overflow-anchor");
+    };
   };
 
   const enter = (el: Element, delay: number, by: number, owner: HTMLElement) => {

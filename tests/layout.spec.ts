@@ -1,7 +1,8 @@
+import { paths } from "../content/staff";
 import manifest from "./routes.json";
 import { expect, test, type Page } from "@playwright/test";
 import { href, locales } from "../content/routes";
-import { choose, control } from "./helpers";
+import { signIn } from "./helpers";
 
 const screens = {
   home: href("en", 1),
@@ -31,8 +32,13 @@ async function checkLayout(page: Page, name: string, width: number) {
     );
   });
   await expect(page.locator("main h1")).toBeVisible();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  expect.soft(overflow, `${name} at ${width}px`).toBeLessThanOrEqual(0);
+  // Charts need a frame to redraw at the new width.
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth), {
+      message: `${name} at ${width}px`,
+      timeout: 2000,
+    })
+    .toBeLessThanOrEqual(0);
 }
 
 test("responsive public templates, Arabic and staff inbox render without browser errors", async ({ page }) => {
@@ -56,11 +62,11 @@ test("responsive public templates, Arabic and staff inbox render without browser
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     for (const width of [360, 720, 1280]) await checkLayout(page, `${locale}-service`, width);
   }
-  await page.goto("/admin/login/");
-  await choose(control(page, "account"), "editor");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.locator("tbody")).toBeVisible();
-  for (const width of widths) await checkLayout(page, "inbox", width);
+  await signIn(page);
+  for (const path of [paths.overview, paths.inbox, paths.create]) {
+    await page.goto(path);
+    for (const width of widths) await checkLayout(page, path, width);
+  }
   expect(errors).toEqual([]);
 });
 

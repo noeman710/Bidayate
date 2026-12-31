@@ -155,8 +155,11 @@ main.public .text-link.chip:focus-visible { background: var(--sky); }
 .contact-way:is(:hover, :focus-visible) .badge-icon { background: var(--sky); }
 @media (min-width: 1024px) { .contact-panel { grid-template-columns: 5fr 7fr; } }
 @media (max-width: 767px) { .contact-panel { padding: var(--s-3); border-radius: 24px; } .contact-ways { grid-template-columns: minmax(0, 1fr); } }
-.hero-globe { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: var(--r-card); background: var(--mist); }
-.hero-globe .world { position: absolute; inset: -16% 0; inline-size: 100%; block-size: 132%; aspect-ratio: auto; }
+.hero-globe { position: absolute; inset: 0; display: grid; place-items: center; }
+.hero-globe .world { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; aspect-ratio: auto; }
+@media (max-width: 1023px) { .hero-media:has(.hero-globe) { min-block-size: clamp(300px, 92vw, 520px); } }
+/* The globe floats on the page and grows a little past the space of a photograph. */
+@media (min-width: 1024px) { .hero-globe .world { inset: -13% 0; block-size: 126%; } }
 
 /* The Home dial, edge to edge on inner pages. */
 .public:has(> .page-hero):has(> .dial-track) { inline-size: 100%; }

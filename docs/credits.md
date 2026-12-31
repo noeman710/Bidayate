@@ -6,24 +6,32 @@ Keep this file with the code. The notices below are a condition of the licences.
 
 Layouts were rebuilt with this project's own components and tokens. Projects without an MIT licence served as visual reference only.
 
-| Section | Reference |
-|---|---|
-| Services on Home | [Animate Services](https://www.framer.com/marketplace/components/animate-services/), visual reference |
-| Business setup | [Scroll Sections Pro](https://www.framer.com/marketplace/components/scroll-sections-pro/) and [Scroll Theme](https://www.framer.com/marketplace/components/scroll-theme/), visual reference |
-| About | [Storyline Reveal](https://www.framer.com/marketplace/components/storyline-reveal/), visual reference |
-| Photo panels | [Expand Cards](https://www.framer.com/marketplace/components/expand-cards/), visual reference |
-| Articles that scroll sideways | [Horizontal Scroll Gallery](https://21st.dev/@pulkitxm/components/horizontal-scroll-gallery), visual reference |
-| How we can help | Shadcn Space [Feature 28](https://21st.dev/@shadcnspace/components/feature-28), MIT |
-| Contact office | shadcn/studio [Contact Us Page 01](https://21st.dev/@clevision/components/shadcn-studio-contact-us-page-01), MIT |
-| Article page | [Shadcnblocks blog posts](https://www.shadcnblocks.com/blocks/blog-post), visual reference |
-| Questions | Facade [faq-section](https://facadeui.com/components/faq-section), MIT |
-| Consultation form | [ReactFrame multi-step form](https://reactframe.com/components/multi-step-form) and [goodui multi-step form](https://goodui.dev/components/core/multi-step-form), MIT |
-| Footer | [Tailark Mist footer two](https://github.com/tailark/blocks) and [Footer with Suite](https://21st.dev/@scrollxui/components/footer-with-suite), MIT |
-| Controls, dialogs and staff area | [shadcn/ui](https://ui.shadcn.com), MIT, on [Radix](https://www.radix-ui.com), MIT |
+| Section                       | Reference                                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Services on Home              | [Animate Services](https://www.framer.com/marketplace/components/animate-services/), visual reference                                                                                       |
+| Business setup                | [Scroll Sections Pro](https://www.framer.com/marketplace/components/scroll-sections-pro/) and [Scroll Theme](https://www.framer.com/marketplace/components/scroll-theme/), visual reference |
+| About                         | [Storyline Reveal](https://www.framer.com/marketplace/components/storyline-reveal/), visual reference                                                                                       |
+| Photo panels                  | [Expand Cards](https://www.framer.com/marketplace/components/expand-cards/), visual reference                                                                                               |
+| Articles that scroll sideways | [Horizontal Scroll Gallery](https://21st.dev/@pulkitxm/components/horizontal-scroll-gallery), visual reference                                                                              |
+| How we can help               | Shadcn Space [Feature 28](https://21st.dev/@shadcnspace/components/feature-28), MIT                                                                                                         |
+| Contact office                | shadcn/studio [Contact Us Page 01](https://21st.dev/@clevision/components/shadcn-studio-contact-us-page-01), MIT                                                                            |
+| Article page                  | [Shadcnblocks blog posts](https://www.shadcnblocks.com/blocks/blog-post), visual reference                                                                                                  |
+| Questions                     | Facade [faq-section](https://facadeui.com/components/faq-section), MIT                                                                                                                      |
+| Consultation form             | [ReactFrame multi-step form](https://reactframe.com/components/multi-step-form) and [goodui multi-step form](https://goodui.dev/components/core/multi-step-form), MIT                       |
+| Footer                        | [Tailark Mist footer two](https://github.com/tailark/blocks) and [Footer with Suite](https://21st.dev/@scrollxui/components/footer-with-suite), MIT                                         |
+| Staff area                    | shadcn/ui blocks [dashboard-01](https://ui.shadcn.com/blocks) and [charts](https://ui.shadcn.com/charts/area), MIT                                                                          |
+| Article steps                 | Origin UI [Stepper](https://21st.dev/@originui/components/stepper), MIT                                                                                                                     |
+| Photo upload                  | Origin UI [image uploader](https://coss.com/origin/file-upload), MIT                                                                                                                        |
+| Empty states                  | shadcn/ui [Empty](https://ui.shadcn.com/docs/components/empty), MIT; fanned icons after [Empty State](https://21st.dev/@serafimcloud/components/empty-state), MIT, visual reference         |
+| Loading skeletons             | shadcn/ui [Skeleton](https://ui.shadcn.com/docs/components/skeleton), MIT                                                                                                                   |
+| Staff bottom bar on phones    | [Bottom Nav](https://21st.dev/@Barely-Designer/components/bottom-nav), MIT, visual reference                                                                                                |
+| Staff sign-in                 | [Travel Connect Signin](https://21st.dev/@coderislive07/components/travel-connect-signin-1), MIT, visual reference                                                                          |
+| Controls and dialogs          | [shadcn/ui](https://ui.shadcn.com), MIT, on [Radix](https://www.radix-ui.com), MIT                                                                                                          |
 
 ## Globe
 
 - [react-globe.gl](https://github.com/vasturiano/react-globe.gl) and [three.js](https://threejs.org), MIT.
+- `public/images/earth/`: NASA Blue Marble, public domain, credit NASA Earth Observatory. `earth.webp` joins the land of "Land shallow topo" with the sea floor of "Blue Marble Next Generation, August 2004", recoloured in daylight blues. `clouds.webp` is the difference between "Land ocean ice" and "Land ocean ice cloud".
 - `public/map/countries.json`: [Natural Earth](https://www.naturalearthdata.com) 1:110m countries, public domain. Shapes were merged by country code and rounded. Western Sahara is drawn as part of Morocco.
 
 ## Flags, icons and fonts

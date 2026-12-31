@@ -95,7 +95,11 @@ export function LanguageSwitcher({
         aria-expanded={open}
         aria-controls={id}
         aria-label={`${text(l, "language")}: ${languages[l]}`}
-        onClick={() => toggle(!open)}
+        onClick={(event) => {
+          // Safari leaves focus elsewhere after a click, and Escape and the arrow keys need it here.
+          event.currentTarget.focus({ preventScroll: true });
+          toggle(!open);
+        }}
       >
         <Icon name="globe" size={18} />
         <bdi lang={l} dir={l === "ar" ? "rtl" : "ltr"}>

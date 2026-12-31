@@ -3,7 +3,6 @@
 
   --container-max: 1920px;
   --page-padding: clamp(32px, 2.5vw, 40px);
-  --link: #0a6dbd;
   --grid-cols: 12;
   --grid-gap: var(--s-6);
   --hero-inset: var(--s-3);
@@ -150,7 +149,7 @@ main.public:focus { outline: none; }
   display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
   padding: 28px; border-radius: 24px; background: var(--ink); color: var(--paper); text-align: start;
 }
-.mega-body > .mega-feature { grid-column: span 8; aspect-ratio: 16 / 9; max-block-size: max(320px, 100dvh - var(--bar) - 60px); align-self: stretch; }
+.mega-body > .mega-feature { grid-column: span 8; inline-size: 100%; aspect-ratio: 16 / 9; max-block-size: max(320px, 100dvh - var(--bar) - 60px); align-self: stretch; }
 .mega-media { position: absolute; inset: 0; z-index: -1; isolation: isolate; pointer-events: none; }
 .mega-layer { position: absolute; inset: 0; }
 .mega-body .mega-layer { opacity: 0; }

@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { guidance, paths, postExamples, ui } from "../components/admin/content";
 import { href, locales } from "../content/routes";
 import { serviceIds } from "../content/services";
 import { guide } from "../lib/guidance";
@@ -209,33 +208,3 @@ for (const l of locales)
       expect(await inspect(page)).toEqual([]);
     });
   }
-
-test("staff forms start empty and validate inline", async ({ page }) => {
-  await page.goto(paths.login);
-  await expect(control(page, "account")).toHaveText(guidance.account.placeholder);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(control(page, "account")).toHaveAccessibleDescription(guidance.account.error);
-  await choose(control(page, "account"), "office");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.locator("tbody")).toBeVisible();
-  expect(await inspect(page)).toEqual([]);
-
-  await page.goto(paths.create);
-  await expect(control(page, "topic")).toHaveText(guidance.choices.topic.placeholder);
-  await control(page, "slug").fill("Bad Slug");
-  await control(page, "slug").press("Tab");
-  await expect(control(page, "slug")).toHaveAttribute("aria-invalid", "true");
-  await control(page, "slug").fill("good-slug");
-  await page.getByRole("button", { name: ui.save }).click();
-  await expect(control(page, "topic")).toBeFocused();
-  await expect(control(page, "slug")).toHaveValue("good-slug");
-  expect(await inspect(page)).toEqual([]);
-  await choose(control(page, "locale"), "ar");
-  await expect(control(page, "title")).toHaveAttribute("placeholder", postExamples.ar.title);
-
-  await page.goto(paths.admins);
-  await page.getByRole("button", { name: ui.invite }).click();
-  await page.getByRole("button", { name: ui.addStaff }).click();
-  await expect(page.locator("[name=email]")).toBeFocused();
-  await expect(page.locator("[role=dialog] .field-error")).toHaveCount(2);
-});

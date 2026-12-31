@@ -1,3 +1,4 @@
+import { tab } from "./helpers";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { menus } from "../content/navigation";
 import { href, locales } from "../content/routes";
@@ -44,6 +45,7 @@ test("header triggers are text only and form chevrons remain", async ({ page }) 
 test("hover journey: dissolve, diagonal travel, category switch and selection", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
+  await expect(page.locator(".sideways")).toHaveAttribute("data-pinned");
   const main = await box(page.locator("main"));
   const services = trigger(page, 2);
   await services.locator("span").hover();
@@ -124,15 +126,15 @@ test("re-entry, keyboard access, outside click and a scrolled inner page", async
   await page.keyboard.press("Enter");
   const links = page.locator("#menu-19 a");
   for (let i = 0; i < (await links.count()); i++) {
-    await page.keyboard.press("Tab");
+    await tab(page);
     await expect(links.nth(i)).toBeFocused();
     if (i < menus[19].items.length)
       await expect(shown(page, 19)).toHaveAttribute("data-photo", menus[19].items[i].photo.name);
   }
-  await page.keyboard.press("Tab");
+  await tab(page);
   await expect(resources).toHaveAttribute("aria-expanded", "false");
   await resources.press("Enter");
-  await page.keyboard.press("Tab");
+  await tab(page);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/blog/");
 });

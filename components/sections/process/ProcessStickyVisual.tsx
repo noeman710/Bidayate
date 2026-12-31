@@ -34,8 +34,7 @@ function attach(panel: HTMLElement, onStep: (i: number) => void) {
     current = -1,
     heading: object | null = null;
 
-  const paint = () =>
-    fills.forEach((fill, i) => fill.style.setProperty("--fill", String(Math.max(0, Math.min(1, state.value - i)))));
+  const paint = () => fills.forEach((fill, i) => fill.style.setProperty("--fill", String(full(state.value - i))));
   const follow = gsap.quickTo(state, "value", {
     duration: seconds("processFill"),
     ease: "power1.out",
@@ -135,6 +134,9 @@ function attach(panel: HTMLElement, onStep: (i: number) => void) {
 }
 
 type Props = { steps: ProcessItem[]; label: string; intro: ReactNode; action: ReactNode };
+
+/** A share from 0 to 1. Browsers round scroll positions, so the last hundredth counts as full. */
+const full = (share: number) => (share > 0.99 ? 1 : Math.max(0, share));
 
 /** Keeps the photograph beside the steps and ties both to the scroll position. */
 export function ProcessStickyVisual({ steps, label, intro, action }: Props) {

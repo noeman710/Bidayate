@@ -1,10 +1,8 @@
-/* Shared controls for the public site and the staff workspace. */
+/* Controls of the public site. The staff area uses components/shadcn. */
 :root {
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
   --s-10: 40px; --s-12: 48px; --s-16: 64px; --s-20: 80px; --s-24: 96px;   --touch: 44px;
   --side: 1; --origin: left;
-  --tint: #e3f0fc;
-  --line: #8291a5;
   --focus-light: #1f5fa8;
   --focus: var(--focus-light);
   --quick: var(--t-feedback);

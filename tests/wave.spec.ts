@@ -6,11 +6,10 @@ const wave = (target: Locator) => target.evaluate((el) => Number(getComputedStyl
 /** Holds the fill part-way and reports whether the left and right ends are covered. */
 async function midway(page: Page, target: Locator) {
   await target.hover();
-  await target.evaluate((el) => {
-    for (const a of el.getAnimations()) {
-      a.pause();
-      a.currentTime = (a as CSSTransition).transitionProperty === "--wave" ? 150 : 0;
-    }
+  await target.evaluate((el: HTMLElement) => {
+    el.style.transition = "none";
+    el.style.backgroundColor = getComputedStyle(document.body).backgroundColor;
+    el.style.setProperty("--wave", "0.5");
   });
   const { data, info } = await sharp(await target.screenshot())
     .raw()
@@ -20,7 +19,7 @@ async function midway(page: Page, target: Locator) {
     return Math.abs(data[i] - 105) + Math.abs(data[i + 1] - 183) + Math.abs(data[i + 2] - 248) < 24;
   };
   const ends = [sky(0.08), sky(0.92)];
-  await target.evaluate((el) => el.getAnimations().forEach((a) => a.finish()));
+  await target.evaluate((el) => el.removeAttribute("style"));
   return ends;
 }
 
@@ -30,6 +29,8 @@ for (const [path, ends] of [
 ] as const) {
   test(`${path}: hover fill travels from the reading start`, async ({ page }) => {
     await page.goto(path);
+    // The check reads pixels, so the loading screen has to be gone.
+    await expect(page.locator(".loader")).toHaveCount(0);
     for (const target of [
       page.locator(".mast .nav-list > li > .text-link").first(),
       page.locator(".mast .primary > .action-surface"),

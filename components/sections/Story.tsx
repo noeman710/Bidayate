@@ -23,6 +23,11 @@ export function Motion({ enabled }: { enabled: boolean }) {
         scroll.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);
         shareLenis(scroll);
+        // Pressing a button ends the glide, so the page never slides away from under the pointer.
+        const settle = () => {
+          if (scroll.isScrolling) scroll.reset();
+        };
+        window.addEventListener("pointerdown", settle, { capture: true, passive: true });
         // Radix owns the modal lifetime, including Escape and route unmounts.
         let paused = false;
         const sync = () => {
@@ -47,6 +52,7 @@ export function Motion({ enabled }: { enabled: boolean }) {
           live = false;
           observer.disconnect();
           gsap.ticker.remove(tick);
+          window.removeEventListener("pointerdown", settle, { capture: true });
           scroll.off("scroll", ScrollTrigger.update);
           shareLenis(null);
           scroll.destroy();

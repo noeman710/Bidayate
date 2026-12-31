@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fillContact, fillTraveller, choose, control, hasValue, switchLanguage } from "./helpers";
+import { fillContact, fillTraveller, choose, control, hasValue, switchLanguage, tab, signIn } from "./helpers";
 import { intake } from "../messages/intake";
 
 const go = (page: Page, url: string) => page.locator(`main a[href="${url}"]`).first().click();
@@ -17,7 +17,7 @@ test("header links navigate, shortcuts stay in place and Escape returns focus", 
     await toggle.press("Enter");
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(page).toHaveURL("/faq/");
-    await page.keyboard.press("Tab");
+    await tab(page);
     await page.keyboard.press("Escape");
     await expect(toggle).toBeFocused();
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -63,8 +63,9 @@ test("mobile RTL drawer, history, localized 404 and recovery", async ({ page }) 
 test("family checklist keeps progress private and sends the helper choice to a single inbox entry", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/services/");
   await go(page, "/services/visas/");
   await go(page, "/services/family-reunification/");
@@ -76,9 +77,10 @@ test("family checklist keeps progress private and sends the helper choice to a s
   await page.reload();
   await expect(task).toBeChecked();
   await page.locator(".tasks .btn.secondary").click();
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toBe(new URL("/checklists/family-reunification/", page.url()).href);
+  if (browserName === "chromium")
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(new URL("/checklists/family-reunification/", page.url()).href);
   await go(page, "/consultation/");
   await expect(page.locator('[role=radio][value="helper"]')).toBeChecked();
   await fillContact(page);
@@ -100,9 +102,8 @@ test("family checklist keeps progress private and sends the helper choice to a s
   await page.locator("[data-field=consent]").check();
   await advance(page);
   await expect(page.locator("main h1")).toHaveText(intake.ar.received);
-  await page.goto("/admin/login/");
-  await choose(control(page, "account"), "editor");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await signIn(page);
+  await page.goto("/admin/submissions/");
   const link = page.getByRole("link", { name: "Family QA" });
   await expect(link).toHaveCount(1);
   await link.click();

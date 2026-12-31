@@ -32,6 +32,9 @@ export const duration = {
   dissolve: 500,
   swap: 1000,
   tone: 700,
+  /** The rest of the logo filling once the page is ready. */
+  loader: 450,
+  loaderOut: 250,
 } as const;
 
 export const easing = {
@@ -57,12 +60,18 @@ export const intent = {
   errorStagger: 80,
   cascadeStagger: 90,
   cascadeCap: 540,
+  /** The longest the loading screen waits for a slow page. */
+  loaderCap: 4000,
+  /** Skeletons stay hidden this long, so fast answers show no flash. */
+  skeleton: 150,
 } as const;
 
 export const media = {
   motion: "(prefers-reduced-motion: no-preference)",
   reduced: "(prefers-reduced-motion: reduce)",
   hover: "(hover: hover) and (pointer: fine)",
+  /** Computers: a mouse or trackpad and room for it. Leaves out phones and tablets in either direction. */
+  computer: "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
 } as const;
 
 export type Duration = keyof typeof duration;
@@ -73,6 +82,8 @@ export const motionVariables = Object.fromEntries([
   ["--t-swap-delay", `${intent.swapDelay}ms`],
   ["--t-error-stagger", `${intent.errorStagger}ms`],
   ["--t-cascade-stagger", `${intent.cascadeStagger}ms`],
+  ["--t-loader-cap", `${intent.loaderCap}ms`],
+  ["--t-skeleton-wait", `${intent.skeleton}ms`],
   ...Object.entries(easing).map(([k, v]) => [`--ease-${k}`, `cubic-bezier(${v.join(",")})`]),
 ]) as Record<string, string>;
 
@@ -112,18 +123,25 @@ export const globe = {
   tilt: 42,
   altitude: 1.75,
   travel: 1300,
-  glow: 0.35,
-  land: 0.008,
-  raised: 0.035,
+  /** Satellite images and how they are lit. `cover` is how solid the clouds are, `shade` how dark the far side gets, `rim` how strong the haze is. */
+  earth: {
+    images: { earth: "/images/earth/earth.webp", clouds: "/images/earth/clouds.webp" },
+    clouds: { cover: 0.8, lap: 420 },
+    shade: 0.16,
+    rim: 0.7,
+    sharpness: 8,
+  },
+  land: 0.004,
+  raised: 0.012,
   lift: 500,
   arc: { width: 0.7, height: 0.4, dash: 0.55, gap: 0.12, time: 2600 },
-  pin: { radius: 0.55, height: 0.04, ring: 5, speed: 2.2, every: 1100 },
+  pin: { radius: 0.6, height: 0.014, ring: 5, speed: 2.2, every: 1100 },
 } as const;
 
 /** The country directory: rows before "Show all" and milliseconds spent on each popular country. */
 export const directory = { shown: 12, visit: 4200 } as const;
 
-/** The airplane on every public page. Lengths are CSS pixels, times are seconds. */
+/** The airplane on every public page, on computers only. Lengths are CSS pixels, times are seconds. */
 export const flight = {
   /** Width of the plane on desktop; the flag scales with it. */
   plane: 42,
@@ -151,8 +169,20 @@ export const flight = {
   steer: 400,
   /** While the page scrolls the nose follows it, down or up. `shift` moves the circle the same way. */
   scroll: { pull: 2, ease: 9, top: 2400, shift: 0.05 },
-  /** The towed flag: size, tow line, folds, and seconds before the next country. */
-  flag: { width: 44, height: 29, rope: 15, stiff: 0.6, slices: 20, wave: 2, pace: 8, turn: 6, every: 9, swap: 1.1 },
+  /** The towed flag: size, tow line, how far it may swing from straight behind the plane and bend along its length (radians), folds, and seconds before the next country. */
+  flag: {
+    width: 44,
+    height: 29,
+    rope: 15,
+    swing: 0.4,
+    bend: 0.7,
+    slices: 20,
+    wave: 2,
+    pace: 8,
+    turn: 6,
+    every: 9,
+    swap: 1.1,
+  },
   /** The trail of stars, coloured from the flag: spacing, sideways scatter, life, smallest and largest radius, strength and spin. */
   stars: {
     every: 15,

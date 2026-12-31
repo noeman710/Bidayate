@@ -1,10 +1,13 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { paths } from "@/components/admin/content";
+import { paths } from "@/content/staff";
 import { backend } from "@/lib/backend";
 
 export const sessionName = "bidayate-staff";
 export const recoveryName = "bidayate-reset";
+/** How long a sign-in and a reset link last. */
+export const sessionSeconds = 8 * 3600;
+export const recoverySeconds = 600;
 export const cookieOptions = { httpOnly: true, sameSite: "strict", path: "/admin" } as const;
 
 /** With simulated sign-in the staff area opens on this computer only. */
@@ -24,6 +27,6 @@ export async function currentStaff() {
 export async function requireStaff(superOnly = false) {
   const staff = await currentStaff();
   if (!staff) redirect(paths.login);
-  if (superOnly && staff.role !== "super") redirect(`${paths.inbox}?notice=denied`);
+  if (superOnly && staff.role !== "super") redirect(`${paths.overview}?notice=denied`);
   return staff;
 }

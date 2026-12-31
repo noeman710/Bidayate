@@ -1,3 +1,4 @@
+import { tab } from "./helpers";
 import { articlePanels, guidePanels } from "../content/pages";
 import { storyPhotos } from "@/content/about";
 import { business, businessSteps } from "@/content/business";
@@ -52,7 +53,7 @@ test("blog preview responds to pointer and keyboard", async ({ page }) => {
   await expect(lead.locator("h3")).toHaveCSS("color", "rgb(10, 109, 189)");
   await page.mouse.move(5, 500);
   await lead.focus();
-  await page.keyboard.press("Tab");
+  await tab(page);
   const next = page.locator(".blog-preview .featured-link").nth(1);
   await expect(next).toBeFocused();
   await expect(next.locator("h3")).toHaveCSS("color", "rgb(10, 109, 189)");
@@ -105,7 +106,7 @@ for (const l of ["en", "ar"] as const) {
       expect(await inside(0)).toBe(true);
     }).toPass();
     await cards.first().locator("a").focus();
-    for (let i = 1; i < articlePanels; i++) await page.keyboard.press("Tab");
+    for (let i = 1; i < articlePanels; i++) await tab(page);
     await expect.poll(() => inside(articlePanels - 1)).toBe(true);
   });
 }

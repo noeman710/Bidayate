@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
+import { paths } from "../content/staff";
 import { sample } from "../lib/intake";
+import { access, areas } from "../messages/staff";
 
 /** The visible control for a form field, whether native or a styled select. */
 export const control = (page: Page, name: string) =>
@@ -43,4 +45,23 @@ export async function fillContact(page: Page) {
 export async function fillTraveller(page: Page, nationality = "ma", residence = "ma") {
   await choose(control(page, "nationality"), nationality);
   await choose(control(page, "residence"), residence);
+}
+
+/** Safari only tabs to links with Option held down, unless its owner changed that setting. */
+export const tab = (page: Page) =>
+  page.keyboard.press(page.context().browser()?.browserType().name() === "webkit" ? "Alt+Tab" : "Tab");
+
+/** Positions as people see them: engines differ in the last fraction of a pixel. */
+export const rounded = async (target: Locator) => {
+  const { x, y, width, height } = (await target.boundingBox())!;
+  return [x, y, width, height].map(Math.round);
+};
+
+/** Signs in to the staff area with one of the sample accounts. Any password works while sign-in is simulated. */
+export async function signIn(page: Page, account: "editor" | "office" = "editor") {
+  await page.goto(paths.login);
+  await control(page, "email").fill(`${account}@example.test`);
+  await control(page, "password").fill("sample");
+  await page.getByRole("button", { name: access.login.button, exact: true }).click();
+  await expect(page.locator("main h1")).toHaveText(areas.overview);
 }

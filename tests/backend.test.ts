@@ -13,6 +13,8 @@ test("the backend keeps its contract", async () => {
   const requests = await backend.submissions.list();
   assert.equal(requests.length, before + 1);
   assert.deepEqual(requests.find((item) => item.id === id)?.fields, { name: "Test" });
+  assert.deepEqual((await backend.submissions.get(id))?.fields, { name: "Test" });
+  assert.equal(await backend.submissions.get("missing"), undefined);
   assert.equal(await backend.submissions.mark(id, false), true);
   assert.equal(await backend.submissions.mark("missing", false), false);
 
@@ -30,7 +32,9 @@ test("the backend keeps its contract", async () => {
     (await backend.posts.published()).some((item) => item.id === "new"),
     false,
   );
+  assert.equal((await backend.posts.get("new"))?.published, false);
   await backend.posts.remove("new");
+  assert.equal(await backend.posts.get("new"), undefined);
   assert.equal(
     (await backend.posts.all()).some((item) => item.id === "new"),
     false,

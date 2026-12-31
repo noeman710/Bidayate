@@ -3,12 +3,20 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { seedPosts } from "@/content/posts";
-import type { Backend, InboxFilters, Post, Role, Session, Staff, Submission, TicketKind } from "./types";
+import { sampleRequests, samplesVersion } from "./samples";
+import type { Backend, Post, Role, Session, Staff, Submission, TicketKind } from "./types";
 
 /**
  * Sample backend for local development: a SQLite file with fictional data and simulated sign-in.
  * Replace it by implementing `Backend` (see types.ts) and pointing index.ts at it.
  */
+
+/** Lists answer at once. Set BIDAYATE_DEMO_DELAY (milliseconds) to imitate a slow database and see the skeletons. */
+const delay = Number(process.env.BIDAYATE_DEMO_DELAY ?? 0);
+const answer = async <T>(read: () => T) => {
+  if (delay) await new Promise((done) => setTimeout(done, delay));
+  return read();
+};
 
 // Shared by Node workers. Tests can supply an isolated file path or :memory:.
 let connection: DatabaseSync | undefined;
@@ -27,7 +35,7 @@ function db() {
     );
     CREATE TABLE IF NOT EXISTS tickets (
       token TEXT PRIMARY KEY, account TEXT REFERENCES staff(id) ON DELETE CASCADE,
-      kind TEXT, expires INTEGER, filters TEXT
+      kind TEXT, expires INTEGER
     );
     CREATE TABLE IF NOT EXISTS inbox (
       id TEXT PRIMARY KEY, created TEXT, unread INTEGER, fields TEXT
@@ -36,6 +44,8 @@ function db() {
   `);
   transaction(sql, () => {
     if (!sql.prepare("SELECT 1 FROM staff LIMIT 1").get()) seed(sql);
+    // Older sample databases get the newer sample requests without losing anything.
+    else if (Number(sql.prepare("PRAGMA user_version").get()?.user_version) < samplesVersion) seedRequests(sql);
   });
   connection = sql;
   return sql;
@@ -58,61 +68,21 @@ function seed(sql: DatabaseSync) {
     INSERT INTO staff VALUES ('office', 'office@example.test', 'super', 0);
     INSERT INTO staff VALUES ('editor', 'editor@example.test', 'editor', 0);
   `);
-  const examples = [
-    {
-      name: "Nora Sample",
-      language: "ar",
-      purpose: "6",
-      profile: "employee",
-      stage: "partner",
-      destination: "spain",
-      visa: "yes",
-      notes: "Which questions should I prepare for a family consultation?",
-    },
-    {
-      name: "Sam Demo",
-      language: "fr",
-      purpose: "7",
-      profile: "student",
-      stage: "admitted",
-      destination: "spain",
-      visa: "no",
-      notes: "I have a place at a university. Can we review my admission letter?",
-    },
-    {
-      name: "Alex Example",
-      language: "en",
-      purpose: "14",
-      profile: "entrepreneur",
-      stage: "idea",
-      notes: "I want to open a small shop in Morocco.",
-    },
-    {
-      name: "Dani Sample",
-      language: "es",
-      purpose: "8",
-      profile: "employee",
-      stage: "offer",
-      destination: "spain",
-      visa: "no",
-      notes: "I have received a job offer. What should I ask my employer?",
-    },
-  ];
-  const insert = sql.prepare("INSERT INTO inbox VALUES (?, ?, ?, ?)");
-  examples.forEach((example, i) => {
+  seedRequests(sql);
+}
+
+/** Adds the sample requests that are not there yet. */
+function seedRequests(sql: DatabaseSync) {
+  const insert = sql.prepare("INSERT INTO inbox VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING");
+  sampleRequests.forEach(({ daysAgo, unread, fields }, i) => {
     insert.run(
       `sample-${i + 1}`,
-      new Date(Date.now() - i * 86400000).toISOString(),
-      i < 2 ? 1 : 0,
-      JSON.stringify({
-        role: "applicant",
-        email: `sample${i + 1}@example.test`,
-        phone: `+000 000 000 00${i}`,
-        ...example,
-        consent: "yes",
-      }),
+      new Date(Date.now() - daysAgo * 86400000).toISOString(),
+      Number(unread),
+      JSON.stringify(fields),
     );
   });
+  sql.exec(`PRAGMA user_version = ${samplesVersion}`);
 }
 
 function resetDemo(): void {
@@ -221,7 +191,7 @@ function issueTicket(id: string, kind: TicketKind, seconds: number) {
 function session(token: string): Session | null {
   const row = db()
     .prepare(
-      `SELECT staff.id, staff.role, tickets.filters FROM staff
+      `SELECT staff.id, staff.role, staff.email FROM staff
     JOIN tickets ON tickets.account = staff.id
     WHERE token = ? AND kind = 'session' AND expires > ? AND pending = 0`,
     )
@@ -230,14 +200,8 @@ function session(token: string): Session | null {
   return {
     id: String(row.id),
     role: row.role as Role,
-    filters: row.filters ? (JSON.parse(String(row.filters)) as InboxFilters) : undefined,
+    email: String(row.email),
   };
-}
-
-function setFilters(token: string, filters: InboxFilters | null) {
-  db()
-    .prepare("UPDATE tickets SET filters = ? WHERE token = ? AND kind = 'session'")
-    .run(filters ? JSON.stringify(filters) : null, token);
 }
 
 function revokeTicket(token: string) {
@@ -259,12 +223,14 @@ export const localBackend: Backend = {
   simulatedAccess: true,
   posts: {
     published: async () => getPosts(),
-    all: async () => staffPosts(),
+    all: () => answer(staffPosts),
+    get: async (id) => staffPosts().find((post) => post.id === id),
     save: async (post, create) => savePost(post, create),
     remove: async (id) => deletePost(id),
   },
   submissions: {
-    list: async () => submissions(),
+    list: () => answer(submissions),
+    get: async (id) => submissions().find((request) => request.id === id),
     add: async (id, fields) => addSubmission(id, fields),
     mark: async (id, unread) => markSubmission(id, unread) > 0,
   },
@@ -276,7 +242,6 @@ export const localBackend: Backend = {
   access: {
     issue: async (accountId, kind, seconds) => issueTicket(accountId, kind, seconds),
     session: async (token) => session(token),
-    setFilters: async (token, filters) => setFilters(token, filters),
     revoke: async (token) => revokeTicket(token),
     completeRecovery: async (token) => completeRecovery(token) > 0,
   },

@@ -300,11 +300,16 @@
     "/admin/login/",
     "/admin/forgot-password/",
     "/admin/reset-password/",
+    "/admin/invitation/{id}/",
+    "/admin/",
     "/admin/submissions/",
     "/admin/submissions/{id}/",
     "/admin/blog/",
     "/admin/blog/new/",
     "/admin/blog/{id}/edit/",
+    "/admin/questions/",
+    "/admin/checklists/",
+    "/admin/settings/",
     "/admin/admins/"
   ]
 }

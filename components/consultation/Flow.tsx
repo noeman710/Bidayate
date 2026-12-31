@@ -23,6 +23,7 @@ import {
   type Key,
   type Step,
 } from "@/lib/intake";
+import { uuid } from "@/lib/id";
 import { stepIntro } from "@/lib/guidance";
 import { intake } from "@/messages/intake";
 import { text as copy } from "@/messages/site";
@@ -52,7 +53,7 @@ function start(locale: Locale, reset = false): Draft {
   sessionStorage.removeItem(intentKey);
   sessionStorage.removeItem(receiptKey);
   sessionStorage.removeItem(draftKey);
-  const entry: Draft = { fields, step: 0, id: crypto.randomUUID() };
+  const entry: Draft = { fields, step: 0, id: uuid() };
   if (!reset) sessionStorage.setItem(draftKey, JSON.stringify(entry));
   return entry;
 }

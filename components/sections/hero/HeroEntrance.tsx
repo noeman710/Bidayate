@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { whenShown } from "@/lib/page-shown";
 import { ease, intent, media, seconds } from "@/lib/motion";
 
 gsap.registerPlugin(useGSAP);
@@ -31,6 +32,7 @@ export function HeroEntrance() {
       if (played) return;
       const clear = { clearProps: "transform" };
       const timeline = gsap.timeline({
+        paused: true,
         onComplete: () => {
           played = true;
         },
@@ -47,7 +49,9 @@ export function HeroEntrance() {
         { y: 0, duration: seconds("expand"), stagger: intent.stagger / 1000, ease: ease.enter, ...clear },
         0,
       );
+      const cancel = whenShown(() => timeline.play());
       return () => {
+        cancel();
         if (window.matchMedia(media.reduced).matches) played = true;
       };
     });

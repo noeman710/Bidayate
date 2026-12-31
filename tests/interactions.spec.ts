@@ -4,7 +4,7 @@ import { intent } from "../lib/motion";
 import { flowText } from "../messages/flows";
 import { intake } from "../messages/intake";
 import { questions, text } from "../messages/site";
-import { fillContact, fillTraveller, choose, control, hasValue, switchLanguage } from "./helpers";
+import { fillContact, fillTraveller, choose, control, hasValue, switchLanguage, tab } from "./helpers";
 
 const box = async (target: Locator) => (await target.boundingBox())!;
 const center = async (target: Locator) => {
@@ -89,7 +89,7 @@ test("A: menus wait for intent, pin on click and respect Escape", async ({ page 
   await expect(page).toHaveURL("/");
 
   await services.press("Enter");
-  await page.keyboard.press("Tab");
+  await tab(page);
   await expect(page.locator("#menu-2 a").first()).toBeFocused();
   await expect(page.locator("#menu-2 a").first()).toHaveAttribute("href", "/services/visas/");
   await page.keyboard.press("Escape");
@@ -166,7 +166,7 @@ test("C: touch menus toggle once and the drawer restores scroll and focus", asyn
   const drawer = page.getByRole("dialog");
   await expect(drawer).toBeVisible();
   for (let i = 0; i < 12; i++) {
-    await page.keyboard.press("Tab");
+    await tab(page);
     expect(await drawer.evaluate((d) => d.contains(document.activeElement))).toBe(true);
   }
   await drawer.locator(".icon").tap();
@@ -308,7 +308,11 @@ test("E: selects flip near the edge and country search handles empty results", a
   await expect(country).toHaveValue("Japan");
 });
 
-test("E: Arabic answers, checklist progress, copy feedback and search results", async ({ page, context }) => {
+test("E: Arabic answers, checklist progress, copy feedback and search results", async ({
+  page,
+  context,
+  browserName,
+}) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/ar/faq/");
   const longest = [...questions].sort((a, b) => text("ar", b[2]).length - text("ar", a[2]).length)[0];
@@ -326,7 +330,7 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
   await expanded(question, true);
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/checklists/family-reunification/?role=helper&utm_source=qa");
   const meter = page.getByRole("progressbar");
   const task = page.locator(".tasks [role=checkbox]").first();
@@ -346,7 +350,8 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
   await expect(page.locator('.share [role="status"]')).toHaveText(text("en", "copied"));
   expect((await box(share)).width).toBe(width);
   const clean = new URL("/checklists/family-reunification/", page.url()).href;
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(clean);
+  // The other engines ask a person before a page may read the clipboard.
+  if (browserName === "chromium") expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(clean);
   await expect(page.locator('.share [role="status"]')).toHaveText("");
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error("denied"));
@@ -367,7 +372,8 @@ test("E: Arabic answers, checklist progress, copy feedback and search results", 
   await expect(page.getByRole("listbox")).toHaveCount(0);
 });
 
-test("F: reduced motion mid-entrance and repeated navigation leave nothing behind", async ({ page }) => {
+test("F: reduced motion mid-entrance and repeated navigation leave nothing behind", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Needs Chromium's developer tools protocol");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => {

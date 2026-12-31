@@ -1,0 +1,252 @@
+/* The staff area: shadcn/ui (components/shadcn) dressed in the website's own colours, corners and fonts. */
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "./tokens.css";
+@source "../components/shadcn";
+@source "../components/admin";
+@source "../app/admin";
+
+:root {
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--mist);
+  --card-foreground: var(--ink);
+  --popover: var(--paper);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--paper);
+  --secondary: var(--tint);
+  --secondary-foreground: var(--ink);
+  --muted-surface: var(--mist);
+  --muted-foreground: var(--muted);
+  --accent: var(--tint);
+  --accent-foreground: var(--ink);
+  --destructive: var(--error);
+  --border: color-mix(in srgb, var(--tint) 80%, var(--line));
+  --input: var(--edge);
+  --ring: var(--link);
+  /* Status colours. The plain name fills charts and icons, -ink is text, -soft is the surface behind it. */
+  --red: #d92d3a;
+  --red-ink: #a01722;
+  --orange: #e8590c;
+  --orange-ink: #9a3a04;
+  --yellow: #e0a800;
+  --yellow-ink: #735200;
+  --green: #2b9a4b;
+  --green-ink: #1a6632;
+  --blue: var(--link);
+  --blue-ink: #085a9c;
+  --chart: var(--link);
+  --radius: 14px;
+  /* The bottom bar of phones: its own height, and the room it takes from the screen. */
+  --bar-size: 68px;
+  --bar: 0px;
+  --sidebar: var(--mist);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--paper);
+  --sidebar-accent: var(--tint);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --bar: calc(var(--bar-size) + env(safe-area-inset-bottom));
+    scroll-padding-bottom: var(--bar);
+  }
+}
+
+@theme inline {
+  --font-sans: "DM Sans Variable", "IBM Plex Sans Arabic", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted-surface);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-red: var(--red);
+  --color-red-ink: var(--red-ink);
+  --color-red-soft: color-mix(in srgb, var(--red) 16%, var(--paper));
+  --color-orange: var(--orange);
+  --color-orange-ink: var(--orange-ink);
+  --color-orange-soft: color-mix(in srgb, var(--orange) 16%, var(--paper));
+  --color-yellow: var(--yellow);
+  --color-yellow-ink: var(--yellow-ink);
+  --color-yellow-soft: color-mix(in srgb, var(--yellow) 16%, var(--paper));
+  --color-green: var(--green);
+  --color-green-ink: var(--green-ink);
+  --color-green-soft: color-mix(in srgb, var(--green) 16%, var(--paper));
+  --color-blue: var(--blue);
+  --color-blue-ink: var(--blue-ink);
+  --color-blue-soft: color-mix(in srgb, var(--blue) 16%, var(--paper));
+  --color-chart: var(--chart);
+  --color-sky: var(--sky);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-2xl: calc(var(--radius) + 14px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  :lang(ar) {
+    font-family: "IBM Plex Sans Arabic", "DM Sans Variable", sans-serif;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Titles capitalize every word, like the website. */
+  :is(h1, h2, h3, [data-slot$="-title"]) {
+    text-transform: capitalize;
+    letter-spacing: -0.02em;
+  }
+  :is(h1, h2, h3, [data-slot$="-title"]):lang(ar) {
+    letter-spacing: 0;
+  }
+}
+
+/* The website's wave, on the same kinds of buttons. The crest shapes come from wave.css. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]) {
+    --wave: 0;
+    --wave-t: var(--t-waveOut);
+    --crest: 50px;
+    --swell: 68px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      --wave var(--wave-t) var(--ease-wave),
+      color var(--t-expand) var(--ease-state),
+      scale var(--t-feedback) var(--ease-state);
+  }
+  [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"])::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    background: var(--sky);
+    opacity: clamp(0, var(--wave) * 1000, 1);
+    mask-image: var(--crest-main), linear-gradient(#000, #000);
+    mask-repeat: repeat-y, no-repeat;
+    mask-size:
+      var(--crest) calc(2 * var(--swell)),
+      max(0px, calc(var(--wave) * (100% + 0.56 * var(--crest)) - 0.64 * var(--crest) + 2px)) 100%;
+    mask-position:
+      left calc(var(--wave) * (100% + 1.56 * var(--crest)) - 0.64 * var(--crest)) top
+        calc(var(--wave) * 0.8 * var(--swell)),
+      left 0 top 0;
+  }
+  [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):active {
+    scale: 0.98;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) and (hover: hover) and (pointer: fine) {
+  [data-slot="button"]:is([data-variant="default"], [data-variant="secondary"], [data-variant="outline"]):hover:not(
+      :disabled
+    ) {
+    --wave: 1;
+    --wave-t: var(--t-wave);
+    color: var(--ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Beside the sign-in form: a dotted map with routes from the office. */
+.access-scene {
+  background: linear-gradient(165deg, color-mix(in srgb, var(--sky) 45%, var(--paper)), var(--sky) 85%);
+}
+.access-dots {
+  mask:
+    url("/map/dots.svg") center / 100% 100% no-repeat,
+    linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+  mask-composite: intersect;
+}
+.access-route {
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .access-route {
+    animation: access-draw 1.4s var(--ease-state, ease) both;
+  }
+  .access-stop {
+    animation: access-land 0.5s var(--ease-state, ease) both;
+  }
+  .access-pulse {
+    animation: access-pulse 2.4s ease-out infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .access-plane {
+    display: none;
+  }
+}
+@keyframes access-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes access-land {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes access-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+    scale: 4.5;
+  }
+}
+
+/* Skeletons appear only when an answer takes a moment. The shapes inherit the visibility. */
+[data-loading] {
+  animation: skeleton-wait var(--t-skeleton-wait);
+}
+@keyframes skeleton-wait {
+  from,
+  to {
+    visibility: hidden;
+  }
+}

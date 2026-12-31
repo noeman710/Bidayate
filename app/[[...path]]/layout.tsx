@@ -16,13 +16,15 @@ import "@/styles/airplane.css";
 import "@/styles/pages.css";
 import "@/styles/footer.css";
 import "@/styles/wave.css";
+import "@/styles/loader.css";
 import dynamic from "next/dynamic";
 import type { CSSProperties } from "react";
 import { Overlays } from "@/components/layout/Overlays";
 import { split, match } from "@/content/routes";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Shell";
-import { Airplane } from "@/components/layout/Airplane";
+import { Airplane } from "@/components/layout/airplane/Airplane";
+import { Loader } from "@/components/layout/Loader";
 import { PageContainer } from "@/components/layout/Grid";
 import { Motion } from "@/components/sections/Story";
 import { ScrollReveal } from "@/components/sections/ScrollReveal";
@@ -42,6 +44,7 @@ export default async function Layout({
   return (
     <html lang={l} dir={l === "ar" ? "rtl" : "ltr"} style={motionVariables as CSSProperties}>
       <body className="site">
+        <Loader />
         <Overlays key={`${l}/${path.join("/")}`}>
           <Header l={l} />
           <PageContainer as="main" className="public" id="main" tabIndex={-1}>

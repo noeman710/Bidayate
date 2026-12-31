@@ -1,3 +1,4 @@
+import { rounded } from "./helpers";
 import { expect, test, type Page } from "@playwright/test";
 import { processEntries, processFor } from "../content/process";
 import { href, locales } from "../content/routes";
@@ -21,9 +22,11 @@ const open = async (page: Page, path = "/") => {
   await page.goto(path);
   await expect(page.locator("html")).toHaveClass(/\blenis\b/);
   await seek(page, 0, 2);
-  await page
-    .locator(".process-stage img")
-    .evaluateAll((all) => Promise.all(all.map((i) => (i as HTMLImageElement).decode())));
+  const loaded = () =>
+    page
+      .locator(".process-stage img")
+      .evaluateAll((all) => all.every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth));
+  await expect.poll(loaded).toBe(true);
 };
 
 for (const l of locales) {
@@ -81,16 +84,16 @@ test("scrolling drives the photograph and progress in both directions", async ({
     active = page.locator(".process-step[data-active]"),
     layers = page.locator(".process-layer");
   const header = (await page.locator(".site-header").boundingBox())!.height;
-  expect((await panel.boundingBox())!.y).toBe(header + 24);
+  expect(Math.round((await panel.boundingBox())!.y)).toBe(Math.round(header + 24));
   await expect(active).toHaveAttribute("data-step", processEntries[0].id);
-  const stage = await page.locator(".process-stage").boundingBox();
+  const stage = await rounded(page.locator(".process-stage"));
 
   await seek(page, 0.55);
   await expect(active).toHaveAttribute("data-step", processEntries[1].id);
   expect(await layers.nth(1).evaluate((el) => (el as HTMLElement).style.clipPath)).toMatch(/^inset\([\d.]+% 0% 0%/);
   await expect(layers.nth(0)).toBeHidden();
   await expect.poll(async () => (await fills(page))[0]).toBe(1);
-  expect(await page.locator(".process-stage").boundingBox()).toEqual(stage);
+  expect(await rounded(page.locator(".process-stage"))).toEqual(stage);
 
   await seek(page, 1);
   await expect(active).toHaveAttribute("data-step", processEntries[2].id);

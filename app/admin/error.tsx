@@ -1,13 +1,13 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
-import { ui } from "@/components/admin/content";
+import { Blank } from "@/components/admin/Blank";
+import { Button } from "@/components/shadcn/button";
+import { ui } from "@/messages/staff";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
-    <main className="staff-empty">
-      <h1>{ui.error}</h1>
+    <Blank title={ui.error}>
       <Button onClick={reset}>{ui.retry}</Button>
-    </main>
+    </Blank>
   );
 }
