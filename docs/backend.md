@@ -21,19 +21,19 @@ For the developer who connects the real backend. The website and the staff panel
 
 ## What works and what is missing
 
-| Part                                              | Today                                                               | Your work                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------- |
-| Public pages                                      | Finished. Content comes from files in `content/` and `messages/`    | Nothing, except articles                      |
-| Consultation form                                 | Validated and stored in the sample                                  | Store it, notify the office, limit abuse      |
-| Requests: list, detail, new or read               | Stored in the sample                                                | Store it                                      |
-| Requests: contacted, in progress, done, and notes | Browser memory only                                                 | New functions                                 |
-| Articles, cover photos                            | Stored in the sample                                                | Store them, keep photos as files              |
-| Translation                                       | Not connected; the editor says so                                   | `posts.translate()`                           |
-| Questions, checklists, settings                   | Browser memory only; the website does not change                    | New functions, and make the website read them |
-| Administrators: list, invite, remove              | Stored in the sample; no email is sent                              | Store them, send the email                    |
-| Sign-in, reset, invitation                        | The email address is looked up; passwords are never sent or checked | All of it                                     |
+| Part                                              | Today                                                               | Your work                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Public pages                                      | Finished. Content comes from files in `content/` and `messages/`    | Nothing, except articles                                     |
+| Consultation form                                 | Validated and stored in the sample                                  | Store it, notify the office, limit abuse                     |
+| Requests: list, detail, new or read               | Stored in the sample                                                | Store it                                                     |
+| Requests: contacted, in progress, done, and notes | Browser memory only                                                 | New functions                                                |
+| Articles, cover photos                            | Stored in the sample                                                | Store them, keep photos as files                             |
+| Translation                                       | Articles: DeepL, once `DEEPL_API_KEY` is set                        | Add the key. Reuse it for questions, checklists and settings |
+| Questions, checklists, settings                   | Browser memory only; the website does not change                    | New functions, and make the website read them                |
+| Administrators: list, invite, remove              | Stored in the sample; no email is sent                              | Store them, send the email                                   |
+| Sign-in, reset, invitation                        | The email address is looked up; passwords are never sent or checked | All of it                                                    |
 
-Suggested order: 1. requests, 2. articles, 3. sign-in, then go live. 4. request steps and notes, 5. translation, 6. questions, checklists and settings.
+Suggested order: 1. requests, 2. articles, 3. sign-in, then go live. 4. request steps and notes, 5. questions, checklists and settings.
 
 ## How the code is organised
 
@@ -275,10 +275,14 @@ Until then, a link to such an article shared on social networks shows the standa
 
 Staff write in one language. The backend translates.
 
-1. **Articles.** Add `posts.translate(id)` to your backend. `submitArticle` calls it after publishing when "Translate into the other languages" is on. It takes the version with that id, translates `title`, `body`, `description`, `seoTitle`, `sources` and `alt`, and saves one published version per other language with the same `slug`, `topic`, `cover` and `service` and with `translatedFrom` set. Keep the line breaks of `body`: they separate headings, text and sections. While the function is missing, the editor says that translation is not connected and only the written language is published.
+1. **Articles: done, with DeepL.** Put a key in `DEEPL_API_KEY` and restart the site. `submitArticle` then translates after publishing when "Translate into the other languages" is on.
+   - `lib/translate.ts` talks to DeepL. It translates line by line, because the line breaks of `body` separate headings, text and sections. To use another service, change `request()` there.
+   - `lib/backend/translate-article.ts` creates or updates the other languages, published, with the same `slug`, `topic`, `cover` and `service` and with `translatedFrom` set. It works with any backend: `translate: (id) => translateArticle(yourBackend.posts, id)`. Leave `translate` out when `translationReady()` is false, and the editor says that translation is not connected.
+   - If DeepL fails, the article stays published in its own language, staff are asked to publish again, and the reason is in the server log.
+   - The switch starts off when a person wrote the other languages, as in the first six articles, so a small correction never replaces their work.
 2. **Questions, checklists and settings.** Each saved record has `pending`: the languages that need a new translation. Translate those, then empty the list.
 
-Any service works (an AI model, DeepL, Google). Call it from the server only, keep its key in an environment variable, and run it after the save, so a failed translation never loses the text. If it is slow, run it in a queue. Staff can open any translation from the article's last step and correct it; that sends `translate=off`, so nothing is overwritten until the original is published again.
+For questions, checklists and settings, reuse `translateLines()` from `lib/translate.ts` after the save, so a failed translation never loses the text. Staff can open any translation from the article's last step and correct it; that sends `translate=off`. Publishing the original again with the switch on replaces the corrections.
 
 ## Environment
 
@@ -287,6 +291,7 @@ Any service works (an AI model, DeepL, Google). Call it from the server only, ke
 | `NEXT_PUBLIC_SITE_URL` | Public address, used in canonical links, social images and the sitemap           |
 | `SITE_INDEXABLE`       | `true` lets search engines in. Anything else keeps the site out                  |
 | `BIDAYATE_DEMO_DELAY`  | Milliseconds before the sample lists answer, to see the skeletons (0 by default) |
+| `DEEPL_API_KEY`        | DeepL key for translating articles. Secret, server only                          |
 | `BIDAYATE_DEMO_DB`     | Path of the local sample database                                                |
 
 `SITE_INDEXABLE` is read when the site is built, so build again after changing it. Add your own variables (database, email, translation, storage) to `.env.example` without their values, and never start a secret's name with `NEXT_PUBLIC_`.
@@ -298,6 +303,7 @@ Any service works (an AI model, DeepL, Google). Call it from the server only, ke
 ## Before launch
 
 - [ ] Real backend, sign-in, backups and data retention. Check that `/admin/` cannot be opened without a password
+- [ ] `DEEPL_API_KEY`, and someone to read each translation
 - [ ] Rate limiting and spam protection on `POST /api/consultation/`
 - [ ] Office notifications for new requests
 - [ ] Phone, WhatsApp, email and opening hours, if the office gets them. It has given its address only

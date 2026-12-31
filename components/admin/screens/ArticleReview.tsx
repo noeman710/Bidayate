@@ -91,7 +91,12 @@ export function ArticleLanguages({
             label={copy.all}
             hint={
               translate
-                ? fill(copy.allLead, { languages: otherLanguages(locale) })
+                ? [
+                    fill(copy.allLead, { languages: otherLanguages(locale) }),
+                    versions.some((version) => version.locale !== locale) && copy.replaces,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")
                 : fill(copy.onlyLead, { language: languageNames[locale] })
             }
             checked={translate}

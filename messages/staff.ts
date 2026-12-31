@@ -115,6 +115,14 @@ export const notices = {
   missing: { tone: "error", text: "This record is no longer available. Refresh the list and try again." },
   draft: { tone: "success", text: "Draft saved." },
   published: { tone: "success", text: "Article published." },
+  translated: {
+    tone: "success",
+    text: "Article published in every language. Please read the translations before you share it.",
+  },
+  untranslated: {
+    tone: "error",
+    text: "Your article is published, but the translation didn't work. Publish it again in a few minutes to retry.",
+  },
   unpublished: { tone: "success", text: "Article unpublished." },
   deleted: { tone: "success", text: "Article deleted." },
 } as const;
@@ -279,6 +287,7 @@ export const translation = {
   next: "Translated when you publish",
   waiting: "Waiting for translation",
   off: "Not on the website",
+  replaces: "This replaces the texts already written in those languages.",
   check: "Check {language}",
   correcting: "You are correcting the {language} version. The other languages stay as they are.",
   /** Shown while `posts.translate` is missing from the backend. */

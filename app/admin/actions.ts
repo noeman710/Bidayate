@@ -132,9 +132,19 @@ export async function submitArticle(id: string | null, _previous: string, data: 
       { ...version, topic, cover, service, slug, published: published && Boolean(version.publishedAt) },
       false,
     );
-  if (published && fields.translate === "on") await backend.posts.translate?.(nextId);
+  let notice: NoticeKey = published ? "published" : "draft";
+  if (published && fields.translate === "on" && backend.posts.translate) {
+    // The article is already saved, so a failed translation loses nothing.
+    try {
+      await backend.posts.translate(nextId);
+      notice = "translated";
+    } catch (error) {
+      console.error("Translation failed.", error);
+      notice = "untranslated";
+    }
+  }
   revalidatePath("/", "layout");
-  feedback(paths.edit(nextId), published ? "published" : "draft");
+  feedback(paths.edit(nextId), notice);
 }
 
 export async function unpublish(id: string) {

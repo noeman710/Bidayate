@@ -3,7 +3,9 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { seedPosts } from "@/content/posts";
+import { translationReady } from "@/lib/translate";
 import { sampleRequests, samplesVersion } from "./samples";
+import { translateArticle } from "./translate-article";
 import type { Backend, Post, Role, Session, Staff, Submission, TicketKind } from "./types";
 
 /**
@@ -227,6 +229,8 @@ export const localBackend: Backend = {
     get: async (id) => staffPosts().find((post) => post.id === id),
     save: async (post, create) => savePost(post, create),
     remove: async (id) => deletePost(id),
+    // Only with a DeepL key: without it the editor says that translation is not connected.
+    ...(translationReady() && { translate: (id: string) => translateArticle(localBackend.posts, id) }),
   },
   submissions: {
     list: () => answer(submissions),

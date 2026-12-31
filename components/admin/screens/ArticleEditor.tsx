@@ -130,7 +130,10 @@ export function ArticleEditor({
   // A new article is kept while staff look at another screen.
   const [{ values: typed, sections, step }, keep] = useKept<State>(key, post ? open(post) : begin(preferred));
   const [problems, setProblems] = useState<Problems>({});
-  const [translate, setTranslate] = useState(main);
+  // Off when a person wrote the other languages, so a small correction never replaces their work.
+  const [translate, setTranslate] = useState(
+    main && versions.every((version) => version.automatic || version.id === post?.id),
+  );
   const [target, setTarget] = useState<{ field?: string }>();
   const [unsaved, setUnsaved] = useState(false);
   const form = useRef<HTMLFormElement>(null);

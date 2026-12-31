@@ -176,7 +176,12 @@ export const articles = (posts: Post[]): Post[][] =>
   );
 
 export const articleVersions = (versions: Post[]): ArticleVersion[] =>
-  versions.map(({ id, locale, published }) => ({ id, locale, published }));
+  versions.map(({ id, locale, published, translatedFrom }) => ({
+    id,
+    locale,
+    published,
+    automatic: Boolean(translatedFrom),
+  }));
 
 /** Names the address of an article whose title has no Latin letters. */
 export const articleStamp = (now = new Date().toISOString()) =>

@@ -11,7 +11,8 @@ export default defineConfig({
     command: "npm run start -- -p 3100",
     url: baseURL,
     reuseExistingServer: false,
-    env: { BIDAYATE_DEMO_DB: `.next/cache/e2e-${process.pid}.sqlite` },
+    // No translation key: tests never call the paid service.
+    env: { BIDAYATE_DEMO_DB: `.next/cache/e2e-${process.pid}.sqlite`, DEEPL_API_KEY: "" },
   },
   use: {
     baseURL,

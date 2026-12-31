@@ -26,7 +26,13 @@ export type RequestRow = {
 };
 
 /** One language of an article. */
-export type ArticleVersion = { id: string; locale: Locale; published: boolean };
+export type ArticleVersion = {
+  id: string;
+  locale: Locale;
+  published: boolean;
+  /** Made by automatic translation, not written by a person. */
+  automatic: boolean;
+};
 
 export type ArticleRow = {
   id: string;
